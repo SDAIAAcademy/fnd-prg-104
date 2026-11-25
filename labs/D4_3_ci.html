@@ -1,37 +1,67 @@
 <article class="lab" data-lab="4.3">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>A CI workflow that installs the locked environment and runs the tests with coverage on every push and pull request; run with the local runner, it fails on a branch carrying a regression and passes once that branch is fixed.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the packaged, documented library, the workflow skeleton <code>.github/workflows/tests.yml</code>, and the branch <code>seeded-regression</code> by Participant B</li>
+    <li>The local runner, <code>labs/kit/ci_local.py</code>: it runs the workflow on a fresh clone of a commit, as a CI service would. No hosted service or account is needed for this lab</li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain a workflow key; the workflow is yours</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and read the workflow skeleton <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 4.3       # in the course folder
+cd ../regtidy-labs/4.3/regtidy</code></pre>
+    <p>When does the workflow run? What does each step need from the one before it?</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Write .github/workflows/tests.yml <span class="min">9 min</span></h3>
+    <p>Replace each TODO with a step: install uv with <code>astral-sh/setup-uv</code> pinned to a version, install the environment with <code>uv sync --locked</code>, run the tests with branch coverage, report the coverage. Commit it on <code>main</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run it with the local runner on main <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy       # in the course folder</code></pre>
+    <p>It clones the last commit of <code>main</code> into a temporary folder, with no <code>.venv</code> and no uncommitted file, and runs your steps. An uncommitted change is not tested: commit first.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run it on the seeded-regression branch and read the red log <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy --ref seeded-regression</code></pre>
+    <p>Which tests failed, which rules do their names point to, and which line of the branch's change broke them? <code>git diff main...seeded-regression</code> shows the change.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the regression on that branch and run it again <span class="min">7 min</span></h3>
+    <p><code>git switch seeded-regression</code>, fix the code (not the tests), commit, and run the local runner on the branch again. Then <code>git switch main</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 4.3       # in the course folder</code></pre>
+    <p>The check runs the local runner three times (main, the regression's commit, the fixed branch), so it takes longer than the others: under a minute on the build machine.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Add a step that fails when coverage falls below the level you have now: <code>uv run coverage report --fail-under=...</code>.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>Why does the workflow use <code>--locked</code>, and what would happen without it?</li>
+    <li>Which test names told you where to look, before you opened the diff?</li>
+    <li>What does a hosted service add that the local runner does not?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Reference: <code>labs/solutions/4_3/.github/workflows/tests.yml</code>: <code>actions/checkout@v7</code>, <code>astral-sh/setup-uv@v10.4.0</code>, <code>uv sync --locked</code>, <code>uv run coverage run --branch -m pytest -q</code>, <code>uv run coverage report -m</code>. The seeded regression replaces the category bands with a table whose upper ages are inclusive, so 18, 40 and 50 land one category too low; five tests fail, named after rules A1 and A3. The fix restores the comparisons of rule A3.</p>
+    <p>The local runner reads the workflow from the lab folder as it is and the code from a fresh clone; it treats the two <code>uses</code> steps as provided and runs each line of a <code>run</code> step. It is not a hosted service: whether the same file runs green on GitHub Actions or Forgejo Actions is shown in the capstone, on the participant's own repository. GitHub reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>.</p>
+    <p>Traps: editing the tests to make the branch pass; running the runner before committing; an unpinned action.</p>
   </details>
 </article>

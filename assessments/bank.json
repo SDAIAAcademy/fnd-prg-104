@@ -859,6 +859,346 @@
       "level": "apply",
       "pool": "practice",
       "weight": 1
+    },
+    {
+      "id": "d4-installed",
+      "type": "single",
+      "prompt": "The volunteer desk builds a shiftplan wheel and wants to know whether what users install works. Which run shows it?",
+      "options": [
+        "pytest in the project folder, after the build",
+        "uv build a second time, to check the build is repeatable",
+        "Opening the wheel to check its file list",
+        "pytest in a folder holding only the tests, with a fresh environment where only the wheel and pytest are installed"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Only a fresh environment with the tests alone forces the import to come from the installed wheel.",
+      "misconceptions": [
+        "The project folder's source can be imported instead of the wheel",
+        "A repeatable build says nothing about whether the result works",
+        "A file list shows what is there, not that it works",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-wheel-content",
+      "type": "tf",
+      "prompt": "A wheel built from the standard metadata holds the package's tests, so users can run them after installing.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A wheel holds the package's modules and its metadata; tests, data and the lock file stay in the repository.",
+      "misconceptions": [
+        "Confuses the wheel with the source repository",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-build-backend",
+      "type": "single",
+      "prompt": "Which table of pyproject.toml tells a build tool how to turn the source into a wheel?",
+      "options": [
+        "[project]",
+        "[dependency-groups]",
+        "[tool.pytest.ini_options]",
+        "[build-system]"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "[build-system] names the build backend and the versions of it the build may use.",
+      "misconceptions": [
+        "Holds the metadata: name, version, dependencies",
+        "Holds what developers need, such as pytest",
+        "Configures one tool, pytest, and nothing about building",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 1,
+      "level": "remember",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-quick-start",
+      "type": "single",
+      "prompt": "A README's quick start reads: 'from shiftplan import load_week; load_week(\"my_roster.csv\")'. A peer tries it and gets FileNotFoundError. What should change?",
+      "options": [
+        "Nothing: the peer should create their own roster file",
+        "Add a sentence telling readers to adapt the path to a roster file of their own",
+        "Remove the quick start, since examples go out of date",
+        "Use a file the repository ships, and show the output it gives"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A quick start must run exactly as written on a fresh clone, and show what the reader should see.",
+      "misconceptions": [
+        "Blames the reader for a gap in the README",
+        "Still leaves the reader without a file to try",
+        "Removes the part strangers need most",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-docstring",
+      "type": "single",
+      "prompt": "Which docstring of the kit store's shirt_size(chest_cm) tells a caller what it promises?",
+      "options": [
+        "\"Returns the size.\"",
+        "\"Shirt size for a chest in whole cm: S 70-91, M 92-99, L 100-107, XL 108-120; ValueError outside 70-120 (K1, K2).\"",
+        "\"Written in 2025 by the kit team; see the code for details.\"",
+        "\"Uses if statements to compare the chest with the size limits.\""
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A promise states what goes in, what comes out, what raises, and the rules; the body is not needed to use it.",
+      "misconceptions": [
+        "Says nothing about inputs, outputs or errors",
+        "",
+        "History and a pointer to the code are not a promise",
+        "Describes how the code works, not what it promises"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-limits",
+      "type": "tf",
+      "prompt": "The README's known limits section is the place to say which inputs the code refuses or handles wrongly.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Known limits tell users, especially those affected, where the code may fail them.",
+      "misconceptions": [
+        "",
+        "Assumes limits belong only in an issue tracker, out of users' sight"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-locked",
+      "type": "single",
+      "prompt": "A CI run fails at 'uv sync --locked'. The tests pass on the developer's laptop. What is the most likely cause?",
+      "options": [
+        "A test fails only on the operating system of the CI machine, not on the laptop",
+        "The checkout action fetched the wrong branch",
+        "pyproject.toml was changed and the updated uv.lock was not committed",
+        "pytest is missing from the CI machine"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "--locked refuses a lock file that no longer matches pyproject.toml; run uv lock and commit the result.",
+      "misconceptions": [
+        "Tests run after this step, so none has run yet",
+        "A wrong branch would still have a matching lock file",
+        "",
+        "pytest comes from the lock file, which this step installs"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-ci-clean",
+      "type": "single",
+      "prompt": "Why does CI start each run from a fresh checkout instead of the developer's folder?",
+      "options": [
+        "So that it shows the committed code works without anything only one machine has",
+        "Because a fresh checkout is faster than copying a folder",
+        "Because CI services cannot read a folder that contains a .venv or other local files",
+        "So that the developer's tests are skipped"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Uncommitted files, a local .venv and local settings can make code pass on one machine only; a fresh checkout has none of them.",
+      "misconceptions": [
+        "",
+        "Speed is not the reason; a fresh install is often slower",
+        "Treats a design choice as a technical limit",
+        "CI runs the tests; it does not skip them"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-required-check",
+      "type": "single",
+      "prompt": "A team wants no pull request merged while its tests fail. What does that?",
+      "options": [
+        "A reminder in the README",
+        "A rule that reviewers run the tests by hand",
+        "A workflow that runs on every pull request and posts its result on the pull request",
+        "A workflow on pull requests, made a required status check of the main branch"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The workflow produces the result; making it a required check is what blocks the merge.",
+      "misconceptions": [
+        "A reminder relies on people remembering",
+        "Hand runs are skipped under time pressure",
+        "Without being required, a red run can still be merged",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-semver",
+      "type": "single",
+      "prompt": "The kit store's label library 3.4.2 gains a new optional argument; every existing call keeps working. What is the next version?",
+      "options": [
+        "4.0.0",
+        "3.5.0",
+        "3.4.3",
+        "3.4.2.1"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A new feature that breaks nothing is a minor version: 3.5.0.",
+      "misconceptions": [
+        "A major version signals that something breaks",
+        "",
+        "A patch is for fixes only, not new features",
+        "Semantic versions have three numbers"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-changelog",
+      "type": "single",
+      "prompt": "Which line belongs in a change log entry under Fixed?",
+      "options": [
+        "Refactored the _parse helper into two smaller helpers for readability",
+        "Merged branch 'fix-70'",
+        "A shift written '1h 70m' is now refused, as rule S2 says",
+        "Bumped version"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A change log tells users what changed for them; this line names the behaviour and the rule.",
+      "misconceptions": [
+        "An internal change users do not see",
+        "A commit message, not a change for users",
+        "",
+        "The version is the entry's heading, not a change"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d4-tag-order",
+      "type": "single",
+      "prompt": "When should the release tag be created?",
+      "options": [
+        "Before the CI run, so CI can test the tag",
+        "On any commit, since tags can be moved later",
+        "Before writing the change log, so the log can name the tag",
+        "After the commit that sets the version has passed CI"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A tag marks the release users get; it belongs on a commit that is known to pass.",
+      "misconceptions": [
+        "Tags a commit that may still fail",
+        "Moving a published tag breaks users who fetched it",
+        "The change log is part of the release commit, before the tag",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
     }
   ]
 }

@@ -1,0 +1,27 @@
+# The tests of regtidy, on every push to main and every pull request.
+# Read by GitHub Actions; Forgejo Actions reads the same file when .forgejo/workflows is absent.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Run the tests with branch coverage
+        run: uv run coverage run --branch -m pytest -q
+
+      - name: Report coverage
+        run: uv run coverage report -m

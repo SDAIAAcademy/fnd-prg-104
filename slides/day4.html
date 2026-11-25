@@ -1,158 +1,444 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Collect the notes from the evening task: where each participant got stuck following a stranger's README. Keep them for Session 2.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1">
+  <aside class="notes"><p>Today the library leaves the volunteers' laptops: a package that installs anywhere, a README a stranger can follow, checks on every change, and a first release. The capstone brief closes the day.</p></aside>
+</section>
+
+<section class="slide" id="review-day3" data-lo="LO3 LO4" data-minutes="3">
+  <div class="kicker">Review of Day 3</div>
+  <h2>Which change makes the volunteer desk's test reliable?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">A test of <code>roster_for_week()</code> fails every Sunday: the function reads today's date to find "this week".</p>
+    <div class="opts">
+      <div class="opt" data-why="The test still fails on Sundays; it is only hidden">Skip the test on Sundays</div>
+      <div class="opt" data-why="A retry runs on the same Sunday and fails the same way">Rerun the test when it fails</div>
+      <div class="opt" data-ok>Pass the week's first day in as an argument, and test with a fixed day</div>
+      <div class="opt" data-why="The real clock still decides the answer; only the test's expectation moved">Compute the expected roster from the clock inside the test</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> With the day as an argument, the test chooses it, and the answer no longer depends on when the test runs.</div>
+  </div>
+  <aside class="notes"><p>Answer: pass the day in. The same move as <code>age_category</code> in Lab 3.1.</p></aside>
+</section>
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="why-package" data-lo="LO5" data-minutes="4">
+  <div class="kicker">Packaging</div>
+  <h2>Until it is a package, the code works only from the folder it was written in</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>Tests that import from <code>src/</code> test the folder, not what a user gets</li>
+      <li>Another project cannot depend on a folder on someone's laptop</li>
+      <li>A package has a name, a version and a list of what it needs</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>The volunteer desk</h4><p class="small mb0">Its <code>shiftplan</code> scripts are copied from laptop to laptop; nobody knows which copy is current.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Ask who has received code as a zip file or a copied folder. That is the problem a package solves: one built file with a version, installed the same way everywhere.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="pyproject-parts" data-lo="LO5" data-minutes="3">
+  <div class="kicker">pyproject.toml</div>
+  <h2>One file describes the project, how to build it and what it needs</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>[project]</h4><p class="small mb0">Name, version, description, the Python it needs, its dependencies. The standard metadata.</p></div>
+    <div class="card c-cyan"><h4>[build-system]</h4><p class="small mb0">The build backend that turns the source into a wheel, and its version range.</p></div>
+    <div class="card c-purple"><h4>[dependency-groups]</h4><p class="small mb0">What developers need and users do not: pytest, coverage, pdoc.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The metadata format is a Python packaging standard, so any build tool reads it. The <code>[tool.*]</code> tables belong to single tools (uv, pytest).</p></aside>
+</section>
+
+<section class="slide" id="wheel" data-lo="LO5" data-minutes="4">
+  <div class="kicker">Building</div>
+  <h2>A build turns the source into a wheel: one file, ready to install</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>shiftplan-2.1.0-py3-none-any.whl</h4><p class="small mb0">A zip of the package's modules and a <code>.dist-info</code> folder: name, version, dependencies, and a list of every file with its hash.</p></div>
+    <ul class="bullets">
+      <li>No tests, no data, no lock file inside</li>
+      <li><code>py3-none-any</code>: pure Python, any system</li>
+      <li>The source archive (<code>.tar.gz</code>) is built beside it</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Open a wheel as a zip in the lab (<code>python -m zipfile -l</code>). <code>uv build</code> and <code>python -m build</code> both read the same <code>[build-system]</code> table.</p></aside>
+</section>
+
+<section class="slide" id="test-installed" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Proving it</div>
+  <h2>Test what was installed, in an environment that has nothing else</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Build</b>the wheel</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Fresh environment</b>the wheel and pytest only</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Tests alone</b>in a folder without <code>src/</code></div>
+  </div>
+  <div class="callout tip mt frag"><b>Look before you trust.</b> Print <code>shiftplan.__file__</code>: it must point into <code>site-packages</code>.</div>
+  <aside class="notes"><p>Press once per step. A module left out of the wheel passes every test run from the source folder and fails for every user: only this setup shows it.</p></aside>
+</section>
+
+<section class="slide" id="lock-recap" data-lo="LO5" data-minutes="2">
+  <div class="kicker">Recap from FND-PRG-102</div>
+  <h2>The lock file pins every version; change pyproject.toml, then run uv lock</h2>
+  <aside class="notes"><p>Two minutes: FND-PRG-102 taught lock files. Today it matters because CI installs with <code>--locked</code>, which fails on a stale lock.</p></aside>
+</section>
+
+<section class="slide" id="check-package" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the passing run prove?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">The volunteer desk builds a <code>shiftplan</code> wheel, then runs <code>pytest</code> in the project folder, where <code>pytest</code> adds <code>src/</code> to the import path. All tests pass.</p>
+    <div class="opts">
+      <div class="opt" data-why="The tests imported the source folder, so the wheel was never used">That the wheel installs and works</div>
+      <div class="opt" data-ok>That the source code passes; nothing about the wheel</div>
+      <div class="opt" data-why="The run did not install anything, anywhere">That users can install the package with pip</div>
+      <div class="opt" data-why="Building does not run the tests, and the tests did not read the wheel">That the build checked the tests</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> With <code>src/</code> on the path, the tests import the folder; the wheel needs its own fresh environment.</div>
+  </div>
+  <aside class="notes"><p>Answer: only the source passes. Lab 4.1's check installs the wheel in a fresh environment and runs your tests there.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a build error. The first <code>uv build</code> fetches the build backend from the package index, so check the room's network first.</p><p>Watch for <code>pythonpath = ["src"]</code> left in place and for <code>dist/</code> committed. Anyone behind starts fresh with <code>lab.py start 4.1</code>.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="five-questions" data-lo="LO5" data-minutes="3">
+  <div class="kicker">README</div>
+  <h2>A README answers a stranger's first five questions</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li><b>What</b> is it, and is it for me?</li>
+      <li><b>How</b> do I install it?</li>
+      <li><b>Show me</b>: the smallest thing that works</li>
+      <li><b>How</b> do I check it works here: the tests</li>
+      <li><b>What</b> does it not do?</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>From last night</h4><p class="small mb0">Where you got stuck in a stranger's README is usually one of these five, missing or out of date.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Go round the room with the evening notes: map each one to a question. Most are "how do I install" and "show me".</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="quick-start" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Quick start</div>
+  <h2>A quick start runs exactly as written, and shows what you should see</h2>
+  <pre class="code" data-file="README.md (shiftplan)"><code class="language-python">from shiftplan import shift_minutes
+
+print(shift_minutes("2h 30m"))      # 150</code></pre>
+  <ul class="bullets mt">
+    <li>Copy, paste, run: no edits, no files the reader does not have</li>
+    <li>The output comes from running it, not from memory</li>
+  </ul>
+  <aside class="notes"><p>Day 1's volunteer shift example as a quick start. Lab 4.2's check runs every Python block of your README in a copy of your folder.</p></aside>
+</section>
+
+<section class="slide" id="known-limits" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Responsible documentation</div>
+  <h2>Known limits tell users who the code may fail</h2>
+  <ul class="bullets">
+    <li>Which inputs, writing systems, calendars or formats it does not handle</li>
+    <li>What happens then: refused with a message, or silently wrong</li>
+    <li>Written for the people affected, not only for developers</li>
+  </ul>
+  <aside class="notes"><p>The responsible-use thread again: documenting known limits. The specification's rules are the source; for the kit store, labels in a third script are not matched, and the README says so.</p></aside>
+</section>
+
+<section class="slide" id="docstring-promise" data-lo="LO5" data-minutes="4">
+  <div class="kicker">Docstrings</div>
+  <h2>A docstring states what the function promises</h2>
+  <pre class="code" data-file="shiftplan/shifts.py"><code class="language-python">def shift_minutes(text: str) -&gt; int:
+    """Length of a volunteer shift written "2h 30m", "2h" or "45m", in minutes.
+
+    Hours and minutes, either one or both, in that order (S1); minutes 0 to 59 (S2);
+    at most 12 hours (S3). Anything else raises ValueError (S4).
+    """</code></pre>
+  <p class="lead mt">What goes in, what comes out, what raises, which rules: enough to use it without reading the body.</p>
+  <aside class="notes"><p>Type hints say the types; the docstring says the meaning. Ask: which line of this docstring would a test check?</p></aside>
+</section>
+
+<section class="slide" id="pdoc" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Reference pages</div>
+  <h2>Reference pages are generated from the docstrings, never written by hand</h2>
+  <ul class="bullets">
+    <li><code>uv run pdoc shiftplan -o docs/reference</code>: one page per module, with signatures</li>
+    <li>Change a docstring, regenerate, and the pages agree with the code again</li>
+    <li>Generated files are built, not committed</li>
+  </ul>
+  <aside class="notes"><p>Sphinx is the other common generator in the entry's tool list; pdoc needs no configuration, which suits a small library.</p></aside>
+</section>
+
+<section class="slide" id="docs-drift" data-lo="LO5" data-minutes="2">
+  <div class="kicker">What goes wrong</div>
+  <h2>Documentation that nobody runs drifts away from the code</h2>
+  <div class="callout warn"><b>The trap.</b> The README's example used last year's function name; nobody noticed until a stranger tried it.</div>
+  <div class="callout tip mt"><b>The remedy.</b> Run the examples: a check that executes the README, or doctest for docstring examples.</div>
+  <aside class="notes"><p>The lab's stretch runs a docstring example with doctest.</p></aside>
+</section>
+
+<section class="slide" id="peer-test" data-lo="LO5" data-minutes="3">
+  <div class="kicker">The real test</div>
+  <h2>A README is finished when a peer follows it without asking you</h2>
+  <ul class="bullets">
+    <li>Hand it over and stay silent</li>
+    <li>Note every hesitation: each is a missing sentence</li>
+    <li>Fix the README, not the peer</li>
+  </ul>
+  <aside class="notes"><p>This is the evidence for outcome LO5: "a README a peer follows unaided". In the lab, pair participants from different tables.</p></aside>
+</section>
+
+<section class="slide" id="check-readme" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which README section is missing?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">The kit store's label matcher README has: what it does, install, a quick start that runs, and how to run the tests. It matches Arabic and Latin labels only.</p>
+    <div class="opts">
+      <div class="opt" data-why="The README already says what it does; more description does not tell users where it fails">A longer description</div>
+      <div class="opt" data-why="Reference pages are generated from docstrings, not written into the README">A list of every function</div>
+      <div class="opt" data-why="The history of the code does not help a user decide whether it fits">How the matcher was written</div>
+      <div class="opt" data-ok>Known limits: labels in other scripts are not matched</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Users whose labels the matcher cannot handle need to know before they rely on it.</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Answer: known limits. Then into Lab 4.2.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the first draft of the README; AI-tutor afterwards, for feedback on it. The quick start's output must come from running it.</p><p>Pair participants across tables for the last step. Watch for quick starts that depend on the author's shell or folder, and for output written from memory.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="why-ci" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Continuous integration</div>
+  <h2>CI runs the same checks on every change, on a machine that has nothing of yours</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>Every push and every pull request, without anyone remembering to</li>
+      <li>A fresh checkout: no <code>.venv</code>, no uncommitted file, no local setting</li>
+      <li>The result sits on the pull request, for the reviewer and the merger</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-coral"><h4>"It works on my machine"</h4><p class="small mb0">CI is the second machine, every time.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Link to Day 3: the reviewer ran the suite by hand. CI makes that automatic and visible to everyone.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="workflow-anatomy" data-lo="LO6" data-minutes="4">
+  <div class="kicker">A workflow file</div>
+  <h2>A workflow says when to run, on what machine, and which steps</h2>
+  <pre class="code s" data-file=".github/workflows/tests.yml (shiftplan)"><code class="language-yaml">on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked
+      - run: uv run pytest -q</code></pre>
+  <aside class="notes"><p>Triggers, one job, its steps. GitHub Actions reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>; GitLab CI uses its own <code>.gitlab-ci.yml</code> with the same ideas.</p></aside>
+</section>
+
+<section class="slide" id="uses-and-run" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Steps</div>
+  <h2>A step either uses an action or runs a command; pin both</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>uses</h4><p class="small mb0">Someone else's packaged step, named with a version: <code>actions/checkout@v7</code>. An unpinned action can change under you.</p></div>
+    <div class="card c-cyan"><h4>run</h4><p class="small mb0">Your commands, the same you type locally. If it fails here, it fails there.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Pinning to a full version is the safer habit; a moving tag such as <code>v7</code> follows the action's releases. The course pins setup-uv to an exact version.</p></aside>
+</section>
+
+<section class="slide" id="locked" data-lo="LO6" data-minutes="3">
+  <div class="kicker">The environment</div>
+  <h2>CI installs exactly what the lock file says, and stops if it is stale</h2>
+  <ul class="bullets">
+    <li><code>uv sync --locked</code>: the versions in <code>uv.lock</code>, or an error if <code>pyproject.toml</code> changed without <code>uv lock</code></li>
+    <li>So a test that passes in CI passed with the versions everyone uses</li>
+  </ul>
+  <aside class="notes"><p>The common first red run: someone changed <code>pyproject.toml</code> and forgot to commit the new lock. The error message says so.</p></aside>
+</section>
+
+<section class="slide" id="red-log" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Reading a red run</div>
+  <h2>Read a failing run from the bottom up</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>1 · The summary</b>which tests failed</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>2 · Their names</b>which rule broke</div>
+    <div class="arrow">→</div><div class="step c-teal"><b>3 · The diff</b>which line of the change</div>
+  </div>
+  <p class="lead mt">Tests named after rules turn a red run into a pointer. Then fix the code, not the test.</p>
+  <aside class="notes"><p>Day 2's naming pays off here. In the kit store, a red run listing <code>K1-bottom-of-L</code> points straight at the M to L boundary.</p></aside>
+</section>
+
+<section class="slide" id="required-checks" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Blocking</div>
+  <h2>A required check blocks the merge until it is green</h2>
+  <ul class="bullets">
+    <li>The repository's settings make the workflow a required status check on the main branch</li>
+    <li>A red run cannot be merged, by anyone</li>
+    <li>With review, that gives two separate guards: a person and the tests</li>
+  </ul>
+  <aside class="notes"><p>Branch protection is a setting of the hosting service; participants set it on their capstone repository. It also enforces the review rule: no merge without an approval from someone other than the author.</p></aside>
+</section>
+
+<section class="slide" id="local-runner" data-lo="LO6" data-minutes="2">
+  <div class="kicker">In the lab</div>
+  <h2>The lab runs the workflow with a local runner, on a fresh clone</h2>
+  <ul class="bullets">
+    <li>Same file, same steps, same clean start; no account needed</li>
+    <li>The capstone runs it on a hosted service, on your own repository</li>
+  </ul>
+  <aside class="notes"><p><code>labs/kit/ci_local.py</code> is a stand-in: it treats the checkout and setup-uv actions as given and runs the <code>run</code> lines. It has no containers or secrets.</p></aside>
+</section>
+
+<section class="slide" id="check-ci" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why did CI fail when the tests pass on the laptop?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">The kit store's tests pass locally. CI fails at <code>uv sync --locked</code> with a message that the lock file needs to be updated.</p>
+    <div class="opts">
+      <div class="opt" data-ok>pyproject.toml changed and the new uv.lock was not committed</div>
+      <div class="opt" data-why="A failing test would fail at the test step, after the environment was installed">One of the tests fails only on Linux</div>
+      <div class="opt" data-why="Removing --locked would hide the mismatch, not fix it">The flag --locked is wrong and should be removed</div>
+      <div class="opt" data-why="The checkout step succeeded; the failure is in the install step">The checkout action could not find the code</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>--locked</code> refuses a lock file that does not match <code>pyproject.toml</code>; run <code>uv lock</code> and commit it.</div>
+  </div>
+  <aside class="notes"><p>Answer: the uncommitted lock. Then into Lab 4.3.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a workflow key; the workflow is the participant's.</p><p>The seeded-regression branch is a colleague's "simplification"; do not say what it breaks. Watch for participants editing tests to make the branch green, and for running the runner before committing. The check runs the runner three times and takes about a minute.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="semver" data-lo="LO6" data-minutes="4">
+  <div class="kicker">Semantic versioning</div>
+  <h2>A version number is a promise about what still works</h2>
+  <div class="cols cols-3">
+    <div class="card c-coral"><h4>MAJOR</h4><p class="small mb0">Something that worked before may break: a removed function, a new required argument.</p></div>
+    <div class="card c-amber"><h4>MINOR</h4><p class="small mb0">Something new; everything that worked still works.</p></div>
+    <div class="card c-teal"><h4>PATCH</h4><p class="small mb0">A fix; nothing new, nothing broken.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>shiftplan 2.1.0 to 3.0.0 if <code>shift_minutes</code> starts requiring a time zone; to 2.2.0 if it gains a new format; to 2.1.1 if it stops accepting 70 minutes as the rule always said.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="zero-and-one" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Before 1.0.0</div>
+  <h2>Versions 0.x promise nothing; 1.0.0 starts the promise</h2>
+  <ul class="bullets">
+    <li>Under 1.0.0 anything may change in any release</li>
+    <li>1.0.0 says: the public functions now keep their behaviour until 2.0.0</li>
+    <li>Choose it when users rely on the code, not when it is "finished"</li>
+  </ul>
+  <aside class="notes"><p>Semantic Versioning 2.0.0, items 4 and 5. Ask the room whether a library used every night by an organiser is still a 0.x library.</p></aside>
+</section>
+
+<section class="slide" id="changelog" data-lo="LO6" data-minutes="4">
+  <div class="kicker">Change log</div>
+  <h2>A change log tells users what changed for them, version by version</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>One dated entry per version, newest first</li>
+      <li>Grouped: Added, Changed, Deprecated, Removed, Fixed, Security</li>
+      <li>In the user's words, not a list of commits</li>
+    </ul>
+    <div class="card c-navy"><h4>shiftplan 2.1.1</h4><p class="small mb0"><b>Fixed:</b> a shift written with more than 59 minutes, such as "1h 70m", is refused, as rule S2 says.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The format is Keep a Changelog. A commit list says what developers did; a change log says what users get.</p></aside>
+</section>
+
+<section class="slide" id="one-version" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Consistency</div>
+  <h2>The version in pyproject.toml, in the code and in the tag must agree</h2>
+  <ul class="bullets">
+    <li><code>pyproject.toml</code> names the wheel; <code>__version__</code> is what users print</li>
+    <li>Change both in one commit, then <code>uv lock</code>, which records the project's version too</li>
+  </ul>
+  <aside class="notes"><p>Some projects read the version from one place only; a small library can keep two and let a check compare them, as the lab's check does.</p></aside>
+</section>
+
+<section class="slide" id="tag" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Releasing</div>
+  <h2>Tag the release on a commit that CI has passed</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">git tag -a v2.1.1 -m "shiftplan 2.1.1"</code></pre>
+  <ul class="bullets mt">
+    <li>An annotated tag records who tagged, when, and a message</li>
+    <li>On a hosted service, the tag becomes the release users download</li>
+  </ul>
+  <aside class="notes"><p>Tag after the green run, never before. Tags are pushed separately (<code>git push origin v2.1.1</code>) on the capstone repository.</p></aside>
+</section>
+
+<section class="slide" id="capstone-brief" data-lo="LO6" data-minutes="4">
+  <div class="kicker">Capstone</div>
+  <h2>The capstone: a tested, reviewed and documented release, with CI on every change</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The course library or a small utility of your choice</li>
+      <li>A public repository with CI on a hosted service</li>
+      <li>At least one change merged through a reviewed pull request</li>
+      <li>A README, reference pages, a change log, a tagged release</li>
+    </ul>
+    <div class="card c-teal"><h4>AI-full</h4><p class="small mb0">Generated code is allowed. It must pass review, and you must explain any line of it in the defence.</p></div>
+  </div>
+  <aside class="notes"><p>The rubric (35% of the course) has six parts: tests 25, CI 20, review 15, documentation 20, package and release 15, responsible fixtures and known limits 5. Submission: the link to the public repository with the tag and its CI history.</p></aside>
+</section>
+
+<section class="slide" id="defence" data-lo="LO6" data-minutes="2">
+  <div class="kicker">The defence</div>
+  <h2>In the defence you write a failing test for a reported defect, then fix it</h2>
+  <ul class="bullets">
+    <li>Five minutes, on your own code; then three minutes of questions</li>
+    <li>The same habit as Day 2: red first, then the fix</li>
+  </ul>
+  <aside class="notes"><p>The assessor reports a defect in the participant's release; the participant writes the failing test and the fix live. The defects are the assessor's and are not published. The questions cover any generated code in the repository.</p></aside>
+</section>
+
+<section class="slide" id="check-version" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which version comes after shiftplan 2.1.0?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">The release fixes one defect and makes <code>shift_day</code> a required argument of <code>can_volunteer</code>, which had a default before.</p>
+    <div class="opts">
+      <div class="opt" data-why="A patch promises nothing breaks; callers without the argument now fail">2.1.1</div>
+      <div class="opt" data-why="A minor version promises existing calls keep working; they do not">2.2.0</div>
+      <div class="opt" data-ok>3.0.0</div>
+      <div class="opt" data-why="The number of changes does not set the version; what breaks does">2.1.2, one step per change</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A new required argument breaks callers that left it out: a major change, whatever else the release holds.</div>
+  </div>
+  <aside class="notes"><p>Answer: 3.0.0. Then into Lab 4.4, where the same reasoning applies to regtidy.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>This lab is an addition to the entry's lab lines. AI-tutor for feedback on the change log; the capstone plan is the participant's own.</p><p>Watch for the version changed in one place only, a lightweight tag, and a change log copied from <code>git log</code>. Collect the capstone plans before the end of the day.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="wrap-up" data-minutes="1">
   <div class="kicker">Day 4 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Test what users install</h4><p class="small mb0">A fresh environment, the wheel, and the tests alone.</p></div>
+    <div class="card c-coral"><h4>Docs that run</h4><p class="small mb0">A quick start a stranger follows and limits stated plainly.</p></div>
+    <div class="card c-purple"><h4>Green before the tag</h4><p class="small mb0">CI on every change, and a version that keeps its promise.</p></div>
   </div>
+  <aside class="notes"><p>Ask which of the four days' habits each participant will take into their own work first.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="2">
   <div class="kicker">Next</div>
-  <h2>Capstone: Capstone project presentations</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Capstone day: your release and its defence</h2>
+  <p class="lead">Before then (about two hours, guided): create your public repository, push your library with its workflow, and open your first pull request for a peer to review.</p>
+  <aside class="notes"><p>The capstone repository work is part of the guided self-study minutes. Remind participants that the supervised test-design check is done without assistance.</p></aside>
 </section>

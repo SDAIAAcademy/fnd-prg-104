@@ -39,6 +39,27 @@ def extra_steps(lab: str, repo: Path) -> None:
         steps(repo)
 
 
+def steps_4_1(repo: Path) -> None:
+    run(["uv", "build", "--quiet"], repo, check=True)
+
+
+def after_commit_4_3(repo: Path) -> None:
+    """Fix the seeded regression on its branch, as the participant does, and come back to main."""
+    git(repo, "checkout", "--quiet", "seeded-regression")
+    fixed = SOLUTIONS / "3_1" / "src" / "regtidy" / "dates.py"
+    (repo / "src" / "regtidy" / "dates.py").write_bytes(fixed.read_bytes())
+    git(repo, "commit", "--quiet", "-am", "Restore the age category bands of rule A3", author=PARTICIPANT, day=9)
+    git(repo, "checkout", "--quiet", "main")
+
+
+def steps_4_4(repo: Path) -> None:
+    run(["uv", "lock", "--quiet"], repo, check=True)
+
+
+def after_commit_4_4(repo: Path) -> None:
+    git(repo, "tag", "-a", "v1.0.0", "-m", "regtidy 1.0.0", author=PARTICIPANT, day=9)
+
+
 def solve(lab: str, ws: Path) -> bool:
     repo = kit.start(lab, ws, discard=True)
     copy_tree(SOLUTIONS / lab.replace(".", "_"), repo)

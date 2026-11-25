@@ -1,0 +1,25 @@
+# The tests of regtidy, on every push to main and every pull request.
+# Lab 4.3: replace each TODO with a step. A step either uses an action ("uses: owner/name@version")
+# or runs commands ("run: ..."). The local runner, labs/kit/ci_local.py, runs this file on a
+# fresh clone of a commit, as a CI service would.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v7
+
+      # TODO: install uv (the action astral-sh/setup-uv, pinned to a version)
+
+      # TODO: install the environment exactly as uv.lock says, and fail if the lock is out of date
+
+      # TODO: run the tests with branch coverage
+
+      # TODO: report the coverage

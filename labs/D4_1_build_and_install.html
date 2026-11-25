@@ -1,0 +1,65 @@
+<article class="lab" data-lab="4.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>regtidy as a package: a build backend declared in <code>pyproject.toml</code>, a wheel built with <code>uv build</code>, installed in a fresh environment, and the whole suite passing against what was installed rather than the source folder.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library after Day 3, with <code>pyproject.toml</code> and <code>uv.lock</code>, and <code>install.md</code> to fill</li>
+    <li>uv's guide to build backends: <a href="https://docs.astral.sh/uv/concepts/build-backend/">docs.astral.sh/uv/concepts/build-backend</a></li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain an error from the build; the file and the commands are yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read pyproject.toml <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 4.1       # in the course folder
+cd ../regtidy-labs/4.1/regtidy</code></pre>
+    <p>Two lines keep the library from being a package: <code>package = false</code>, and the pytest setting that adds <code>src</code> to the import path. What does each one do?</p>
+  </div>
+
+  <div class="step">
+    <h3>Add the build system and build with uv build <span class="min">7 min</span></h3>
+    <pre class="code" data-file="pyproject.toml"><code class="language-toml">[build-system]
+requires = ["uv_build&gt;=0.13,&lt;0.14"]
+build-backend = "uv_build"</code></pre>
+    <p>Remove the two lines, then run <code>uv lock</code>, <code>uv sync</code> and <code>uv build</code>. Commit <code>pyproject.toml</code> and <code>uv.lock</code>; <code>dist/</code> stays out of git.</p>
+  </div>
+
+  <div class="step">
+    <h3>Look inside the wheel <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -m zipfile -l dist/regtidy-0.3.0-py3-none-any.whl</code></pre>
+    <p>Which files went in, and which did not? Where is the version written?</p>
+  </div>
+
+  <div class="step">
+    <h3>Install it in a fresh environment <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv venv ../fresh
+uv pip install --python ../fresh dist/regtidy-0.3.0-py3-none-any.whl pytest</code></pre>
+    <p>The fresh environment knows nothing of this folder: only what the wheel installed, and pytest.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the tests against the installed package, then the check <span class="min">12 min</span></h3>
+    <p>Copy <code>tests/</code> into an empty folder beside the lab, go there, print <code>regtidy.__file__</code> with the fresh environment's Python, and run pytest with it (<code>../fresh/Scripts/python</code> on Windows, <code>../fresh/bin/python</code> elsewhere). Write the commands and what they showed in <code>install.md</code>.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 4.1       # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Build with <code>python -m build</code> as well (without installing it: <code>uvx --from build pyproject-build</code>), and compare the two wheels' file lists.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why could the suite pass in the lab folder while the wheel is broken?</li>
+    <li>What would a user need to install your wheel, and what would they not need?</li>
+    <li>Which file decides the version in the wheel's name?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_1/</code> (<code>pyproject.toml</code>, <code>uv.lock</code>, <code>install.md</code>). The check rebuilds nothing: it reads the wheel in <code>dist/</code>, installs it with pytest in a new environment, copies only <code>tests/</code>, and runs the suite there; <code>regtidy.__file__</code> must be under <code>site-packages</code>. On the build machine the check took about 10 s; the time depends on the machine and on uv's cache.</p>
+    <p><code>uv_build</code> is fetched from the package index on the first build, so the room needs network access once. Traps: leaving <code>pythonpath = ["src"]</code> in place, so the tests never touch the installed package; committing <code>dist/</code>; forgetting <code>uv lock</code>, so Lab 4.3's <code>uv sync --locked</code> fails.</p>
+  </details>
+</article>

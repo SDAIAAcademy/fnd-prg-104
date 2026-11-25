@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
-from common import KIT, LIBRARY, SOLUTIONS, copy_repo, pytest_in, remove, run, say, sync, venv_python
+from common import KIT, LIBRARY, SOLUTIONS, copy_repo, git, pytest_in, remove, run, say, sync, venv_python
 
 SRC = Path("src") / "regtidy"
 
@@ -415,6 +418,155 @@ def check_3_4(repo: Path) -> bool:
     ])
 
 
+# ------------------------------------------------------------------ Day 4
+
+def pyproject(repo: Path) -> dict:
+    import tomllib
+    path = repo / "pyproject.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def lock_agrees(repo: Path) -> bool:
+    return run(["uv", "lock", "--check"], repo).returncode == 0
+
+
+def check_4_1(repo: Path) -> bool:
+    import zipfile
+    data = pyproject(repo)
+    build = data.get("build-system", {})
+    ok = say(bool(build.get("requires")) and bool(build.get("build-backend")),
+             f"pyproject.toml declares a build backend ({build.get('build-backend', 'none')})")
+    ok &= say(data.get("tool", {}).get("uv", {}).get("package", True) is not False, "the project is no longer marked package = false")
+    paths = data.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("pythonpath", [])
+    ok &= say("src" not in paths, "pytest no longer adds src/ to the import path, so tests import the installed package")
+    ok &= say(lock_agrees(repo), "uv.lock agrees with pyproject.toml (uv lock --check)")
+    wheels = sorted((repo / "dist").glob("regtidy-*.whl")) if (repo / "dist").exists() else []
+    if not say(bool(wheels), f"a wheel in dist/ ({wheels[-1].name if wheels else 'none: run uv build'})"):
+        return False
+    names = zipfile.ZipFile(wheels[-1]).namelist()
+    ok &= say("regtidy/records.py" in names and not any(n.startswith("tests/") for n in names),
+              "the wheel holds the regtidy modules and no tests")
+    python = ready(repo)
+    work = Path(tempfile.mkdtemp(prefix="regtidy-fresh-"))
+    try:
+        env_dir = work / "env"
+        run(["uv", "venv", "--quiet", "--python", str(python), str(env_dir)], work, check=True)
+        fresh = env_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        run(["uv", "pip", "install", "--quiet", "--python", str(fresh), str(wheels[-1]), "pytest"], work, check=True)
+        shutil.copytree(repo / "tests", work / "project" / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        where = run([str(fresh), "-c", "import regtidy; print(regtidy.__file__)"], work / "project").stdout.strip()
+        ok &= say("site-packages" in where, f"in a fresh environment, regtidy is imported from the installed package")
+        code, out, _ = pytest_in(work / "project", fresh, "tests")
+        ok &= say(code == 0, "your whole suite passes against the installed wheel, with no src/ in sight")
+    finally:
+        remove(work)
+    note = (repo / "install.md").read_text(encoding="utf-8") if (repo / "install.md").exists() else ""
+    ok &= say("site-packages" in note, "install.md records where regtidy was imported from")
+    return ok
+
+
+def readme_blocks(text: str, language: str) -> list[str]:
+    return re.findall(rf"```{language}\n(.*?)```", text, re.DOTALL)
+
+
+def check_4_2(repo: Path) -> bool:
+    readme = (repo / "README.md").read_text(encoding="utf-8") if (repo / "README.md").exists() else ""
+    headings = [h.lower() for h in re.findall(r"^#{2,3}\s+(.+)$", readme, re.MULTILINE)]
+    ok = True
+    for label, words in [("install", ("install",)), ("quick start", ("quick start", "quickstart", "getting started")),
+                         ("tests", ("test",)), ("known limits", ("limit",))]:
+        ok &= say(any(w in h for h in headings for w in words), f"the README has a section on {label}")
+    blocks = readme_blocks(readme, "python")
+    ok &= say(bool(blocks), f"the README holds {len(blocks)} Python examples")
+    python = ready(repo)
+    for number, block in enumerate(blocks, 1):
+        copy = copy_repo(repo)
+        try:
+            done = run([str(python), "-c", block], copy)
+        finally:
+            remove(copy)
+        ok &= say(done.returncode == 0, f"Python example {number} runs as written"
+                  + ("" if done.returncode == 0 else f": {done.stderr.strip().splitlines()[-1] if done.stderr.strip() else ''}"))
+    missing = []
+    for path in sorted((repo / SRC).glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        if not ast.get_docstring(tree):
+            missing.append(path.name)
+        missing += [f"{path.name}:{n.name}" for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
+                    and not n.name.startswith("_") and not ast.get_docstring(n)]
+    ok &= say(not missing, "every module and public function or class has a docstring"
+              + (f" (missing: {', '.join(missing)})" if missing else ""))
+    out = Path(tempfile.mkdtemp(prefix="regtidy-pdoc-"))
+    try:
+        run([str(python), "-m", "pdoc", "regtidy", "-o", str(out)], repo)
+        pages = sorted(p.name for p in (out / "regtidy").glob("*.html")) if (out / "regtidy").exists() else []
+    finally:
+        remove(out)
+    ok &= say(len(pages) >= 6, f"pdoc writes {len(pages)} module pages besides the package page (one per module)")
+    peer = (repo / "peer.md").read_text(encoding="utf-8") if (repo / "peer.md").exists() else ""
+    ok &= say(len(peer.split()) >= 60, "peer.md says who followed the quick start and what changed because of it")
+    return ok
+
+
+WORKFLOW = Path(".github") / "workflows" / "tests.yml"
+
+
+def local_ci(repo: Path, ref: str) -> tuple[bool, str]:
+    done = run(["uv", "run", "--quiet", str(KIT / "ci_local.py"), str(repo), "--ref", ref], KIT)
+    return done.returncode == 0, done.stdout + done.stderr
+
+
+def check_4_3(repo: Path) -> bool:
+    import yaml
+    path = repo / WORKFLOW
+    if not say(path.exists(), f"{WORKFLOW.as_posix()} exists"):
+        return False
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    triggers = data.get("on", data.get(True)) or {}
+    ok = say("push" in triggers and "pull_request" in triggers, "it runs on push and on pull requests")
+    steps = [s for job in (data.get("jobs") or {}).values() for s in (job.get("steps") or [])]
+    uses = " ".join(str(s.get("uses", "")) for s in steps)
+    runs = "\n".join(str(s.get("run", "")) for s in steps)
+    ok &= say("actions/checkout@" in uses and "astral-sh/setup-uv@" in uses, "it checks out the commit and installs uv, each pinned to a version")
+    ok &= say("uv sync --locked" in runs, "it installs the locked environment and fails on a stale lock (uv sync --locked)")
+    ok &= say("pytest" in runs and "coverage" in runs and "report" in runs, "it runs the tests with coverage and reports it")
+    if not ok:
+        return False
+    good, _ = local_ci(repo, "main")
+    ok &= say(good, "the local runner passes on main")
+    seeded = git(repo, "log", "--format=%H", "--author=Participant B", "-1", "seeded-regression", check=False)
+    head = git(repo, "rev-parse", "seeded-regression", check=False)
+    red, _ = local_ci(repo, seeded) if seeded else (True, "")
+    ok &= say(bool(seeded) and not red, "the local runner fails on the seeded regression's commit")
+    fixed, _ = local_ci(repo, "seeded-regression")
+    ok &= say(head != seeded and fixed, "a fix on top of it, and the local runner passes on seeded-regression")
+    return ok
+
+
+def check_4_4(repo: Path) -> bool:
+    version = pyproject(repo).get("project", {}).get("version", "")
+    init = (repo / SRC / "__init__.py").read_text(encoding="utf-8")
+    match = re.search(r'__version__\s*=\s*"([^"]+)"', init)
+    ok = say(bool(match) and match.group(1) == version, f"pyproject.toml and __version__ agree ({version})")
+    numbers = tuple(int(x) for x in re.findall(r"\d+", version)[:3]) if re.fullmatch(r"\d+\.\d+\.\d+", version) else ()
+    ok &= say(bool(numbers) and numbers > (0, 3, 0), f"{version or 'no version'} is a semantic version after 0.3.0")
+    log = (repo / "CHANGELOG.md").read_text(encoding="utf-8") if (repo / "CHANGELOG.md").exists() else ""
+    entry = re.search(rf"^## \[?{re.escape(version)}\]?.*?\d{{4}}-\d{{2}}-\d{{2}}.*?$(.*?)(?=^## |\Z)", log, re.MULTILINE | re.DOTALL) if version else None
+    kinds = re.findall(r"^### (Added|Changed|Deprecated|Removed|Fixed|Security)", entry.group(1), re.MULTILINE) if entry else []
+    ok &= say(bool(entry), f"CHANGELOG.md has a dated entry for {version}")
+    ok &= say(len(kinds) >= 2, f"the entry sorts its changes ({', '.join(kinds) or 'no Added, Changed or Fixed headings'})")
+    ok &= say(lock_agrees(repo), "uv.lock agrees with the new version (uv lock --check)")
+    tag = f"v{version}"
+    kind = git(repo, "cat-file", "-t", tag, check=False)
+    ok &= say(kind == "tag", f"an annotated tag {tag} ({'found' if kind else 'not found'})")
+    if kind == "tag":
+        passed, _ = local_ci(repo, tag)
+        ok &= say(passed, f"the local runner passes on {tag}")
+    plan = (repo / "CAPSTONE.md").read_text(encoding="utf-8") if (repo / "CAPSTONE.md").exists() else ""
+    ok &= say(len(plan.split()) >= 120, f"CAPSTONE.md holds a plan ({len(plan.split())} words, at least 120)")
+    return ok
+
+
 CHECKS = {
     "1.1": check_1_1,
     "1.2": check_1_2,
@@ -428,4 +580,8 @@ CHECKS = {
     "3.2": check_3_2,
     "3.3": check_3_3,
     "3.4": check_3_4,
+    "4.1": check_4_1,
+    "4.2": check_4_2,
+    "4.3": check_4_3,
+    "4.4": check_4_4,
 }

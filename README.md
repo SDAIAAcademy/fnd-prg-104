@@ -33,7 +33,7 @@ Participants take a small, untested data-cleaning library and make it trustworth
 | Day 1 | What to test | Tests as executable specification; Reading failures and testing errors; Test levels and their costs; What coverage hides | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Designing tests | Partitions and boundary values; Empty, missing and mixed-script text; Fixtures and parametrised tests; Regression tests from bug reports | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Isolating and reviewing | Test doubles for files and the clock; Test doubles for the network; Checklists and small pull requests; Code drafted with an assistant | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Documenting and releasing | README, docstrings and reference pages; Building and installing a package; Tests in CI on each pull request; Semantic versioning, change log and release | [`slides/day4.html`](slides/day4.html) |
+| Day 4 | Documenting and releasing | Building and installing a package; README, docstrings and reference pages; Tests in CI on each pull request; Semantic versioning, change log and release | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a tagged release and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -60,8 +60,8 @@ Every lab is a page in `labs/`, opened from the course page and from the lab sli
 | 3.2 | Day 3 · Session 2 | Isolate file, clock and network dependencies (part 2 of 2) | [`D3_2_network.html`](labs/D3_2_network.html) |
 | 3.3 | Day 3 · Session 3 | Review a peer's and an assistant's pull requests (part 1 of 2) | [`D3_3_review_colleague.html`](labs/D3_3_review_colleague.html) |
 | 3.4 | Day 3 · Session 4 | Review a peer's and an assistant's pull requests (part 2 of 2) | [`D3_4_review_assistant.html`](labs/D3_4_review_assistant.html) |
-| 4.1 | Day 4 · Session 1 | Package, document and install the library, with tests in CI (part 1 of 3) | [`D4_1_readme_and_reference.html`](labs/D4_1_readme_and_reference.html) |
-| 4.2 | Day 4 · Session 2 | Package, document and install the library, with tests in CI (part 2 of 3) | [`D4_2_build_and_install.html`](labs/D4_2_build_and_install.html) |
+| 4.1 | Day 4 · Session 1 | Package, document and install the library, with tests in CI (part 1 of 3) | [`D4_1_build_and_install.html`](labs/D4_1_build_and_install.html) |
+| 4.2 | Day 4 · Session 2 | Package, document and install the library, with tests in CI (part 2 of 3) | [`D4_2_readme_and_reference.html`](labs/D4_2_readme_and_reference.html) |
 | 4.3 | Day 4 · Session 3 | Package, document and install the library, with tests in CI (part 3 of 3) | [`D4_3_ci.html`](labs/D4_3_ci.html) |
 | 4.4 | Day 4 · Session 4 | Addition: a tagged release | [`D4_4_release.html`](labs/D4_4_release.html) |
 <!-- /academy:labs -->

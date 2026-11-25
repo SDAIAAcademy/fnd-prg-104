@@ -1,37 +1,62 @@
 <article class="lab" data-lab="4.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>A first release of regtidy: a version number chosen by semantic versioning, a change log written for its users, the version set in one place agreeing with the other, and an annotated tag on a commit the local CI has passed. Then a plan for your capstone.</p>
   </div>
+
+  <div class="callout note"><b>An addition.</b> This lab is not one of the catalog entry's lab lines; it practises the entry's topic "semantic versioning and a change log" and prepares the capstone's tagged release.</div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the library after Lab 4.3, with its workflow, and <code>CAPSTONE.md</code> to fill</li>
+    <li>The change log format: <a href="https://keepachangelog.com/en/1.1.0/">keepachangelog.com</a>; the versioning rules: <a href="https://semver.org/spec/v2.0.0.html">semver.org</a></li>
+    <li>AI policy: <b>tutor</b> for feedback on the change log; your capstone plan is yours</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and list the changes since 0.3.0 <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 4.4       # in the course folder
+cd ../regtidy-labs/4.4/regtidy</code></pre>
+    <p>The course's labs changed the library: list every change a user of 0.3.0 would notice, from Day 1 to Day 4. Which of them breaks code that called 0.3.0?</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Choose the version number and say why <span class="min">4 min</span></h3>
+    <p>One sentence: the number, and the change that decides it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write CHANGELOG.md <span class="min">7 min</span></h3>
+    <p>A dated entry for the new version with Changed, Added and Fixed headings, in words a registration desk can read. Name the rule each fix restores.</p>
+  </div>
+
+  <div class="step">
+    <h3>Set the version, run the local CI and tag v1.0.0 <span class="min">8 min</span></h3>
+    <p>Set the version in <code>pyproject.toml</code> and in <code>src/regtidy/__init__.py</code>, run <code>uv lock</code>, and commit. Run the local runner on <code>main</code>; only when it passes:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git tag -a v1.0.0 -m "regtidy 1.0.0"
+uv run labs/kit/lab.py check 4.4       # in the course folder</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write your capstone plan <span class="min">6 min</span></h3>
+    <p>In <code>CAPSTONE.md</code>: the library or utility, what you will test, the CI service, the documentation still missing, the version you will release, where generated code is used and how you will check it, and the known limits.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Write the release note that a colleague at the registration desk would read: three sentences, no function names.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>Which single change made this a major version?</li>
+    <li>Where is the version written, and what keeps the two places in agreement?</li>
+    <li>Why tag only after the local CI has passed?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Reference: <code>labs/solutions/4_4/</code>: <code>CHANGELOG.md</code>, <code>CAPSTONE.md</code>, version 1.0.0 in both places; the reference run also runs <code>uv lock</code> and tags <code>v1.0.0</code>. 1.0.0, because the race day became a required argument (Lab 3.1), which breaks callers that left it out. Under semantic versioning a 0.x version may break anything, so 0.4.0 is also defensible; the lab asks for 1.0.0 as the first stable release, and the check accepts any version after 0.3.0 if the tag, the files and the lock agree.</p>
+    <p>Traps: the version changed in one place only; a tag without <code>-a</code> (lightweight, no message or tagger); tagging before the CI run; a change log that lists commits instead of changes.</p>
   </details>
 </article>

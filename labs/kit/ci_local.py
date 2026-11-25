@@ -1,0 +1,112 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6.0"]
+# ///
+"""Run a CI workflow on this computer, the way a CI service would: on a clean checkout.
+
+    uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy                    main
+    uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy --ref seeded-regression
+
+The workflow is read from the lab folder as it is now (.github/workflows/tests.yml); the code is
+a fresh clone of the commit named by --ref, with no .venv, no caches and no uncommitted files.
+Steps run in order and the job stops at the first failing step, as on a CI service:
+
+- "uses: actions/checkout@..."  is the fresh clone;
+- "uses: astral-sh/setup-uv@..." is the uv already on this computer;
+- "run:" steps run in the clone, one line at a time.
+
+This is a stand-in for a hosted service (GitHub Actions, Forgejo Actions, GitLab CI), which runs
+the same file on its own machines; it does not use containers, matrices or secrets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import clean_env, remove  # noqa: E402
+
+
+def load(workflow: Path) -> dict:
+    data = yaml.safe_load(workflow.read_text(encoding="utf-8")) or {}
+    if True in data and "on" not in data:  # YAML 1.1 reads the key "on" as true
+        data["on"] = data.pop(True)
+    return data
+
+
+def run_job(clone: Path, name: str, job: dict) -> bool:
+    print(f"== job {name}")
+    for number, step in enumerate(job.get("steps") or [], 1):
+        title = step.get("name") or step.get("uses") or str(step.get("run", "")).splitlines()[0]
+        print(f"-- step {number}: {title}")
+        if "uses" in step:
+            action = str(step["uses"])
+            if action.startswith("actions/checkout"):
+                print(f"   (the local runner's fresh clone: {clone.name})")
+            elif action.startswith("astral-sh/setup-uv"):
+                print(f"   (the uv on this computer: {shutil.which('uv')})")
+            else:
+                print(f"   the local runner cannot run {action}; a hosted service would")
+                return False
+            continue
+        for line in str(step.get("run", "")).splitlines():
+            if not line.strip():
+                continue
+            print(f"   $ {line}")
+            done = subprocess.run(line, cwd=clone, shell=True, env=clean_env(), capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace")
+            output = (done.stdout + done.stderr).rstrip()
+            if output:
+                print("\n".join("   " + text for text in output.splitlines()))
+            if done.returncode != 0:
+                print(f"   exit code {done.returncode}: the step failed")
+                return False
+    return True
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("repo", type=Path, help="the lab folder (a git repository)")
+    parser.add_argument("--ref", default="main", help="the branch, tag or commit to check out")
+    parser.add_argument("--workflow", default=".github/workflows/tests.yml")
+    args = parser.parse_args(argv)
+    repo = args.repo.resolve()
+    workflow = repo / args.workflow
+    if not workflow.exists():
+        print(f"no workflow at {args.workflow}")
+        return 2
+    data = load(workflow)
+    jobs = data.get("jobs") or {}
+    if not jobs:
+        print("the workflow has no jobs")
+        return 2
+    commit = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{args.ref}^{{commit}}"], cwd=repo,
+                            env=clean_env(), capture_output=True, text=True).stdout.strip()
+    if not commit:
+        print(f"no commit called {args.ref} in {repo.name}")
+        return 2
+    clone = Path(tempfile.mkdtemp(prefix="ci-local-"))
+    try:
+        subprocess.run(["git", "clone", "--quiet", "--no-checkout", str(repo), str(clone / "repo")], check=True,
+                       env=clean_env())
+        subprocess.run(["git", "-c", "advice.detachedHead=false", "checkout", "--quiet", commit],
+                       cwd=clone / "repo", env=clean_env(), check=True)
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=clone / "repo", capture_output=True,
+                              text=True).stdout.strip()
+        print(f"workflow {args.workflow} on {args.ref} ({head}), triggers: {', '.join(map(str, data.get('on') or []))}")
+        passed = all(run_job(clone / "repo", name, job) for name, job in jobs.items())
+    finally:
+        remove(clone)
+    print("RESULT: passed" if passed else "RESULT: FAILED")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

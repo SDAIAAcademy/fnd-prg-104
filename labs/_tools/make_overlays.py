@@ -219,6 +219,31 @@ def day3() -> None:
     write(tmp, results_32)
     write(tmp, changed(tmp, PR_B))
     print("Day 3: labs 3.1 and 3.2 reference code, the two pull requests, the merged dedupe")
+    day4()
+
+
+DOC_REPORT = [("class CleanReport:\n",
+               'class CleanReport:\n'
+               '    """What clean_file did: rows read, rows written, and (reg_code, reason) for each\n'
+               '    rejected row (rule F3)."""\n\n')]
+DOC_MAIN = [("def main(argv: list[str] | None = None) -> int:\n",
+             'def main(argv: list[str] | None = None) -> int:\n'
+             '    """The command line: python -m regtidy.pipeline --help lists the arguments. Returns 0."""\n')]
+SIMPLER_BANDS = [('    if age < 18:\n        return "J"\n    if age < 40:\n        return "O"\n'
+                  '    if age < 50:\n        return "M40"\n    return "M50"\n',
+                  '    for upper, category in _BANDS:\n        if age <= upper:\n            return category\n'
+                  '    return "M50"\n'),
+                 ('def age_category(', '_BANDS = [(18, "J"), (40, "O"), (50, "M40")]  # upper age of each band\n\n\ndef age_category(')]
+
+
+def day4() -> None:
+    write(SOL / "4_2" / "src" / "regtidy" / "records.py", changed(AFTER / "3_4" / "src" / "regtidy" / "records.py", DOC_REPORT))
+    write(SOL / "4_2" / "src" / "regtidy" / "pipeline.py", changed(SRC / "pipeline.py", DOC_MAIN))
+    dates_31 = SOL / "3_1" / "src" / "regtidy" / "dates.py"
+    write(KIT / "start" / "4_3" / "_branch_seeded-regression" / "src" / "regtidy" / "dates.py", changed(dates_31, SIMPLER_BANDS))
+    write(SOL / "4_4" / "pyproject.toml", changed(SOL / "4_1" / "pyproject.toml", [('version = "0.3.0"', 'version = "1.0.0"')]))
+    write(SOL / "4_4" / "src" / "regtidy" / "__init__.py", changed(SRC / "__init__.py", [('"0.3.0"', '"1.0.0"')]))
+    print("Day 4: docstrings of lab 4.2, the seeded regression of lab 4.3, version 1.0.0 of lab 4.4")
 
 
 if __name__ == "__main__":

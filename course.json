@@ -644,49 +644,6 @@
       "deck": "slides/day4.html",
       "sessions": [
         {
-          "title": "README, docstrings and reference pages",
-          "summary": "A README answers a stranger's first five questions; reference pages come from the docstrings",
-          "outcomes": [
-            "Write a README with a quick start a stranger can follow",
-            "Write docstrings that state what a function promises",
-            "Generate reference pages from docstrings with pdoc"
-          ],
-          "lo": [
-            "LO5"
-          ],
-          "minutes": 60,
-          "lab": {
-            "id": "4.1",
-            "title": "Package, document and install the library, with tests in CI (part 1 of 3)",
-            "summary": "Write a README a stranger can follow and reference pages generated from the docstrings with pdoc",
-            "minutes": 35,
-            "href": "D4_1_readme_and_reference.html",
-            "steps": [
-              {
-                "text": "Start the lab and read the current README",
-                "minutes": 3
-              },
-              {
-                "text": "Write the README: what, install, quick start, tests, known limits",
-                "minutes": 12
-              },
-              {
-                "text": "Check that every public function has a docstring",
-                "minutes": 6
-              },
-              {
-                "text": "Generate the reference pages with pdoc and open them",
-                "minutes": 6
-              },
-              {
-                "text": "A peer follows your quick start unaided; run the check",
-                "minutes": 8
-              }
-            ],
-            "stretch": "Add an example to one docstring and run it as a test with doctest"
-          }
-        },
-        {
           "title": "Building and installing a package",
           "summary": "A package is proven by installing it in a fresh environment and testing what was installed",
           "outcomes": [
@@ -699,11 +656,11 @@
           ],
           "minutes": 60,
           "lab": {
-            "id": "4.2",
-            "title": "Package, document and install the library, with tests in CI (part 2 of 3)",
+            "id": "4.1",
+            "title": "Package, document and install the library, with tests in CI (part 1 of 3)",
             "summary": "Declare a build backend, build a wheel, install it in a fresh environment and run the tests against the installed package rather than the source folder",
             "minutes": 35,
-            "href": "D4_2_build_and_install.html",
+            "href": "D4_1_build_and_install.html",
             "steps": [
               {
                 "text": "Start the lab and read pyproject.toml",
@@ -730,6 +687,49 @@
           }
         },
         {
+          "title": "README, docstrings and reference pages",
+          "summary": "A README answers a stranger's first five questions; reference pages come from the docstrings",
+          "outcomes": [
+            "Write a README with a quick start a stranger can follow",
+            "Write docstrings that state what a function promises",
+            "Generate reference pages from docstrings with pdoc"
+          ],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "4.2",
+            "title": "Package, document and install the library, with tests in CI (part 2 of 3)",
+            "summary": "Write a README a stranger can follow and reference pages generated from the docstrings with pdoc",
+            "minutes": 35,
+            "href": "D4_2_readme_and_reference.html",
+            "steps": [
+              {
+                "text": "Start the lab and read the current README",
+                "minutes": 3
+              },
+              {
+                "text": "Write the README: what, install, quick start, tests, known limits",
+                "minutes": 12
+              },
+              {
+                "text": "Check that every public function has a docstring",
+                "minutes": 6
+              },
+              {
+                "text": "Generate the reference pages with pdoc and open them",
+                "minutes": 6
+              },
+              {
+                "text": "A peer follows your quick start unaided; run the check",
+                "minutes": 8
+              }
+            ],
+            "stretch": "Add an example to one docstring and run it as a test with doctest"
+          }
+        },
+        {
           "title": "Tests in CI on each pull request",
           "summary": "A workflow runs the same checks on every change, on a clean machine, and blocks the change that breaks them",
           "outcomes": [
@@ -745,7 +745,7 @@
           "lab": {
             "id": "4.3",
             "title": "Package, document and install the library, with tests in CI (part 3 of 3)",
-            "summary": "Write a CI workflow that installs the locked environment and runs the tests with coverage, run it with the local runner, see it fail on the seeded regression and pass after the fix",
+            "summary": "Write a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix",
             "minutes": 35,
             "href": "D4_3_ci.html",
             "steps": [
