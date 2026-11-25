@@ -1,37 +1,72 @@
 <article class="lab" data-lab="2.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>The partitions and boundaries of the age categories on race day, drawn from rules A1 to A4, one test per partition and per boundary, each naming its rule; and the seeded defect they expose, recorded against its rule.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the library with the reference tests of Day 1, and an empty <code>defects.md</code></li>
+    <li>Paper, for the partition line</li>
+    <li>AI policy: <b>off</b> for the partition line and the first cases; <b>tutor</b> afterwards, for ideas of more cases</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and read section A of the specification <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 2.1       # in the course folder
+cd ../regtidy-labs/2.1/regtidy</code></pre>
+    <p>Rules A1 to A4 are at the top of <code>src/regtidy/dates.py</code>. The race day is a date you pass in: use 20 November 2026.</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Draw the partition table with its boundaries <span class="min">8 min</span></h3>
+    <p>Draw the line of ages on race day: which partitions, which category each gives, which are refused. Mark every edge and write the two ages on either side of it. Add the birthday rule A1: the day itself and the day after.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write one test per partition and per boundary <span class="min">12 min</span></h3>
+    <p>In <code>tests/test_categories.py</code>. A helper that makes a birth date a whole number of years before race day keeps each case to one line. Put the rule's label on each test:</p>
+    <pre class="code" data-file="tests/test_categories.py"><code class="language-python">from datetime import date
+
+from regtidy.dates import age_category
+
+RACE_DAY = date(2026, 11, 20)
+
+
+def born_years_before(years):
+    return date(RACE_DAY.year - years, RACE_DAY.month, RACE_DAY.day)
+
+
+def test_seventeen_is_junior():  # A3, top of J
+    assert age_category(born_years_before(17), RACE_DAY) == ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run them and trace each failure to its rule in defects.md <span class="min">6 min</span></h3>
+    <p>For each failing test, one row in <code>defects.md</code>: the test, the input, what the rule expects, what the code gave, the rule. Do not fix the code: this lab hunts; the fix comes with the next start.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 2.1       # in the course folder</code></pre>
+    <p>The check runs your cases on the library as the specification describes it (they must pass), on the seeded defect (it must be exposed) and on three other broken boundaries (two must be caught).</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Add the cases of rule A2, a runner born on 29 February, on both sides of the birthday in a year that is not a leap year.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>How many partitions does rule A3 with A4 make, and how many boundaries?</li>
+    <li>Which of your cases sit inside a partition, and could you remove one without losing a boundary?</li>
+    <li>Which rule does the defect break, and which side of which edge did it move?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Partitions: under 12 refused, J 12 to 17, O 18 to 39, M40 40 to 49, M50 50 and over. Boundaries: 11/12, 17/18, 39/40, 49/50. The seeded defect: a runner aged exactly 40 is put in O, because the code tests <code>age &gt; 40</code> for M40 (rule A3). In the case data, registration REG-K00475 is that runner. Reference: <code>labs/solutions/2_1/</code>, eleven tests, the defect exposed and all three other broken boundaries caught.</p>
+    <p>Traps: birth dates computed with <code>timedelta(days=365 * years)</code>, which drifts across leap years and lands a day off the birthday; forgetting that the race day is passed in.</p>
   </details>
 </article>

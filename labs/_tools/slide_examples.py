@@ -97,7 +97,59 @@ def day1() -> None:
         print("\n".join(line for line in out.splitlines() if "assert" in line or "passed" in line or "failed" in line))
 
 
-DAYS = {"1": day1}
+SHIRTS = '''
+def shirt_size(chest_cm):
+    """The kit store's shirt size for a chest measurement in whole centimetres.
+
+    K1. 70 to 91: S. 92 to 99: M. 100 to 107: L. 108 to 120: XL.
+    K2. Below 70 or above 120 raises ValueError: no shirt is stocked.
+    """
+    if chest_cm < 70 or chest_cm > 120:
+        raise ValueError(f"no shirt for {chest_cm} cm")
+    if chest_cm < 92:
+        return "S"
+    if chest_cm <= 100:
+        return "M"
+    if chest_cm < 108:
+        return "L"
+    return "XL"
+'''
+
+TESTS_SHIRTS = '''
+import pytest
+from shirts import shirt_size
+
+@pytest.mark.parametrize("chest, size", [
+    pytest.param(70, "S", id="K1-lowest-S"),
+    pytest.param(91, "S", id="K1-top-of-S"),
+    pytest.param(92, "M", id="K1-bottom-of-M"),
+    pytest.param(99, "M", id="K1-top-of-M"),
+    pytest.param(100, "L", id="K1-bottom-of-L"),
+    pytest.param(107, "L", id="K1-top-of-L"),
+    pytest.param(108, "XL", id="K1-bottom-of-XL"),
+    pytest.param(120, "XL", id="K1-top-of-XL"),
+])
+def test_size(chest, size):
+    assert shirt_size(chest) == size
+
+@pytest.mark.parametrize("chest", [69, 121], ids=["K2-below", "K2-above"])
+def test_no_shirt(chest):
+    with pytest.raises(ValueError):
+        shirt_size(chest)
+'''
+
+
+def day2() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "shirts.py").write_text(textwrap.dedent(SHIRTS), encoding="utf-8")
+        (folder / "test_shirts.py").write_text(textwrap.dedent(TESTS_SHIRTS), encoding="utf-8")
+        print("== the shirt-size table (one boundary is wrong on purpose)")
+        out = run(["-m", "pytest", "-v", "-p", "no:cacheprovider", "test_shirts.py"], folder)
+        print("\n".join(line for line in out.splitlines() if "::" in line or "passed" in line or "assert" in line))
+
+
+DAYS = {"1": day1, "2": day2}
 
 if __name__ == "__main__":
     for day in (sys.argv[1:] or sorted(DAYS)):

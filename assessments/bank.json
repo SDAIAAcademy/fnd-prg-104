@@ -231,6 +231,292 @@
       "level": "apply",
       "pool": "practice",
       "weight": 1
+    },
+    {
+      "id": "d2-partitions-count",
+      "type": "single",
+      "prompt": "The volunteer desk's rule: a shift of 15 to 59 minutes is SHORT, 60 to 240 is STANDARD, 241 to 480 is LONG; anything else is refused. How many equivalence partitions does the rule make?",
+      "options": [
+        "Three",
+        "Four",
+        "Five",
+        "Six"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Three accepted ranges and two refused ones, below 15 and above 480: five partitions.",
+      "misconceptions": [
+        "Forgets the refused inputs, which the code must also handle",
+        "Counts only one refused partition, though inputs can fall off either end",
+        "",
+        "Counts a boundary as a partition of its own"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-boundary-pair",
+      "type": "single",
+      "prompt": "Under the same rule, which pair of cases tests the edge between STANDARD and LONG?",
+      "options": [
+        "120 and 360",
+        "240 and 241",
+        "241 alone",
+        "60 and 480"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The edge lies between 240 and 241; one case on each side shows whether it moved either way.",
+      "misconceptions": [
+        "Both cases sit inside partitions, far from the edge",
+        "",
+        "Tests one side only, so an edge moved the other way goes unseen",
+        "Tests other edges, not this one"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-trace",
+      "type": "single",
+      "prompt": "A reviewer reads test_shift_240_is_standard and wants to know whether it is right. What lets the reviewer check it without asking the author?",
+      "options": [
+        "A note in the test of which rule and which boundary it tests",
+        "A higher coverage figure for the module",
+        "A longer test name",
+        "The test's run time"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Tracing the case to its rule lets anyone compare the expected value with the rule's text.",
+      "misconceptions": [
+        "",
+        "Coverage says lines ran, not which rule a case stands for",
+        "A longer name can still leave the rule unsaid",
+        "Speed says nothing about whether the expected value is right"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-three-nothings",
+      "type": "single",
+      "prompt": "The kit store's label matcher has tests for None and for an empty string. Which input is still a separate partition of 'no label'?",
+      "options": [
+        "A label of one Latin letter",
+        "A label in capitals",
+        "A string of three spaces",
+        "A label with a tatweel"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A string of spaces looks empty and is not; code that tests for '' alone lets it through.",
+      "misconceptions": [
+        "Is a short label, not an empty one",
+        "Is a letter-case variant, a different partition",
+        "",
+        "Is an Arabic writing variant, not an empty value"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-alef-key",
+      "type": "single",
+      "prompt": "A matching key must give one key for every way of writing a word. Tests cover أ against ا and إ against ا. Which case is still missing from the alef partition?",
+      "options": [
+        "آ against ا",
+        "ة against ه",
+        "ى against ي",
+        "ـ removed"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The alef with a madda is the remaining alef form; the other options belong to other partitions.",
+      "misconceptions": [
+        "",
+        "Belongs to the final-letter partition, not the alef one",
+        "Belongs to the final-letter partition, not the alef one",
+        "Is the tatweel, a different variant"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-silent",
+      "type": "tf",
+      "prompt": "A cleaning function never raises an error on Arabic names, so the team concludes it handles them correctly.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Text defects often fail silently: a wrong key or a dropped mark raises nothing and still harms the runner.",
+      "misconceptions": [
+        "Takes the absence of errors as evidence of correct output",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-parametrize",
+      "type": "single",
+      "prompt": "A colleague tests twelve shirt sizes with a for loop inside one test. The third case fails. What does the run not show?",
+      "options": [
+        "Which line failed",
+        "Whether cases four to twelve pass",
+        "That at least one size is wrong",
+        "The value the third case returned"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An assert failure ends the test, so the cases after it never run; parametrize gives each case its own result.",
+      "misconceptions": [
+        "The failure report gives the line",
+        "",
+        "Any failure shows that something is wrong",
+        "pytest prints both sides of the failing assert"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-tmp-path",
+      "type": "single",
+      "prompt": "A fixture writes its sample file to a fixed path in the system's temporary folder. Two test runs start at the same moment on a shared build machine. What is the risk?",
+      "options": [
+        "None: the system's temporary folder is cleaned on restart",
+        "The runs read and overwrite each other's file",
+        "pytest refuses to run fixtures that write files",
+        "The test becomes an end-to-end test"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A fixed path is shared; tmp_path gives each test its own folder.",
+      "misconceptions": [
+        "Confuses being temporary with being private to one run",
+        "",
+        "pytest allows fixtures to write files; tmp_path exists for that",
+        "Where a file is written does not change the test's level"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-red-first",
+      "type": "single",
+      "prompt": "After fixing a reported defect, a developer writes a regression test, and it passes on the first run. What is still unknown?",
+      "options": [
+        "Whether the test would have failed without the fix",
+        "Whether pytest is installed",
+        "Whether the fix compiles",
+        "Whether the test file is collected"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A regression test proves the fix only if it fails without it; undo the fix briefly and watch it go red.",
+      "misconceptions": [
+        "",
+        "A passing run shows pytest ran",
+        "A passing run shows the code imports and runs",
+        "A passing run shows the test was collected"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d2-not-a-bug",
+      "type": "single",
+      "prompt": "A runner reports that the birth date 2001-3-14 was refused. Rule D1 asks for a two-digit month in that form. What should happen?",
+      "options": [
+        "Change the code to accept one-digit months",
+        "Add a test that the date is refused, and answer the runner with the rule",
+        "Ignore the report, since the code is right",
+        "Delete rule D1 from the specification"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The code follows the rule, so the case becomes a test documenting the rule and the reporter gets an answer; changing the rule is its owner's decision.",
+      "misconceptions": [
+        "Changes behaviour against the rule without its owner",
+        "",
+        "Loses the case and leaves the runner without an answer",
+        "Changes a rule nobody asked to change"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
     }
   ]
 }

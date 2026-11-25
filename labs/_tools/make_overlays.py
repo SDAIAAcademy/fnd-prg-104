@@ -56,6 +56,31 @@ FIX_PACE = [('    per_km = seconds / km\n    minutes = int(per_km // 60)\n    se
              '    minutes, secs = divmod(round(seconds / km), 60)\n')]
 
 
+AFTER = KIT / "after"
+FIX_SD1 = [('    if age > 40 and age < 50:\n        return "M40"\n    if age >= 50:\n        return "M50"\n    return "O"\n',
+            '    if age < 40:\n        return "O"\n    if age < 50:\n        return "M40"\n    return "M50"\n')]
+FIX_SD2 = [("31, 31, 30, 31, 30, 30]", "31, 31, 30, 31, 30, 31]")]
+FIX_SD3 = [('_KEY_LETTERS = str.maketrans({"أ": "ا", "إ": "ا", "ة": "ه", "ى": "ي"})',
+            '_KEY_LETTERS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"})')]
+FIX_BR2 = [('    cleaned = _SPACES.sub(" ", cleaned).strip()\n',
+            '    cleaned = _SPACES.sub(" ", cleaned).strip()\n    if not cleaned:\n        return None\n')]
+FIX_BR1 = [('    with open(path, encoding="utf-8-sig", newline="") as handle:\n        return list(csv.DictReader(handle))\n',
+            '    with open(path, encoding="utf-8-sig", newline="") as handle:\n'
+            '        reader = csv.DictReader(handle)\n'
+            '        reader.fieldnames = [column.strip().lower() for column in reader.fieldnames or []]\n'
+            '        return list(reader)\n')]
+FIX_BR3 = [('def clean_registration(row: dict[str, str], event_day: date | None = None) -> dict[str, str]:',
+            'def _required(row: dict[str, str], column: str) -> str:\n'
+            '    value = row.get(column)\n'
+            '    if value is None or not value.strip():\n'
+            '        raise ValueError(f"the {column} is missing")\n'
+            '    return value.strip()\n\n\n'
+            'def clean_registration(row: dict[str, str], event_day: date | None = None) -> dict[str, str]:'),
+           ('        "reg_code": row["reg_code"].strip(),', '        "reg_code": _required(row, "reg_code"),'),
+           ('        "event": row["event"].strip(),', '        "event": _required(row, "event"),'),
+           ('        "bib": row["bib"].strip(),', '        "bib": _required(row, "bib"),')]
+
+
 def main() -> None:
     for name, replacements in DEFECTS_13.items():
         write(OVERLAY_13 / name, changed(SRC / name, replacements))
@@ -63,6 +88,12 @@ def main() -> None:
     write(SOL / "1_2" / "src" / "regtidy" / "times.py", changed(SRC / "times.py", FIX_T2))
     write(SOL / "1_4" / "src" / "regtidy" / "times.py", changed(SRC / "times.py", FIX_T2 + FIX_PACE))
     print("lab 1.2 and 1.4 fixes of times.py")
+    write(AFTER / "2_1" / "src" / "regtidy" / "dates.py", changed(SRC / "dates.py", FIX_SD1))
+    write(AFTER / "2_2" / "src" / "regtidy" / "dates.py", changed(SRC / "dates.py", FIX_SD1 + FIX_SD2))
+    write(AFTER / "2_2" / "src" / "regtidy" / "names.py", changed(SRC / "names.py", FIX_SD3))
+    write(SOL / "2_4" / "src" / "regtidy" / "names.py", changed(SRC / "names.py", FIX_SD3 + FIX_BR2))
+    write(SOL / "2_4" / "src" / "regtidy" / "records.py", changed(SRC / "records.py", FIX_BR1 + FIX_BR3))
+    print("Day 2: fixed dates.py and names.py after labs 2.1 and 2.2; lab 2.4 fixes")
 
 
 if __name__ == "__main__":

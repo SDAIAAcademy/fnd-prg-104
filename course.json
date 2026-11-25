@@ -334,7 +334,7 @@
           "lab": {
             "id": "2.2",
             "title": "Hunt seeded defects with partition and boundary cases (part 2 of 2)",
-            "summary": "Design cases for the date and name rules D1 to D5 and N1 to N7, from empty and missing values to Arabic-Indic digits, diacritics, alef forms and mixed script, and expose the seeded defects",
+            "summary": "Design cases for date rules D1 to D5 and name rules N1 to N7, from empty values to Arabic variants and mixed script, and expose the seeded defects",
             "minutes": 35,
             "href": "D2_2_text_cases.html",
             "steps": [

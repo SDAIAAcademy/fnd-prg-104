@@ -1,37 +1,59 @@
 <article class="lab" data-lab="2.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>For each of three bug reports from the registration desks, the smallest test that fails for the reported reason, the fix, and the test kept in <code>tests/test_regressions.py</code>.</p>
   </div>
+
+  <div class="callout note"><b>An addition.</b> This lab is not one of the catalog entry's lab lines; it practises the entry's topic "regression tests from bug reports".</div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the library with the reference tests up to Lab 2.3, and <code>bugs.md</code></li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain a traceback; the tests and the fixes are yours</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and read the three bug reports <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 2.4       # in the course folder
+cd ../regtidy-labs/2.4/regtidy</code></pre>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Bug 1: the failing test, then the fix <span class="min">8 min</span></h3>
+    <p>Write the smallest file that reproduces BR-1 in <code>tmp_path</code> (one data row is enough), and a test that fails for that reason. Read the failure. Then fix the code, run the test, run the whole suite, and commit.</p>
+  </div>
+
+  <div class="step">
+    <h3>Bug 2: the failing test, then the fix <span class="min">8 min</span></h3>
+    <p>BR-2 needs no file: one call is enough. Which rules say what the answer should be?</p>
+  </div>
+
+  <div class="step">
+    <h3>Bug 3: the failing test, then the fix <span class="min">7 min</span></h3>
+    <p>BR-3 is about one bad row stopping a whole file. Rule F3 says what should happen to that row and to the others.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 2.4       # in the course folder</code></pre>
+    <p>The check runs your three regression tests on the code as it was before your fixes: all three must fail there, and the whole suite must pass now.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Rename each test after the behaviour it protects, not the bug number, keep the bug number in a comment, and say why that ages better.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>Did each of your tests fail for the reported reason, or for another one?</li>
+    <li>Which report was about the shape of a file rather than its values?</li>
+    <li>What will these three tests do the next time someone edits <code>records.py</code>?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>BR-1: <code>read_registrations</code> keeps header names as written, so <code>Name</code> is not <code>name</code> and every row's name reads as missing; fix by stripping and lower-casing the header names. BR-2: <code>normalise_name</code> checks for emptiness before removing the tatweel, so a tatweel and a space become an empty string, not None (rules N1 and N3); fix by checking again after cleaning. BR-3: a short row gives None for the event and the bib, and <code>None.strip()</code> raises AttributeError, which <code>clean_file</code> does not catch (rule F3); fix with a helper that raises ValueError("the event is missing"). Reference: <code>labs/solutions/2_4/</code>, three tests that all fail on the code as it was.</p>
+    <p>Traps: a test for BR-1 that fails with a KeyError from its own data; fixing BR-3 by catching every exception in <code>clean_file</code>, which hides real defects.</p>
   </details>
 </article>

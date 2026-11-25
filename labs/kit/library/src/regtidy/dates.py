@@ -27,7 +27,7 @@ from datetime import date
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _DAY_FIRST = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
-_DAYS_IN_MONTH = [31, 28, 31, 31, 31, 30, 31, 31, 30, 31, 30, 31]
+_DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 30]
 
 
 class MissingValue(ValueError):

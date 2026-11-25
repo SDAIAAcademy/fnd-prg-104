@@ -87,7 +87,8 @@ def registrations(rng: random.Random) -> list[dict[str, str]]:
     # planted rows, each found by a named lab (see labs/solutions/answer_key.md)
     planted = [
         ("Vorquel Zindrup", "1986-11-20", "EV-26A"),       # turns 40 on race day: category M40 (lab 2.1)
-        ("Pellunox Quarvel", "31/04/1990", "EV-26A"),      # 31 April does not exist (lab 2.2)
+        ("Pellunox Quarvel", "31/04/1990", "EV-26A"),      # 31 April does not exist: rightly rejected (rule D3)
+        ("Zindrup Pellunox", "31/12/1990", "EV-26A"),      # 31 December exists: wrongly rejected (lab 2.2)
         ("آبرونيز قرطيز", "1979-05-02", "EV-26A"),         # madda alef: same key as the next row (lab 2.2)
         ("ابرونيز قرطيز", "1979-05-02", "EV-26B"),
         ("", "2001-03-14", "EV-26B"),                      # missing name (rule N1)

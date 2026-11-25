@@ -1,37 +1,65 @@
 <article class="lab" data-lab="2.2">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>Cases for the date rules D1 to D5 and the name rules N1 to N7, from empty and missing values to Arabic-Indic digits, diacritics, alef forms and mixed script, each naming its rule; and the seeded defects they expose, recorded against their rules.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the library with the reference tests up to Lab 2.1 and its defect fixed, and an empty <code>defects.md</code></li>
+    <li>AI policy: <b>off</b> for the partition table and the first cases; <b>tutor</b> afterwards</li>
+    <li>The names in this course are pseudo-names built from syllables that are not real names. Use them, or make up your own the same way; never a real person's name</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and read sections D and N <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 2.2       # in the course folder
+cd ../regtidy-labs/2.2/regtidy</code></pre>
+    <p>Section D is at the top of <code>src/regtidy/dates.py</code>, section N at the top of <code>src/regtidy/names.py</code>.</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Draw the partition table for dates <span class="min">6 min</span></h3>
+    <p>On paper: the two written forms, the digits, the spaces, the dates that do not exist, the month ends, the years, and the three kinds of nothing (None, empty, spaces). Mark which raise ValueError and which raise MissingValue.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the date cases, each traced to its rule <span class="min">8 min</span></h3>
+    <p>In <code>tests/test_dates.py</code>, one test per case with the rule's label. Test the last day of each month length you choose from both sides.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the name cases in Arabic, English and both <span class="min">10 min</span></h3>
+    <p>In <code>tests/test_names.py</code>: missing names, spaces, diacritics, the tatweel, Latin capitals, digits in both scripts, a mixed-script name, and for <code>name_key</code> every variant rule N6 lists. If your keyboard cannot type a character, copy it from the rule text or write an escape such as <code>"ـ"</code>.</p>
+    <pre class="code" data-file="tests/test_names.py"><code class="language-python">from regtidy.names import name_key, normalise_name
+
+
+def test_tatweel_is_removed():  # N3
+    assert normalise_name("قرطـيز") == ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Record the defects in defects.md and run the check <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -q tests/test_dates.py tests/test_names.py
+uv run labs/kit/lab.py check 2.2       # in the course folder</code></pre>
+    <p>One row per failing test in <code>defects.md</code>, with its rule. The check runs your cases on the library as the specification describes it (they must pass), on each seeded defect, and on three other broken rules.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Find a name the rules do not decide (a hyphen, an apostrophe, a single letter), and write the question you would send to the operations lead.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>Which of your cases would a developer who only writes English names never have thought of?</li>
+    <li>Why can a defect in a date table show as a real date refused, rather than a false date accepted?</li>
+    <li>What does the library tell a runner whose birth date is written in the Hijri calendar, and where is that limit written?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Seeded defect 2 (rule D3): the month-length table gives December 30 days, so <code>31/12/1990</code> is refused (registration REG-K00477 in the case data). Seeded defect 3 (rule N6): the key maps <code>أ</code> and <code>إ</code> but not <code>آ</code>, so REG-K00478 and REG-K00479 get two keys. 31 April is refused correctly: Python's <code>date</code> would refuse it anyway, which is why a wrong table shows up on the other side. Reference: <code>labs/solutions/2_2/</code>, 16 date tests and 14 name tests, both defects exposed.</p>
+    <p>With seeded defect 1 from Lab 2.1, exposing two of the three is the course's bar for outcome LO2. Traps: a case typed with the bare alef on both sides (passes for the wrong reason); expecting ValueError where the rule says MissingValue (it passes, since MissingValue is a ValueError, but does not test D5).</p>
   </details>
 </article>
