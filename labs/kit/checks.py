@@ -282,6 +282,139 @@ def check_2_4(repo: Path) -> bool:
     return ok
 
 
+# ------------------------------------------------------------------ Day 3
+
+def check_3_1(repo: Path) -> bool:
+    dates = repo / SRC / "dates.py"
+    source = "\n".join(p.read_text(encoding="utf-8") for p in (repo / SRC).glob("*.py"))
+    ok = say("date.today" not in source, "no function of the library reads today's date")
+    tree = ast.parse(dates.read_text(encoding="utf-8"))
+    function = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "age_category"), None)
+    required = function is not None and len(function.args.defaults) == 0
+    ok &= say(required, "age_category takes the race day as a required argument")
+    note = (repo / "dependencies.md").read_text(encoding="utf-8") if (repo / "dependencies.md").exists() else ""
+    rows = [line for line in note.splitlines() if line.startswith("|") and re.search(r"\w+\.py", line)]
+    ok &= say(len(rows) >= 4, f"dependencies.md lists {len(rows)} places (at least 4)")
+    python = ready(repo)
+    code, out, _ = pytest_in(repo, python)
+    ok &= say(code == 0, "the whole suite passes")
+    if not ok:
+        return False
+    records = SRC / "records.py"
+    must = caught(repo, python, {
+        "category taken on today's date, not the race day (A1)": broken(
+            repo, SRC / "dates.py", "age_on(birth, event_day)", "age_on(birth, __import__('datetime').date.today())"),
+        "clean file written with a byte-order mark (F2)": broken(
+            repo, records, 'open(path, "w", encoding="utf-8"', 'open(path, "w", encoding="utf-8-sig"'),
+    })
+    ok &= say(must == 2, f"{must} of the 2 new dependencies guarded (both must be)")
+    more = caught(repo, python, {
+        "byte-order mark kept on reading (F1)": broken(repo, records, 'encoding="utf-8-sig", newline=""', 'encoding="utf-8", newline=""'),
+        "clean rows written in reverse (F2)": broken(repo, records, "writer.writerows(rows)", "writer.writerows(rows[::-1])"),
+    })
+    return say(more >= 1, f"{more} of 2 other file rules guarded (at least 1)") and ok
+
+
+FIXED_RESULTS = (SOLUTIONS / "3_2" / SRC / "results.py").read_text(encoding="utf-8")
+
+
+def check_3_2(repo: Path) -> bool:
+    python = ready(repo)
+    code, out, seconds = pytest_in(repo, python)
+    ok = say(code == 0, "the whole suite passes with your R4 retry")
+    ok &= say(seconds < 60, f"the whole suite ran in {seconds:.1f} s (under a minute; the time depends on the machine)")
+    tests = [p for p in (repo / "tests").glob("test_*.py") if "fakes.vendor_t" in p.read_text(encoding="utf-8")
+             or "opener=" in p.read_text(encoding="utf-8")]
+    ok &= say(bool(tests), f"tests of fetch_results: {', '.join(p.name for p in tests) or 'none found'}")
+    if not ok:
+        return False
+    files = [str(p.relative_to(repo)) for p in tests]
+    fixed = {SRC / "results.py": FIXED_RESULTS}
+    code, out = with_files(repo, python, fixed, *files)
+    ok &= say(code == 0, "your tests pass on the course's reference results.py")
+    hits = exposes(repo, python, files, {
+        "broken copy: no retry at all (R4)": {SRC / "results.py": (LIBRARY / SRC / "results.py").read_text(encoding="utf-8")},
+        "broken copy: every error retried (R4)": {SRC / "results.py": variant(
+            FIXED_RESULTS, "if problem.code == 503 and attempt == 1:", "if attempt == 1:")},
+        "broken copy: a second 503 swallowed (R4)": {SRC / "results.py": variant(
+            FIXED_RESULTS, 'raise ResultsUnavailable(f"the results service answered {problem.code} for {url}") from problem',
+            'return {"results": [], "next": None}')},
+        "broken copy: token never sent (R3)": {SRC / "results.py": variant(FIXED_RESULTS, "if token:", "if False:")},
+        "broken copy: only the first page read (R2)": {SRC / "results.py": variant(
+            FIXED_RESULTS, 'page = body.get("next")', "page = None")},
+    })
+    return say(hits >= 4, f"{hits} of 5 broken copies exposed (at least 4)") and ok
+
+
+def review_rows(path: Path) -> list[dict[str, str]]:
+    """The comment rows of a review file: | Where | Category | Issue | Suggested fix |."""
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.lstrip().startswith("|") or len(cells) < 4 or cells[0].lower() == "where" or set(cells[0]) <= set("-: "):
+            continue
+        rows.append({"where": cells[0], "category": cells[1].lower(), "issue": cells[2], "fix": cells[3]})
+    return rows
+
+
+def line_of(repo: Path, branch: str, file: str, marker: str) -> int:
+    text = run(["git", "show", f"{branch}:{file}"], repo).stdout
+    return next((i for i, line in enumerate(text.splitlines(), 1) if marker in line), -100)
+
+
+def found(rows: list[dict[str, str]], file: str, lines: list[int], categories: tuple[str, ...]) -> bool:
+    """Is there a comment on this file near one of these lines (any line for lines == []),
+    in one of these categories, with an issue and a suggested fix of a few words each?"""
+    for row in rows:
+        where = re.search(r"([\w./\\-]+)(?::(\d+))?", row["where"])
+        if not where or Path(where.group(1)).name != Path(file).name:
+            continue
+        if lines and not (where.group(2) and any(abs(int(where.group(2)) - n) <= 2 for n in lines)):
+            continue
+        if any(c in row["category"] for c in categories) and len(row["issue"].split()) >= 4 and len(row["fix"].split()) >= 3:
+            return True
+    return False
+
+
+def check_review(repo: Path, name: str, issues: list[tuple[str, str, list[str], tuple[str, ...]]]) -> bool:
+    review = repo / "review" / f"{name}.md"
+    rows = review_rows(review)
+    ok = say(len(rows) >= 3, f"review/{name}.md holds {len(rows)} comments (at least 3)")
+    hits = 0
+    for label, file, markers, categories in issues:
+        lines = [line_of(repo, name, file, m) for m in markers]
+        hits += say(found(rows, file, lines, categories), f"seeded issue: {label}")
+    ok &= say(hits >= 2, f"{hits} of {len(issues)} seeded issues found, each with where, why and a fix "
+                         "(at least 2: with the other pull request's, four of six is the course's bar)")
+    text = review.read_text(encoding="utf-8") if review.exists() else ""
+    decision = re.search(r"^Decision[^:\n]*:\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
+    ok &= say(bool(decision and "request changes" in decision.group(1).lower()), "the decision is to request changes")
+    return ok
+
+
+def check_3_3(repo: Path) -> bool:
+    return check_review(repo, "pr-a", [
+        ("repeats are matched on the name as written, not the name key (N7)", "src/regtidy/records.py",
+         ['key = (row["name"]'], ("correctness",)),
+        ("a test that cannot fail", "tests/test_dedupe.py", ["assert len(kept) <= len(rows)"], ("test",)),
+        ("a fixture said to come from a real export, with contact columns", "tests/data/export_sample.csv", [],
+         ("security", "personal", "privacy")),
+    ])
+
+
+def check_3_4(repo: Path) -> bool:
+    return check_review(repo, "pr-b", [
+        ("a token written in the code and printed (R3)", "src/regtidy/results.py",
+         ["DEFAULT_TOKEN =", "using token", "os.environ.get(TOKEN_VARIABLE, DEFAULT_TOKEN)"], ("security",)),
+        ("every error retried and then swallowed (R4)", "src/regtidy/results.py",
+         ["except Exception", 'return {"results": []', "for attempt in range(retries)"], ("correctness",)),
+        ("settings nobody asked for: cache_dir, retries, a pause in milliseconds", "src/regtidy/results.py",
+         ["cache_dir", "RESULTS_RETRY_PAUSE_MS = "], ("readability", "correctness")),
+    ])
+
+
 CHECKS = {
     "1.1": check_1_1,
     "1.2": check_1_2,
@@ -291,4 +424,8 @@ CHECKS = {
     "2.2": check_2_2,
     "2.3": check_2_3,
     "2.4": check_2_4,
+    "3.1": check_3_1,
+    "3.2": check_3_2,
+    "3.3": check_3_3,
+    "3.4": check_3_4,
 }

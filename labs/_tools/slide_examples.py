@@ -149,7 +149,60 @@ def day2() -> None:
         print("\n".join(line for line in out.splitlines() if "::" in line or "passed" in line or "assert" in line))
 
 
-DAYS = {"1": day1, "2": day2}
+STOCK = '''
+import json
+import time
+import urllib.error
+import urllib.request
+
+def stock_level(item, base_url, opener=urllib.request.urlopen, sleep=time.sleep):
+    """The kit store's stock of one item from its stock service; a 503 is retried once after 1 s."""
+    for attempt in (1, 2):
+        try:
+            with opener(f"{base_url}/stock/{item}", timeout=5) as answer:
+                return json.loads(answer.read())["count"]
+        except urllib.error.HTTPError as problem:
+            if problem.code == 503 and attempt == 1:
+                sleep(1)
+                continue
+            raise
+'''
+
+TESTS_STOCK = '''
+import io
+import urllib.error
+from stock import stock_level
+
+def flaky_opener():
+    answers = [503, b'{"count": 12}']
+    def opener(url, timeout):
+        answer = answers.pop(0)
+        if answer == 503:
+            raise urllib.error.HTTPError(url, 503, "busy", {}, None)
+        return io.BytesIO(answer)
+    return opener
+
+def test_retry_waiting_for_real():
+    assert stock_level("bottle", "http://stock.test.invalid", opener=flaky_opener()) == 12
+
+def test_retry_with_a_stand_in_pause():
+    pauses = []
+    assert stock_level("bottle", "http://stock.test.invalid", opener=flaky_opener(), sleep=pauses.append) == 12
+    assert pauses == [1]
+'''
+
+
+def day3() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "stock.py").write_text(textwrap.dedent(STOCK), encoding="utf-8")
+        (folder / "test_stock.py").write_text(textwrap.dedent(TESTS_STOCK), encoding="utf-8")
+        print("== the kit store's retry, with a real pause and with a stand-in")
+        out = run(["-m", "pytest", "-q", "-p", "no:cacheprovider", "--durations=2", "--durations-min=0", "test_stock.py"], folder)
+        print("\n".join(line for line in out.splitlines() if "call" in line or "passed" in line))
+
+
+DAYS = {"1": day1, "2": day2, "3": day3}
 
 if __name__ == "__main__":
     for day in (sys.argv[1:] or sorted(DAYS)):

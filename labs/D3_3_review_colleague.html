@@ -1,37 +1,65 @@
 <article class="lab" data-lab="3.3">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>A review of a colleague's pull request against the course checklist: comments that each name the place, the problem and its evidence, and a suggested fix, and a decision.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: <code>main</code> after Lab 3.2, the branch <code>pr-a</code> by Participant B, its description <code>pr-a.md</code>, and <code>review/pr-a.md</code> to fill</li>
+    <li>The checklist: <code>labs/kit/review_checklist.md</code> in the course folder</li>
+    <li>AI policy: <b>off</b> for your first reading of the diff; <b>tutor</b> afterwards, to explain a piece of code. The comments are yours</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Start the lab and read the pull request description <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 3.3       # in the course folder
+cd ../regtidy-labs/3.3/regtidy
+git log --oneline main..pr-a</code></pre>
+    <p>What does the author say the change does, and how does the author say it was tested?</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Read the diff, file by file <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git diff main...pr-a -- tests        # the tests first
+git diff main...pr-a -- src</code></pre>
+    <p>Keep the checklist open. Note line numbers as you go: <code>git show pr-a:src/regtidy/records.py</code> prints the file as the branch has it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run its tests and try one case the author did not <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git switch pr-a
+uv run pytest -q
+git switch main</code></pre>
+    <p>The tests pass. Would they fail if the function were wrong? Pick a case from the rules of Day 2 that the author did not test, and try it in <code>uv run python</code> on the branch.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the comments in review/pr-a.md, each with a suggested fix <span class="min">12 min</span></h3>
+    <p>One row per issue: where (file and line on the branch), category, the issue with its evidence (the rule, the input, what happened), and a fix. Then say what is good, and your decision.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 3.3       # in the course folder</code></pre>
+    <p>The check compares your rows with the issues the course seeded: where, category, an issue and a fix of a few words each. It does not judge your wording; your trainer and your peer do.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Rewrite your sharpest comment so that the author would want to act on it: a question where you are unsure, the evidence first, no word about the person.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>Which of your comments could the author check without asking you anything?</li>
+    <li>Which issue would the tests on the branch never have shown, and why?</li>
+    <li>Who should merge this pull request, once it is fixed: the author, you, or someone else?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Three seeded issues, listed in <code>labs/solutions/answer_key.md</code>, with a reference review in <code>labs/solutions/3_3/review/pr-a.md</code>. The check needs two of the three here; with Lab 3.4 the course's bar is four of six. Reference decision: request changes. Segregation of duties: the author answers the comments, the reviewer does not merge their own review's fix, and a third person merges.</p>
+    <p>Traps: comments on style only; "looks good" because the tests pass; a comment with no fix; naming the author instead of the code.</p>
   </details>
 </article>

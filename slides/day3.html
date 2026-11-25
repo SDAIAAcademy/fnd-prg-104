@@ -1,158 +1,426 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Collect the lists from the evening task: every place in <code>regtidy</code> that touches a file, the clock or the network. Keep them for Lab 3.1, which starts from that list.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1">
+  <aside class="notes"><p>Morning: tests that do not depend on the world outside the code. Afternoon: reading other people's changes, including one drafted with an assistant.</p></aside>
+</section>
+
+<section class="slide" id="review-day2" data-lo="LO2 LO3" data-minutes="3">
+  <div class="kicker">Review of Day 2</div>
+  <h2>Which case is missing from the volunteer desk's tests?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">Rule S5: a volunteer must be 16 or older on the day of the shift. The tests cover 15, 30 and 70.</p>
+    <div class="opts">
+      <div class="opt" data-why="Another case inside a partition adds nothing the 30 does not show">40</div>
+      <div class="opt" data-ok>16</div>
+      <div class="opt" data-why="0 is inside the refused partition that 15 already covers">0</div>
+      <div class="opt" data-why="A parametrised version of the same three cases still lacks the boundary">The same three cases, parametrised</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The edge lies between 15 and 16; 15 tests one side, and only 16 tests the other.</div>
+  </div>
+  <aside class="notes"><p>Answer: 16. Bridge: rule S5 says "on the day of the shift". Which day is that in a test that runs next year? That is Session 1.</p></aside>
+</section>
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="outside-world" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Why tests fail for no reason</div>
+  <h2>A test that touches the world outside the code can fail when nothing is wrong</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Files</h4><p class="small mb0">A file left by the last run, a folder that is not there on the build machine, two runs writing the same path.</p></div>
+    <div class="card c-cyan"><h4>The clock</h4><p class="small mb0">An age, a deadline or "this week" that changes answer on the day the test runs.</p></div>
+    <div class="card c-purple"><h4>The network</h4><p class="small mb0">A service that is slow, down, rate-limited, or answers with someone else's data.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>A test that sometimes fails is worse than none: people learn to rerun it, then to ignore it. Ask the room for the list from last night: which kind came up most?</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="tmp-path" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Files</div>
+  <h2>Each test writes its own small file in its own temporary folder</h2>
+  <pre class="code" data-file="test_stock_file.py"><code class="language-python">def test_stock_file_with_a_byte_order_mark(tmp_path):
+    path = tmp_path / "stock.csv"
+    path.write_text("item,count\nbottle,12\n", encoding="utf-8-sig")
+    assert read_stock(path) == {"bottle": 12}</code></pre>
+  <ul class="bullets mt">
+    <li><code>tmp_path</code> is new for every test and kept out of your project</li>
+    <li>The file holds exactly the rows the case needs, so a reader sees the input</li>
+  </ul>
+  <aside class="notes"><p>The kit store's stock file is the parallel example. pytest keeps the last few runs' temporary folders for inspection and removes older ones. Never write test files into <code>data/</code> or the working folder.</p></aside>
+</section>
+
+<section class="slide" id="clock-as-argument" data-lo="LO3" data-minutes="4">
+  <div class="kicker">The clock</div>
+  <h2>Take the clock out: pass the day in</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Hidden clock</h4><pre class="code s"><code class="language-python">def can_volunteer(birth):
+    return age_on(birth, date.today()) &gt;= 16</code></pre><p class="small mb0">The answer changes on someone's birthday, with no change of code.</p></div>
+    <div class="card c-teal"><h4>Day passed in</h4><pre class="code s"><code class="language-python">def can_volunteer(birth, shift_day):
+    return age_on(birth, shift_day) &gt;= 16</code></pre><p class="small mb0">The test chooses the day, and so does the caller.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">The rule said "on the day of the shift" all along; the code now says it too.</p>
+  <aside class="notes"><p>Making the argument required, with no default, finds every caller: each one fails until it passes the day. A test that uses a day years away from today catches a version that quietly reads the clock again.</p></aside>
+</section>
+
+<section class="slide" id="doubles" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Test doubles</div>
+  <h2>A test double stands in for something the test should not depend on</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Stub</h4><p class="small mb0">Gives fixed answers. A function that returns one page of stock counts.</p></div>
+    <div class="card c-cyan"><h4>Fake</h4><p class="small mb0">A working, simpler version: an HTTP server on your own computer that follows the real contract.</p></div>
+    <div class="card c-purple"><h4>Mock</h4><p class="small mb0">Records how it was called, so the test can check the calls. Use sparingly.</p></div>
+  </div>
+  <aside class="notes"><p>Names vary between books; what matters is what the double does. A stand-in that records its calls (like the list of requests in Lab 3.2) is a stub with a memory; that is usually enough.</p></aside>
+</section>
+
+<section class="slide" id="monkeypatch" data-lo="LO3" data-minutes="3">
+  <div class="kicker">monkeypatch</div>
+  <h2>monkeypatch changes a setting for one test and puts it back</h2>
+  <pre class="code" data-file="test_mailer.py"><code class="language-python">def test_the_mailer_uses_the_key_from_the_environment(monkeypatch):
+    monkeypatch.setenv("KITSTORE_MAIL_KEY", "fprg104_demo_mail")
+    assert mail_headers()["X-Key"] == "fprg104_demo_mail"</code></pre>
+  <ul class="bullets mt">
+    <li>Environment variables, attributes, dictionary entries: set or removed for one test</li>
+    <li>Undone after the test, even when it fails</li>
+    <li>The value is invented and plainly a test value: never a real key</li>
+  </ul>
+  <aside class="notes"><p>Prefer passing a value in (like the shift day) over patching; patch what you cannot pass, such as an environment variable read deep inside a library.</p></aside>
+</section>
+
+<section class="slide" id="check-clock" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test catches a version that reads today's date?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead"><code>can_volunteer(birth, shift_day)</code> should use the shift day. A later edit makes it use <code>date.today()</code> again.</p>
+    <div class="opts">
+      <div class="opt" data-why="Whoever is 16 next week is almost always 16 today as well, so both versions agree">A shift next week, a volunteer who is 30</div>
+      <div class="opt" data-why="Checking the type of the answer does not depend on which day was used">A test that the answer is a bool</div>
+      <div class="opt" data-why="Running the same test twice on one day gives the same answer both times">The same test run twice in a row</div>
+      <div class="opt" data-ok>A shift in 2040, a volunteer born in 2020</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> On a shift day years away the two versions disagree: 20 on the shift day, so allowed; a child today, so refused.</div>
+  </div>
+  <aside class="notes"><p>Answer: the far shift day. Lab 3.1's check uses exactly this kind of broken copy on <code>age_category</code>.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-1" data-auto="lab" data-lab="3.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the first file test and the first clock test; AI-tutor afterwards.</p><p>Watch for test files written into <code>data/</code>, and for a default <code>event_day=None</code> kept "for convenience". When the default goes, several tests fail at once: that is the point, so let participants read the failures before helping. Anyone behind starts fresh with <code>lab.py start 3.1</code>; no lab needs another's result.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="network-two-levels" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">The network</div>
+  <h2>Unit tests replace the network; integration tests talk to a fake of the service</h2>
   <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>Unit: a stand-in opener</h4><p class="small mb0">No socket at all. Fast, exact, and each answer is chosen by the test, errors included.</p></div>
+    <div class="card c-cyan"><h4>Integration: a fake service</h4><p class="small mb0">Real HTTP on 127.0.0.1. Shows that requests, headers and pages fit together.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <div class="callout warn mt"><b>Never in a test.</b> The real service: it is slow, it can be down, and it holds real data.</div>
+  <aside class="notes"><p>Link to Day 1's test levels. The kit store's stock service is today's parallel example; the lab uses the timing contractor's results service through a fake in the kit.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="stand-in-opener" data-lo="LO3" data-minutes="4">
+  <div class="kicker">Passing the network in</div>
+  <h2>A function that takes its opener can be tested without a network</h2>
+  <pre class="code s" data-file="stock.py"><code class="language-python">def stock_level(item, base_url, opener=urllib.request.urlopen, sleep=time.sleep):
+    for attempt in (1, 2):
+        try:
+            with opener(f"{base_url}/stock/{item}", timeout=5) as answer:
+                return json.loads(answer.read())["count"]
+        except urllib.error.HTTPError as problem:
+            if problem.code == 503 and attempt == 1:
+                sleep(1)
+                continue
+            raise</code></pre>
+  <p class="lead mt">The test passes an opener that returns <code>io.BytesIO</code> with the body, or raises the error it wants to see.</p>
+  <aside class="notes"><p>Two seams: <code>opener</code> for the network and <code>sleep</code> for the pause. The defaults keep callers unchanged. This is the kit store's code, not the lab's: the lab's function has its own rules R1 to R5.</p></aside>
+</section>
+
+<section class="slide" id="fake-contract" data-lo="LO3" data-minutes="3">
+  <div class="kicker">A fake service</div>
+  <h2>A fake is only useful if it keeps the real service's contract</h2>
+  <ul class="bullets">
+    <li>Same paths, same JSON shape, same status codes as the contract says</li>
+    <li>Can be told to fail: the first answer a 503, or a token it expects</li>
+    <li>Counts requests, so a test can check how many were made</li>
+    <li>When the real contract changes, the fake changes first, and the tests show what breaks</li>
+  </ul>
+  <aside class="notes"><p>Open <code>tests/fakes/vendor_t.py</code> in the kit and show <code>serve()</code> and its options; do not run the lab's own cases. The fake uses the standard library only and listens on a free port.</p></aside>
+</section>
+
+<section class="slide" id="no-waiting" data-lo="LO3" data-minutes="3">
+  <div class="kicker">A real run</div>
+  <h2>A stand-in pause turns a one-second retry into no wait at all</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">1.00s call     test_stock.py::test_retry_waiting_for_real
+2 passed in 1.25s</code></pre>
+  <p class="lead mt">The same retry, tested twice: once with the real <code>time.sleep</code>, once with <code>sleep=pauses.append</code>. Only the first appears in the slowest durations; the second also checks that the pause was one second.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py 3</code>, run with <code>--durations=2</code>; the times are from the build machine and depend on the machine. Fifty such tests with real pauses would add almost a minute.</p></aside>
+</section>
+
+<section class="slide" id="secrets-in-tests" data-lo="LO3 LO4" data-minutes="3">
+  <div class="kicker">Tokens</div>
+  <h2>A token lives in the environment, never in code, tests or logs</h2>
+  <ul class="bullets">
+    <li>Code reads it from an environment variable; no default value</li>
+    <li>Tests set an invented value with <code>monkeypatch.setenv</code>, with a prefix that is plainly a test's</li>
+    <li>Nothing prints it: not the code, not a failing test's message</li>
+  </ul>
+  <aside class="notes"><p>The course's test values start <code>fprg104_demo_</code>, so nobody mistakes them for a real key. FND-PRG-102 covered secret scanning and rotation; here we only make sure tests never need a real token.</p></aside>
+</section>
+
+<section class="slide" id="under-a-minute" data-lo="LO3" data-minutes="2">
+  <div class="kicker">The suite</div>
+  <h2>The whole suite runs on a clean checkout in under a minute</h2>
+  <ul class="bullets">
+    <li>Fast enough to run before every commit and on every pull request</li>
+    <li>No network, no real pauses, no files outside temporary folders</li>
+  </ul>
+  <aside class="notes"><p>This is the evidence asked for outcome LO3. Lab 3.2's check times the suite on the participant's machine and reports the number; the bar is one minute.</p></aside>
+</section>
+
+<section class="slide" id="over-mocking" data-lo="LO3" data-minutes="3">
+  <div class="kicker">What goes wrong</div>
+  <h2>A test that replaces everything tests only its own doubles</h2>
+  <div class="callout warn"><b>The trap.</b> Stub the opener, the JSON reader and the parser, and the test checks that the stubs agree with each other.</div>
+  <div class="callout tip mt"><b>The remedy.</b> Replace only the edge (the network, the clock, the pause); run the real code in between, and keep one integration test against the fake.</div>
+  <aside class="notes"><p>Ask: if the stock service renamed <code>count</code> to <code>quantity</code>, which tests would notice? The unit tests with hand-written bodies would not; the fake would, once its contract is updated.</p></aside>
+</section>
+
+<section class="slide" id="check-network" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test shows that a 404 is not retried?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead"><code>stock_level</code> must retry a 503 once and raise at once on any other error.</p>
+    <div class="opts">
+      <div class="opt" data-ok>A stub that answers 404; assert the error, one request and no pause</div>
+      <div class="opt" data-why="A real service cannot be made to answer 404 on demand, and the test would depend on it">A call to the real stock service with an item that does not exist</div>
+      <div class="opt" data-why="A 503 tests the retry, not the absence of one">A stub that answers 503 twice</div>
+      <div class="opt" data-why="Checking only the error type passes even when the 404 was retried first">A stub that answers 404; assert only that an error is raised</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> "Not retried" is about what happened before the error: the number of requests and pauses.</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Answer: the stub with the request count and the pause list. The lab's check uses a broken copy that retries every error.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the stub and the first test; AI-tutor afterwards.</p><p>Common problems: a stub that returns a dict instead of a file-like object; a test that calls the default address; <code>from tests.fakes.vendor_t import serve</code> failing because the test was run from another folder (run pytest from the lab's <code>regtidy</code> folder). The retry is the one change to library code in this lab.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="what-review-checks" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Code review</div>
+  <h2>A review checks four things, in every change</h2>
   <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>Correctness</h4><p class="small mb0">Does it follow the rules, at the edges and with empty or mixed-script input?</p></div>
+    <div class="card c-cyan"><h4>Tests</h4><p class="small mb0">Is there a test for each new behaviour, and can it fail?</p></div>
+    <div class="card c-purple"><h4>Readability</h4><p class="small mb0">Can the next person tell what each part does and why it is there?</p></div>
+    <div class="card c-coral"><h4>Security and personal data</h4><p class="small mb0">No secrets, no real people's data, nothing printed that should not be.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>The course's checklist, <code>labs/kit/review_checklist.md</code>, has the questions under each heading. FND-PRG-102 taught branches and pull requests; this course teaches what a review looks for.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="small-prs" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Small changes</div>
+  <h2>A small pull request gets a real review; a large one gets a skim</h2>
+  <ul class="bullets">
+    <li>One purpose per pull request, described in a few lines</li>
+    <li>Small enough to read in one sitting</li>
+    <li>If it is not, ask for it to be split: that is a fair review comment</li>
+  </ul>
+  <aside class="notes"><p>Day 2's "one fix, one test, one commit" is the same idea. Ask the room how long they would spend on a change of 40 lines, and on one of 800.</p></aside>
+</section>
+
+<section class="slide" id="reading-order" data-lo="LO4" data-minutes="3">
+  <div class="kicker">How to read</div>
+  <h2>Read the description, then the tests, then the code</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>1 · Description</b>What it claims to do</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Tests</b>What it proves, and what it would miss</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Code</b>File by file, against the rules</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout tip mt frag"><b>Then run it.</b> Switch to the branch, run the whole suite, and try one case the author did not.</div>
+  <aside class="notes"><p>Press once per step. Reading the tests first tells you what the author believed the code must do; any rule without a test is your first question.</p></aside>
+</section>
+
+<section class="slide" id="good-comment" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Writing comments</div>
+  <h2>A useful comment says where, what is wrong and why, and how to fix it</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Not actionable</h4><p class="small mb0">"This looks wrong."</p></div>
+    <div class="card c-teal"><h4>Actionable</h4><p class="small mb0"><code>shirts.py:9</code>, correctness: 100 cm returns M, but rule K1 says L. Suggest <code>chest_cm &lt; 100</code>, and a test for 99 and 100.</p></div>
+  </div>
+  <p class="lead mt">The author can check every part of the second one without asking you.</p>
+  <aside class="notes"><p>The kit store's shirt sizes from Day 2 again. Same order in the labs' table: where, category, issue with evidence, suggested fix.</p></aside>
+</section>
+
+<section class="slide" id="data-in-fixtures" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Responsible review</div>
+  <h2>Look at the data in a change, not only at the code</h2>
+  <ul class="bullets">
+    <li>A fixture copied from a real export carries real people into the repository, and into its history</li>
+    <li>Columns a test does not read should not be in its data</li>
+    <li>A value that looks like a key, password or token is treated as one until shown otherwise</li>
+  </ul>
+  <aside class="notes"><p>This is the course's responsible-use thread: review for secrets and personal data in fixtures. All fixtures in this course are synthetic; ask what the participants' own teams do with test data.</p></aside>
+</section>
+
+<section class="slide" id="giving-receiving" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Tone</div>
+  <h2>Review the code, not the person</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Giving</b>: evidence first, a question when unsure, say what is good</li>
+      <li><b>Receiving</b>: answer every comment, with a change or a reason</li>
+    </ul>
+    <div class="card c-navy"><h4>Instead of</h4><p class="small mb0">"You forgot the edge again." Write: "Rule K1 puts 100 in L; the test table has no case at 100."</p></div>
+  </div>
+  <aside class="notes"><p>Ask the room for a comment they once received that helped, and one that did not. Most of the difference is evidence and tone.</p></aside>
+</section>
+
+<section class="slide" id="three-roles" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Who does what</div>
+  <h2>The author does not approve or merge their own change</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Author</h4><p class="small mb0">Writes the change and answers the comments.</p></div>
+    <div class="card c-cyan"><h4>Reviewer</h4><p class="small mb0">Reads it against the checklist and decides.</p></div>
+    <div class="card c-purple"><h4>Merger</h4><p class="small mb0">Merges once the reviewer approves; a third person where the team is large enough.</p></div>
+  </div>
+  <aside class="notes"><p>Segregation of duties: no one person writes, approves and ships the same change. In the course's reference reviews, the author, the reviewer and the merger are three different participants.</p></aside>
+</section>
+
+<section class="slide" id="check-comment" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which comment can the author act on without asking?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">A reviewer of the ticket desk's discount code has found a rounding defect.</p>
+    <div class="opts">
+      <div class="opt" data-why="Names no place, no rule and no fix">"The rounding here seems off to me."</div>
+      <div class="opt" data-why="Names the place but not what is wrong or what to do">"<code>discount.py:14</code>: please check."</div>
+      <div class="opt" data-ok>"<code>discount.py:14</code>: 15% of 39.99 gives 5.99; the ticket rule rounds to 6.00. Suggest <code>round()</code> and a test at 39.99."</div>
+      <div class="opt" data-why="About the person, not the code, and gives no evidence">"You always get rounding wrong."</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Place, evidence, rule and fix: the author can check and act on each part.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third. The ticket desk's discount is the example from Day 1's levels.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the first reading of the diff; AI-tutor afterwards to explain a piece of code. The comments are the participant's.</p><p>Do not say what the seeded issues are. Prompt with the checklist's headings instead. Watch for "looks good, tests pass", for comments with no fix, and for comments that name the author. Debrief after the lab with the room's best comment per category.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="same-standard" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Assistant-drafted code</div>
+  <h2>Code drafted with an assistant meets the same checklist, and has a human author</h2>
+  <ul class="bullets">
+    <li>The person who opens the pull request owns every line in it</li>
+    <li>The reviewer reviews the change, not the tool</li>
+    <li>Someone must be able to explain each line; if no one can, it does not merge</li>
+  </ul>
+  <aside class="notes"><p>The capstone is AI-full: generated code is allowed there, and must pass review and be explained in the defence. This session is the rehearsal.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="typical-failures" data-lo="LO4" data-minutes="4">
+  <div class="kicker">What to look for</div>
+  <h2>Three failures are common in generated code</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Invented settings</h4><p class="small mb0">Options and constants no rule asked for, sometimes with a confident comment explaining a requirement that does not exist.</p></div>
+    <div class="card c-coral"><h4>Swallowed errors</h4><p class="small mb0">A broad <code>except</code> that turns a failure into an empty answer, so nothing crashes and nothing works.</p></div>
+    <div class="card c-purple"><h4>Hollow tests</h4><p class="small mb0">Tests that assert what the code does, not what the rules say, or that cannot fail.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>None of these is unique to assistants; they are more frequent in drafts nobody read line by line. Kit store example: <code>except Exception: return 0</code> in <code>stock_level</code> would report an outage as "out of stock".</p></aside>
+</section>
+
+<section class="slide" id="claims-vs-code" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Fluent descriptions</div>
+  <h2>Check each claim of the description against the code</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>"More robust": against which failure, and what happens then?</li>
+      <li>"Tested": which test fails if the change is wrong?</li>
+      <li>"Works out of the box": by assuming what?</li>
+    </ul>
+    <div class="card c-navy"><h4>A habit</h4><p class="small mb0">List the claims first. Tick each one only when you have seen the line that makes it true.</p></div>
+  </div>
+  <aside class="notes"><p>Assistant drafts often come with well-formatted, confident descriptions. Fluency is not evidence. Ask the room which word in a description makes them most suspicious.</p></aside>
+</section>
+
+<section class="slide" id="whole-suite" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Run it</div>
+  <h2>Run the whole suite on the branch, not only the new tests</h2>
+  <ul class="bullets">
+    <li>A change can pass its own tests and break the ones already there</li>
+    <li>On Day 4, CI does this on every pull request</li>
+  </ul>
+  <aside class="notes"><p>Until CI is in place (Lab 4.3), the reviewer runs the suite by hand. Say so in the review when you did.</p></aside>
+</section>
+
+<section class="slide" id="decision" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Deciding</div>
+  <h2>End every review with a decision and its reason</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Approve</h4><p class="small mb0">Ready to merge; small remarks only.</p></div>
+    <div class="card c-amber"><h4>Comment</h4><p class="small mb0">Questions to answer before you decide.</p></div>
+    <div class="card c-coral"><h4>Request changes</h4><p class="small mb0">Must not merge as it is; say which comment decides it.</p></div>
+  </div>
+  <aside class="notes"><p>A merger reads the decision first. One sentence that names the deciding issue saves everyone a re-read.</p></aside>
+</section>
+
+<section class="slide" id="exposed" data-lo="LO4" data-minutes="2">
+  <div class="kicker">Afterwards</div>
+  <h2>A secret that reached a commit is exposed, even if the branch is deleted</h2>
+  <ul class="bullets">
+    <li>Have it replaced by its owner; removing it from the code is not enough</li>
+    <li>Then remove it from the code, and ask whether the history needs cleaning</li>
+  </ul>
+  <aside class="notes"><p>Rotation was taught in FND-PRG-102; here the reviewer's job is to notice and to say so in the comment.</p></aside>
+</section>
+
+<section class="slide" id="check-assistant" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What should the reviewer do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">An assistant-drafted change to the kit store's <code>stock_level</code> has a clear description and one new test, which passes. Two older tests fail on the branch.</p>
+    <div class="opts">
+      <div class="opt" data-why="The new test passing says nothing about the two that broke">Approve, since the new test passes</div>
+      <div class="opt" data-why="The reviewer reviews the change; the author still owns it and must answer">Reject it because an assistant wrote it</div>
+      <div class="opt" data-why="Deleting failing tests hides the evidence the change broke a rule">Approve once the two older tests are deleted</div>
+      <div class="opt" data-ok>Request changes, citing the two failing tests and the rules they check</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The older tests guard rules the change must keep; their failures decide the review, whoever drafted the code.</div>
+  </div>
+  <aside class="notes"><p>Answer: request changes, with the evidence. Then into Lab 3.4.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the first reading; AI-tutor afterwards. The pull request was written by the course in the style of an assistant draft; no model was run to make it, and none is needed.</p><p>Watch for approvals based on the description, and for comments about "the AI" rather than the code. Debrief: the issues found, and which claim of the description the code did not support. After the lab, say that a corrected version of pull request A is merged for Day 4 (another author, reviewed and merged by a third person) and pull request B is not.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="wrap-up" data-minutes="1">
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Replace only the edges</h4><p class="small mb0">Pass the day, the opener and the pause in; run the real code in between.</p></div>
+    <div class="card c-coral"><h4>Comments carry evidence and a fix</h4><p class="small mb0">Where, what is wrong and why, and what to do.</p></div>
+    <div class="card c-purple"><h4>One standard for all code</h4><p class="small mb0">Drafted by a colleague or with an assistant, it meets the same checklist.</p></div>
   </div>
+  <aside class="notes"><p>Ask which issue in today's pull requests they would have missed a week ago. Unfinished labs can be finished at home.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="2">
   <div class="kicker">Next</div>
-  <h2>Day 4: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 4: documenting, packaging and CI</h2>
+  <p class="lead">Before then (about 30 minutes): follow the README of a Python library you have not used, and note where you got stuck. Bring the note.</p>
+  <aside class="notes"><p>The note opens Session 1 of Day 4: what makes a README a stranger can follow. Remind participants to choose their capstone library or utility by the end of Day 4.</p></aside>
 </section>

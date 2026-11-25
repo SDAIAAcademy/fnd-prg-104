@@ -1,37 +1,61 @@
 <article class="lab" data-lab="3.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>REPLACE: by the end, participants can …</p>
+    <p>Tests of the registration file code that write their own small files in a temporary folder, and an <code>age_category</code> that takes the race day as an argument, so its tests give the same answer on any day they run.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>REPLACE: the files, the tool and the account the lab uses</li>
+    <li>The lab's folder: the library with the reference work of Days 1 and 2, and <code>dependencies.md</code></li>
+    <li>AI policy: <b>off</b> for your first test of each kind (file and clock); <b>tutor</b> afterwards, for ideas of more cases</li>
   </ul>
 
   <div class="step">
-    <h3>REPLACE: the first step <span class="min">15 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
-    <div class="prompt" data-tool="Test runner and coverage">REPLACE: the prompt participants copy, with the parts they change in <span class="ph">colour</span></div>
+    <h3>Find every place the code touches a file or the clock <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 3.1       # in the course folder
+cd ../regtidy-labs/3.1/regtidy
+git grep -n -e "open(" -e "today" -e "environ" -e "urlopen" -- src</code></pre>
+    <p>Fill one row of <code>dependencies.md</code> per place: where, what it depends on, and how a test can control it.</p>
   </div>
 
   <div class="step">
-    <h3>REPLACE: the second step <span class="min">10 min</span></h3>
-    <p>REPLACE: what to do and why, in two sentences</p>
+    <h3>Test read_registrations with and without a byte-order mark <span class="min">7 min</span></h3>
+    <p>In a new <code>tests/test_files.py</code>, write a two-line file into <code>tmp_path</code> once with <code>encoding="utf-8-sig"</code> and once with <code>"utf-8"</code>. Rule F1 says both read the same; which column would the mark stick to if it were not removed?</p>
+  </div>
+
+  <div class="step">
+    <h3>Test clean_file in a temporary folder, rejected rows included <span class="min">8 min</span></h3>
+    <p>Rule F2 asks for no byte-order mark in the clean file and the rows in the order they were read; F3 says what happens to a row that cannot be cleaned. Read the clean file back as bytes or text and assert each rule. Codes and pseudo-names only.</p>
+  </div>
+
+  <div class="step">
+    <h3>Make the race day a required argument and update the callers <span class="min">8 min</span></h3>
+    <p><code>age_category</code> reads today's date when no race day is given. Remove the default (and the call to the clock) from <code>age_category</code>, <code>clean_registration</code> and <code>clean_file</code>, then run the suite: every call that relied on the default now fails, and tells you where to pass the day. Add a test with a race day far in the past or the future, so a version that reads the clock gives another category.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the suite and the check <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -q
+uv run labs/kit/lab.py check 3.1       # in the course folder</code></pre>
+    <p>The check runs your suite on broken copies: one that takes the category on today's date, one that writes the clean file with a mark, and two more of the file rules. Commit when it passes.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>REPLACE: an extension for those who finish early</p>
+    <p>Write the clock test with <code>monkeypatch</code> instead of an argument (replace the module's <code>date</code> with a class whose <code>today()</code> returns a fixed day), and say which design you would keep.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>REPLACE: a question that shows the lab worked</li>
+    <li>On which days of the year would the old tests of Day 2 have caught a version that reads the clock, and on which would they not?</li>
+    <li>Where did your test files live while the tests ran, and who removed them?</li>
+    <li>Which of the places in <code>dependencies.md</code> are left for Lab 3.2?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>REPLACE: the answer key, the traps and the common errors</p>
+    <p>Reference: <code>labs/solutions/3_1/</code>: <code>dependencies.md</code> with seven places; <code>tests/test_files.py</code> (F1 with and without the mark, F2 no mark and row order, F3 a rejected row); <code>tests/test_clock.py</code> (race days in 2001 and 2061, and a signature test); <code>dates.py</code> and <code>records.py</code> without the default. <code>pipeline.run</code> already passed the day, so only the tests needed it.</p>
+    <p>Why far days: the Day 2 tests use the race day of 20 November 2026 with birthdays on that date, so a version that reads the clock gives the same ages for most of the following year. The check's broken copy is caught only by a test whose race day is years away.</p>
+    <p>Traps: writing test files into <code>data/</code> or the working folder; a test that compares the category with one computed by <code>age_category</code> itself; leaving <code>event_day=None</code> as a default "for convenience".</p>
   </details>
 </article>

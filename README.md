@@ -32,7 +32,7 @@ Participants take a small, untested data-cleaning library and make it trustworth
 |---|---|---|---|
 | Day 1 | What to test | Tests as executable specification; Reading failures and testing errors; Test levels and their costs; What coverage hides | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Designing tests | Partitions and boundary values; Empty, missing and mixed-script text; Fixtures and parametrised tests; Regression tests from bug reports | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Isolating and reviewing | Test doubles for files and the clock; Test doubles for the network; Checklists and small pull requests; Assistant-generated code held to the same standard | [`slides/day3.html`](slides/day3.html) |
+| Day 3 | Isolating and reviewing | Test doubles for files and the clock; Test doubles for the network; Checklists and small pull requests; Code drafted with an assistant | [`slides/day3.html`](slides/day3.html) |
 | Day 4 | Documenting and releasing | README, docstrings and reference pages; Building and installing a package; Tests in CI on each pull request; Semantic versioning, change log and release | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a tagged release and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->

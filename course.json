@@ -473,12 +473,12 @@
           "lab": {
             "id": "3.1",
             "title": "Isolate file, clock and network dependencies (part 1 of 2)",
-            "summary": "Test the registration file code on files written in a temporary folder, and take the clock out of age_category so its tests give the same answer on any day",
+            "summary": "Test the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock",
             "minutes": 35,
             "href": "D3_1_files_and_clock.html",
             "steps": [
               {
-                "text": "Start the lab and find every place the code touches a file or the clock",
+                "text": "Find every place the code touches a file or the clock",
                 "minutes": 5
               },
               {
@@ -516,12 +516,12 @@
           "lab": {
             "id": "3.2",
             "title": "Isolate file, clock and network dependencies (part 2 of 2)",
-            "summary": "Unit-test fetch_results with a stub in place of the network, integration-test it against the fake results service, and add the retry of rule R4",
+            "summary": "Unit-test fetch_results with a stub, integration-test it against the fake service, and add the R4 retry",
             "minutes": 35,
             "href": "D3_2_network.html",
             "steps": [
               {
-                "text": "Start the lab and read section R of the specification",
+                "text": "Read section R of the specification",
                 "minutes": 3
               },
               {
@@ -537,11 +537,11 @@
                 "minutes": 8
               },
               {
-                "text": "Test R4 with one failed answer, then add the retry with an injected pause",
+                "text": "Test R4, then add the retry with an injected pause",
                 "minutes": 8
               },
               {
-                "text": "Run the check: suite time and coverage",
+                "text": "Run the check",
                 "minutes": 3
               }
             ],
@@ -592,7 +592,7 @@
           }
         },
         {
-          "title": "Assistant-generated code held to the same standard",
+          "title": "Code drafted with an assistant",
           "summary": "Code drafted with an assistant meets the same checklist and needs a reader who can explain every line",
           "outcomes": [
             "Review a diff drafted with an assistant against the same checklist",

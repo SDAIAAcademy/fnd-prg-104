@@ -8,7 +8,7 @@
       "prompt": "A volunteer tests the kit store's pack_weight function by writing expected = pack_weight(items) and then assert pack_weight(items) == expected. What does this test show?",
       "options": [
         "That pack_weight gives the same answer twice in a row",
-        "That pack_weight follows the store's weighing rule",
+        "That pack_weight follows the store's weighing rule for every item",
         "That pack_weight is correct for the items chosen",
         "That pack_weight cannot raise an error"
       ],
@@ -37,7 +37,7 @@
       "prompt": "A new repository's CI step runs pytest. The log ends with 'no tests ran' and pytest's exit code is 5. What should the team conclude?",
       "options": [
         "The suite passed, since nothing failed",
-        "pytest crashed while importing a plugin",
+        "pytest crashed while importing one of the project's plugins",
         "No test was collected, so nothing was checked",
         "Some tests were skipped on purpose"
       ],
@@ -65,7 +65,7 @@
       "type": "single",
       "prompt": "A test of the volunteer desk's shift_minutes holds six asserts, one per rule, and fails at the second. What do you not know from this failure?",
       "options": [
-        "Which rule the second assert checks",
+        "Which rule of the specification the second assert was checking",
         "Whether the rules checked by the last four asserts hold",
         "That at least one rule is broken",
         "Which input the second assert used"
@@ -94,7 +94,7 @@
       "type": "single",
       "prompt": "The ticket desk's rule says a discount code has 8 characters. A test that expects ValueError for a 9-character code fails with 'DID NOT RAISE'. The rule is right. What is the next step?",
       "options": [
-        "Change the test to expect no error for 9 characters",
+        "Change the test so that it expects no error for 9 characters",
         "Remove the test until the rule is discussed again",
         "Add a second assert to the same test",
         "Change the code so that it refuses codes longer than 8"
@@ -154,7 +154,7 @@
       "prompt": "Every function of the kit store's nightly packing job passes its tests, and the job reads and writes its files correctly. The scheduler starts the job with last week's folder. Which level of test is the cheapest that catches this?",
       "options": [
         "A unit test of the packing function",
-        "An integration test of reading the order file",
+        "An integration test of reading the order file from the right folder",
         "An end-to-end test that runs the job as the scheduler does",
         "A unit test of the folder-name function"
       ],
@@ -269,7 +269,7 @@
         "120 and 360",
         "240 and 241",
         "241 alone",
-        "60 and 480"
+        "60, 240 and 480"
       ],
       "correct": [
         1
@@ -356,7 +356,7 @@
         "آ against ا",
         "ة against ه",
         "ى against ي",
-        "ـ removed"
+        "ـ removed from a word"
       ],
       "correct": [
         0
@@ -468,7 +468,7 @@
         "Whether the test would have failed without the fix",
         "Whether pytest is installed",
         "Whether the fix compiles",
-        "Whether the test file is collected"
+        "Whether the new test file is collected by pytest at all"
       ],
       "correct": [
         0
@@ -513,6 +513,348 @@
         "LO2"
       ],
       "day": "day2",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-clock-flake",
+      "type": "single",
+      "prompt": "The volunteer desk's test of can_volunteer(birth) passed for months and fails today, with no change to the code or the test. What is the most likely cause?",
+      "options": [
+        "pytest was upgraded overnight",
+        "The test file's encoding changed",
+        "Tests run in a random order",
+        "The function reads today's date"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A function that reads the clock gives another answer when the day changes, such as a volunteer's birthday; pass the day in instead.",
+      "misconceptions": [
+        "An upgrade would change many tests, and nothing was upgraded",
+        "An encoding change would stop the file from importing, not change one answer",
+        "pytest runs tests in file order unless a plugin changes it",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-fake",
+      "type": "single",
+      "prompt": "A small HTTP server on 127.0.0.1 answers like the stock service's contract, counts requests, and can be told to answer 503 first. What kind of test double is it?",
+      "options": [
+        "A mock",
+        "A stub",
+        "A fixture",
+        "A fake"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A fake is a working, simpler version of the real thing that keeps its contract.",
+      "misconceptions": [
+        "A mock is judged by the calls it records, not by serving a contract",
+        "A stub returns fixed answers inside the process; it does not run a service",
+        "A fixture is how pytest provides an object to a test, not a kind of double",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-day-argument",
+      "type": "tf",
+      "prompt": "Passing the day into a function, instead of reading the clock inside it, lets a test choose the day without patching anything.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The day becomes an ordinary argument: the test passes any day it likes, and so does every caller.",
+      "misconceptions": [
+        "",
+        "Assumes the clock must always be patched to control it"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-no-wait",
+      "type": "single",
+      "prompt": "A test of the kit store's retry takes one second because the code really pauses before retrying. What is the best change?",
+      "options": [
+        "Mark the test as slow and skip it in the default run",
+        "Lower the pause in the code to 0.01 s",
+        "Run the tests in parallel",
+        "Pass in a stand-in sleep that records the pause"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The pause becomes an argument; the test passes a stand-in, waits for nothing, and can check the pause was one second.",
+      "misconceptions": [
+        "A skipped test checks nothing",
+        "Changes the behaviour the rule asks for, to suit a test",
+        "Hides the wait without removing it, and slows every machine with few cores",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-fake-only",
+      "type": "single",
+      "prompt": "Which question can the integration test against the fake service answer, and a unit test with a stand-in opener cannot?",
+      "options": [
+        "Whether real HTTP requests, headers and pages fit together",
+        "Whether a 404 raises the right error",
+        "Whether the pause before a retry is one second",
+        "Whether each page's JSON is read into the right result fields"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only a test over real HTTP exercises the request building, the headers and the paging together.",
+      "misconceptions": [
+        "",
+        "A stand-in that raises the 404 answers this faster",
+        "A stand-in sleep answers this without any network",
+        "A stand-in that returns the JSON body answers this"
+      ],
+      "lo": [
+        "LO1",
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-test-token",
+      "type": "single",
+      "prompt": "A test of the kit store's mailer needs the mail key, which the code reads from an environment variable. Where should the test's value come from?",
+      "options": [
+        "The team's real key, stored as a CI secret",
+        "A constant in the test file, copied from the real configuration file",
+        "monkeypatch.setenv with an invented value such as fprg104_demo_mail",
+        "The developer's own key, set in their shell"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "An invented value set for the one test is enough to check the code reads the variable, and exposes nothing.",
+      "misconceptions": [
+        "Tests should not need a real key at all",
+        "Puts a real secret in the repository",
+        "",
+        "Makes the test depend on one person's machine and secret"
+      ],
+      "lo": [
+        "LO3",
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-split",
+      "type": "tf",
+      "prompt": "A reviewer may send back a pull request that is too large to read in one sitting, asking for it to be split.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A change too large to read gets a skim, not a review; asking for smaller pull requests is a fair comment.",
+      "misconceptions": [
+        "",
+        "Assumes a reviewer must accept whatever size is sent"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-fixture-data",
+      "type": "single",
+      "prompt": "A pull request adds a fixture of 200 rows described as 'last month's sign-ups, names shortened'. The test reads only the event column. What is the main review comment?",
+      "options": [
+        "Readability: the file is long",
+        "Personal data: use a few invented rows with only the columns the test reads",
+        "Tests: add more assertions on the names",
+        "Correctness: shortened names may not match"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Real people's data, even shortened, does not belong in a repository; a test needs only synthetic rows and the columns it reads.",
+      "misconceptions": [
+        "Length is the smallest problem with this file",
+        "",
+        "Asserting on real names makes the personal data problem worse",
+        "Treats the data as fit for use and misses why it should not be there"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-roles",
+      "type": "single",
+      "prompt": "In a team of three, a developer opened a pull request and approved it themselves. What should happen next?",
+      "options": [
+        "Merge it, since it is approved",
+        "Another team member reviews it, and someone other than the author merges",
+        "The author merges and asks for a review afterwards",
+        "The author approves it a second time after rereading it"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The author does not approve or merge their own change: a reviewer decides and someone other than the author merges.",
+      "misconceptions": [
+        "Counts the author's own approval as a review",
+        "",
+        "A review after the merge cannot stop a defect from shipping",
+        "A second look by the same person is not a second reader"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-broad-except",
+      "type": "single",
+      "prompt": "An assistant-drafted change wraps the kit store's stock_level in except Exception: return 0. What is the strongest comment?",
+      "options": [
+        "Readability: add a comment explaining the except",
+        "Tests: add a test that 0 is returned on error",
+        "Correctness: an outage now reads as 'out of stock'; catch the specific error and raise",
+        "Security: log the exception with its full details"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Swallowing every error turns a failure into a wrong answer; the fix is to catch only what the rule names and let the rest raise.",
+      "misconceptions": [
+        "Explains the problem without fixing it",
+        "Locks the wrong behaviour in with a test",
+        "",
+        "Logging does not stop the wrong answer, and full details can leak data"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-owner",
+      "type": "single",
+      "prompt": "A participant opened a pull request whose code they drafted with an assistant. Who answers the review comments?",
+      "options": [
+        "The reviewer, who found the issues",
+        "Nobody: generated code is accepted or rejected as a whole",
+        "The participant who opened it",
+        "The assistant, through a new prompt"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The person who opens the pull request is its author and owns every line, however it was drafted.",
+      "misconceptions": [
+        "The reviewer asks; the author answers",
+        "Generated code is reviewed line by line like any other",
+        "",
+        "A tool can help draft an answer, but the author is accountable for it"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d3-claims",
+      "type": "single",
+      "prompt": "A pull request description says the change is 'thoroughly tested'. What should the reviewer do with that claim?",
+      "options": [
+        "Find the test that would fail if the change were wrong",
+        "Accept it, since the author knows the change better than the reviewer",
+        "Ask the author to remove the word",
+        "Count the new tests"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A claim is checked against the code: a test that would fail on a wrong change is the evidence.",
+      "misconceptions": [
+        "",
+        "Fluency or confidence in a description is not evidence",
+        "Changes the wording, not the evidence",
+        "A number of tests says nothing about whether they can fail"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
       "session": 4,
       "level": "apply",
       "pool": "practice",
