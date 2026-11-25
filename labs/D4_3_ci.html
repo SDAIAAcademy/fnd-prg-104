@@ -26,7 +26,7 @@ cd ../regtidy-labs/4.3/regtidy</code></pre>
   <div class="step">
     <h3>Run it with the local runner on main <span class="min">5 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy       # in the course folder</code></pre>
-    <p>It clones the last commit of <code>main</code> into a temporary folder, with no <code>.venv</code> and no uncommitted file, and runs your steps. An uncommitted change is not tested: commit first.</p>
+    <p>It reads the workflow as committed on <code>main</code>, clones the commit into a temporary folder, with no <code>.venv</code> and no uncommitted file, and runs your steps. An uncommitted change is not run or tested: commit first. A job that runs no command fails: it checked nothing.</p>
   </div>
 
   <div class="step">
@@ -37,7 +37,7 @@ cd ../regtidy-labs/4.3/regtidy</code></pre>
 
   <div class="step">
     <h3>Fix the regression on that branch and run it again <span class="min">7 min</span></h3>
-    <p><code>git switch seeded-regression</code>, fix the code (not the tests), commit, and run the local runner on the branch again. Then <code>git switch main</code>.</p>
+    <p><code>git switch seeded-regression</code>, fix the code (not the tests), commit, and <code>git switch main</code>. Run the local runner on the branch again: it still uses the workflow committed on <code>main</code>, as a CI service checks a pull request into main.</p>
   </div>
 
   <div class="step">
@@ -61,7 +61,7 @@ cd ../regtidy-labs/4.3/regtidy</code></pre>
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>Reference: <code>labs/solutions/4_3/.github/workflows/tests.yml</code>: <code>actions/checkout@v7</code>, <code>astral-sh/setup-uv@v10.4.0</code>, <code>uv sync --locked</code>, <code>uv run coverage run --branch -m pytest -q</code>, <code>uv run coverage report -m</code>. The seeded regression replaces the category bands with a table whose upper ages are inclusive, so 18, 40 and 50 land one category too low; five tests fail, named after rules A1 and A3. The fix restores the comparisons of rule A3.</p>
-    <p>The local runner reads the workflow from the lab folder as it is and the code from a fresh clone; it treats the two <code>uses</code> steps as provided and runs each line of a <code>run</code> step. It is not a hosted service: whether the same file runs green on GitHub Actions or Forgejo Actions is shown in the capstone, on the participant's own repository. GitHub reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>.</p>
+    <p>The local runner reads the workflow committed on <code>main</code> and the code from a fresh clone of the commit asked for (the branch was cut before the workflow existed); it treats the two <code>uses</code> steps as provided and runs each line of a <code>run</code> step. It is not a hosted service: whether the same file runs green on GitHub Actions or Forgejo Actions is shown in the capstone, on the participant's own repository. GitHub reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>.</p>
     <p>Traps: editing the tests to make the branch pass; running the runner before committing; an unpinned action.</p>
   </details>
 </article>

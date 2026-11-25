@@ -367,28 +367,49 @@ def line_of(repo: Path, branch: str, file: str, marker: str) -> int:
     return next((i for i, line in enumerate(text.splitlines(), 1) if marker in line), -100)
 
 
-def found(rows: list[dict[str, str]], file: str, lines: list[int], categories: tuple[str, ...]) -> bool:
-    """Is there a comment on this file near one of these lines (any line for lines == []),
-    in one of these categories, with an issue and a suggested fix of a few words each?"""
-    for row in rows:
-        where = re.search(r"([\w./\\-]+)(?::(\d+))?", row["where"])
-        if not where or Path(where.group(1)).name != Path(file).name:
-            continue
-        if lines and not (where.group(2) and any(abs(int(where.group(2)) - n) <= 2 for n in lines)):
-            continue
-        if any(c in row["category"] for c in categories) and len(row["issue"].split()) >= 4 and len(row["fix"].split()) >= 3:
-            return True
-    return False
+def matches(row: dict[str, str], file: str, lines: list[int], categories: tuple[str, ...]) -> bool:
+    """Is this comment on this file near one of these lines (any line for lines == []), in one of
+    these categories, with an issue and a suggested fix of a few words each?"""
+    where = re.search(r"([\w./\\-]+)(?::(\d+))?", row["where"])
+    if not where or Path(where.group(1)).name != Path(file).name:
+        return False
+    if lines and not (where.group(2) and any(abs(int(where.group(2)) - n) <= 2 for n in lines)):
+        return False
+    return any(c in row["category"] for c in categories) and len(row["issue"].split()) >= 4 and len(row["fix"].split()) >= 3
 
 
-def check_review(repo: Path, name: str, issues: list[tuple[str, str, list[str], tuple[str, ...]]]) -> bool:
+def best_match(candidates: list[set[int]]) -> list[int | None]:
+    """Give each issue a different comment, finding as many issues as possible (one comment
+    finds at most one issue)."""
+    best: list[int | None] = [None] * len(candidates)
+
+    def search(i: int, used: frozenset, chosen: list[int | None]) -> None:
+        nonlocal best
+        if i == len(candidates):
+            if sum(c is not None for c in chosen) > sum(c is not None for c in best):
+                best = list(chosen)
+            return
+        for row in sorted(candidates[i] - used):
+            search(i + 1, used | {row}, chosen + [row])
+        search(i + 1, used, chosen + [None])
+
+    search(0, frozenset(), [])
+    return best
+
+
+def check_review(repo: Path, name: str, issues: list[tuple[str, list[tuple[str, list[str]]], tuple[str, ...]]]) -> bool:
     review = repo / "review" / f"{name}.md"
     rows = review_rows(review)
     ok = say(len(rows) >= 3, f"review/{name}.md holds {len(rows)} comments (at least 3)")
-    hits = 0
-    for label, file, markers, categories in issues:
-        lines = [line_of(repo, name, file, m) for m in markers]
-        hits += say(found(rows, file, lines, categories), f"seeded issue: {label}")
+    candidates = []
+    for _, places, categories in issues:
+        found = set()
+        for file, markers in places:
+            lines = [line_of(repo, name, file, m) for m in markers]
+            found |= {i for i, row in enumerate(rows) if matches(row, file, lines, categories)}
+        candidates.append(found)
+    chosen = best_match(candidates)
+    hits = sum(say(row is not None, f"seeded issue: {label}") for (label, _, _), row in zip(issues, chosen))
     ok &= say(hits >= 2, f"{hits} of {len(issues)} seeded issues found, each with where, why and a fix "
                          "(at least 2: with the other pull request's, four of six is the course's bar)")
     text = review.read_text(encoding="utf-8") if review.exists() else ""
@@ -399,24 +420,25 @@ def check_review(repo: Path, name: str, issues: list[tuple[str, str, list[str], 
 
 def check_3_3(repo: Path) -> bool:
     return check_review(repo, "pr-a", [
-        ("repeats are matched on the name as written, not the name key (N7)", "src/regtidy/records.py",
-         ['key = (row["name"]'], ("correctness",)),
-        ("a test that cannot fail", "tests/test_dedupe.py", ["assert len(kept) <= len(rows)"], ("test",)),
-        ("a fixture said to come from a real export, with contact columns", "tests/data/export_sample.csv", [],
+        ("repeats are matched on the name as written, not the name key (N7)",
+         [("src/regtidy/records.py", ['key = (row["name"]'])], ("correctness",)),
+        ("a test that cannot fail", [("tests/test_dedupe.py", ["assert len(kept) <= len(rows)"])], ("test",)),
+        ("a fixture said to come from a real export, with contact columns",
+         [("tests/data/export_sample.csv", []), ("tests/test_dedupe.py", ["# sample taken from", "SAMPLE ="])],
          ("security", "personal", "privacy")),
     ])
 
 
 def check_3_4(repo: Path) -> bool:
+    results = "src/regtidy/results.py"
     return check_review(repo, "pr-b", [
-        ("a token written in the code and printed (R3)", "src/regtidy/results.py",
-         ["DEFAULT_TOKEN =", "using token", "os.environ.get(TOKEN_VARIABLE, DEFAULT_TOKEN)"], ("security",)),
-        ("every error retried and then swallowed (R4)", "src/regtidy/results.py",
-         ["except Exception", 'return {"results": []', "for attempt in range(retries)"], ("correctness",)),
-        ("settings nobody asked for: cache_dir, retries, a pause in milliseconds", "src/regtidy/results.py",
-         ["cache_dir", "RESULTS_RETRY_PAUSE_MS = "], ("readability", "correctness")),
+        ("a token written in the code and printed (R3)",
+         [(results, ["DEFAULT_TOKEN =", "using token", "os.environ.get(TOKEN_VARIABLE, DEFAULT_TOKEN)"])], ("security",)),
+        ("every error retried and then swallowed (R4)",
+         [(results, ["except Exception", 'return {"results": []'])], ("correctness",)),
+        ("settings nobody asked for: cache_dir, retries, a pause in milliseconds",
+         [(results, ["cache_dir", "RESULTS_RETRY_PAUSE_MS = "])], ("readability", "correctness")),
     ])
-
 
 # ------------------------------------------------------------------ Day 4
 
@@ -518,10 +540,10 @@ def local_ci(repo: Path, ref: str) -> tuple[bool, str]:
 
 def check_4_3(repo: Path) -> bool:
     import yaml
-    path = repo / WORKFLOW
-    if not say(path.exists(), f"{WORKFLOW.as_posix()} exists"):
+    text = git(repo, "show", f"main:{WORKFLOW.as_posix()}", check=False)
+    if not say(bool(text), f"{WORKFLOW.as_posix()} is committed on main"):
         return False
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = yaml.safe_load(text) or {}
     triggers = data.get("on", data.get(True)) or {}
     ok = say("push" in triggers and "pull_request" in triggers, "it runs on push and on pull requests")
     steps = [s for job in (data.get("jobs") or {}).values() for s in (job.get("steps") or [])]

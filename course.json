@@ -810,7 +810,7 @@
                 "minutes": 7
               },
               {
-                "text": "Set the version, run the local CI and tag v1.0.0",
+                "text": "Set the version, run the local CI and tag the release",
                 "minutes": 8
               },
               {

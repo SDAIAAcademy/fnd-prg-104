@@ -31,9 +31,9 @@ cd ../regtidy-labs/4.4/regtidy</code></pre>
   </div>
 
   <div class="step">
-    <h3>Set the version, run the local CI and tag v1.0.0 <span class="min">8 min</span></h3>
+    <h3>Set the version, run the local CI and tag the release <span class="min">8 min</span></h3>
     <p>Set the version in <code>pyproject.toml</code> and in <code>src/regtidy/__init__.py</code>, run <code>uv lock</code>, and commit. Run the local runner on <code>main</code>; only when it passes:</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">git tag -a v1.0.0 -m "regtidy 1.0.0"
+    <pre class="code" data-file="terminal"><code class="language-bash">git tag -a vX.Y.Z -m "regtidy X.Y.Z"      # your version
 uv run labs/kit/lab.py check 4.4       # in the course folder</code></pre>
   </div>
 
@@ -49,7 +49,7 @@ uv run labs/kit/lab.py check 4.4       # in the course folder</code></pre>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>Which single change made this a major version?</li>
+    <li>Which single change decided the version number?</li>
     <li>Where is the version written, and what keeps the two places in agreement?</li>
     <li>Why tag only after the local CI has passed?</li>
   </ol>

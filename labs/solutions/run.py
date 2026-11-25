@@ -11,7 +11,7 @@
 Each lab is started by the kit in a temporary workspace (or --ws), the files of
 labs/solutions/<lab>/ are copied over the start, the lab's remaining steps are done (a build,
 a tag), the work is committed as Participant A, and the check runs. PASS or FAIL per lab.
-Lab 1.1 also runs its check on the untouched start, which must say NOT DONE YET.
+Labs 1.1, 2.1, 3.3 and 4.2 also run their check on the untouched start, which must say NOT DONE YET.
 """
 
 from __future__ import annotations

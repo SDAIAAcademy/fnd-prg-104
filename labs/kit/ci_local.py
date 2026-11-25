@@ -7,9 +7,11 @@
     uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy                    main
     uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy --ref seeded-regression
 
-The workflow is read from the lab folder as it is now (.github/workflows/tests.yml); the code is
-a fresh clone of the commit named by --ref, with no .venv, no caches and no uncommitted files.
-Steps run in order and the job stops at the first failing step, as on a CI service:
+The workflow is the one committed on main (.github/workflows/tests.yml; --workflow-from names
+another branch), so a branch cut before the workflow existed is still checked with it, much as a
+pull request into main is. The code is a fresh clone of the commit named by --ref, with no .venv,
+no caches and no uncommitted files. Steps run in order and the job stops at the first failing
+step, as on a CI service; a job that runs no command fails, since it checked nothing:
 
 - "uses: actions/checkout@..."  is the fresh clone;
 - "uses: astral-sh/setup-uv@..." is the uv already on this computer;
@@ -34,8 +36,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import clean_env, remove  # noqa: E402
 
 
-def load(workflow: Path) -> dict:
-    data = yaml.safe_load(workflow.read_text(encoding="utf-8")) or {}
+def load(text: str) -> dict:
+    data = yaml.safe_load(text) or {}
     if True in data and "on" not in data:  # YAML 1.1 reads the key "on" as true
         data["on"] = data.pop(True)
     return data
@@ -43,6 +45,7 @@ def load(workflow: Path) -> dict:
 
 def run_job(clone: Path, name: str, job: dict) -> bool:
     print(f"== job {name}")
+    commands = 0
     for number, step in enumerate(job.get("steps") or [], 1):
         title = step.get("name") or step.get("uses") or str(step.get("run", "")).splitlines()[0]
         print(f"-- step {number}: {title}")
@@ -60,6 +63,7 @@ def run_job(clone: Path, name: str, job: dict) -> bool:
             if not line.strip():
                 continue
             print(f"   $ {line}")
+            commands += 1
             done = subprocess.run(line, cwd=clone, shell=True, env=clean_env(), capture_output=True,
                                   text=True, encoding="utf-8", errors="replace")
             output = (done.stdout + done.stderr).rstrip()
@@ -68,6 +72,9 @@ def run_job(clone: Path, name: str, job: dict) -> bool:
             if done.returncode != 0:
                 print(f"   exit code {done.returncode}: the step failed")
                 return False
+    if commands == 0:
+        print("   the job ran no command, so it checked nothing: that is not a pass")
+        return False
     return True
 
 
@@ -76,13 +83,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("repo", type=Path, help="the lab folder (a git repository)")
     parser.add_argument("--ref", default="main", help="the branch, tag or commit to check out")
     parser.add_argument("--workflow", default=".github/workflows/tests.yml")
+    parser.add_argument("--workflow-from", default="main", help="the branch whose committed workflow is run")
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
-    workflow = repo / args.workflow
-    if not workflow.exists():
-        print(f"no workflow at {args.workflow}")
+    shown = subprocess.run(["git", "show", f"{args.workflow_from}:{args.workflow}"], cwd=repo, env=clean_env(),
+                           capture_output=True, text=True, encoding="utf-8")
+    if shown.returncode != 0:
+        print(f"no workflow {args.workflow} committed on {args.workflow_from}: commit it there first")
         return 2
-    data = load(workflow)
+    data = load(shown.stdout)
     jobs = data.get("jobs") or {}
     if not jobs:
         print("the workflow has no jobs")
