@@ -3,78 +3,24 @@
   "version": 1,
   "questions": [
     {
-      "id": "q-example-1",
+      "id": "d1-expected-from-code",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO1, as a short scenario",
+      "prompt": "A volunteer tests the kit store's pack_weight function by writing expected = pack_weight(items) and then assert pack_weight(items) == expected. What does this test show?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
-      "misconceptions": [
-        "REPLACE: the misconception behind this option",
-        "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
-      ],
-      "lo": [
-        "LO1"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-example-2",
-      "type": "tf",
-      "prompt": "REPLACE: a statement on LO2 that is true",
-      "options": [
-        "True",
-        "False"
+        "That pack_weight gives the same answer twice in a row",
+        "That pack_weight follows the store's weighing rule",
+        "That pack_weight is correct for the items chosen",
+        "That pack_weight cannot raise an error"
       ],
       "correct": [
         0
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "The expected value came from the code under test, so the test only checks that the code agrees with itself.",
       "misconceptions": [
         "",
-        "REPLACE: the misconception behind this option"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-example-3",
-      "type": "single",
-      "prompt": "REPLACE: a practice question on LO3, as a short scenario",
-      "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
-      "misconceptions": [
-        "REPLACE: the misconception behind this option",
-        "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Assumes the code's output follows the rule, which is the thing to be tested",
+        "Treats a value produced by the code as a value worked out by hand",
+        "Confuses a repeated call with a test of the error rules"
       ],
       "lo": [
         "LO3"
@@ -86,52 +32,27 @@
       "weight": 1
     },
     {
-      "id": "q-example-4",
-      "type": "tf",
-      "prompt": "REPLACE: a statement on LO4 that is true",
-      "options": [
-        "True",
-        "False"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
-      "misconceptions": [
-        "",
-        "REPLACE: the misconception behind this option"
-      ],
-      "lo": [
-        "LO4"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-example-5",
+      "id": "d1-empty-suite",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO5, as a short scenario",
+      "prompt": "A new repository's CI step runs pytest. The log ends with 'no tests ran' and pytest's exit code is 5. What should the team conclude?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "The suite passed, since nothing failed",
+        "pytest crashed while importing a plugin",
+        "No test was collected, so nothing was checked",
+        "Some tests were skipped on purpose"
       ],
       "correct": [
-        1
+        2
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "Exit code 5 means no tests were collected; an empty suite checks nothing and must not count as a pass.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
+        "Reads the absence of failures as success",
+        "Confuses exit code 5 with an internal error or a usage error",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Confuses collecting no tests with skipping collected ones"
       ],
       "lo": [
-        "LO5"
+        "LO3"
       ],
       "day": "day1",
       "session": 1,
@@ -140,27 +61,174 @@
       "weight": 1
     },
     {
-      "id": "q-example-6",
+      "id": "d1-one-reason",
+      "type": "single",
+      "prompt": "A test of the volunteer desk's shift_minutes holds six asserts, one per rule, and fails at the second. What do you not know from this failure?",
+      "options": [
+        "Which rule the second assert checks",
+        "Whether the rules checked by the last four asserts hold",
+        "That at least one rule is broken",
+        "Which input the second assert used"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "pytest stops a test at its first failing assert, so the four rules after it were never checked in that run.",
+      "misconceptions": [
+        "The failing line shows its assert and the rule it stands for",
+        "",
+        "A failure always shows that something is broken",
+        "The failure report prints the input of the failing assert"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-change-code-not-test",
+      "type": "single",
+      "prompt": "The ticket desk's rule says a discount code has 8 characters. A test that expects ValueError for a 9-character code fails with 'DID NOT RAISE'. The rule is right. What is the next step?",
+      "options": [
+        "Change the test to expect no error for 9 characters",
+        "Remove the test until the rule is discussed again",
+        "Add a second assert to the same test",
+        "Change the code so that it refuses codes longer than 8"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The test stands for a rule that is right, so the code is what has to change; the test stays as a guard.",
+      "misconceptions": [
+        "Bends the test to the code although the rule is right",
+        "Throws away the only evidence of the defect",
+        "Adds a second reason to fail without fixing the first",
+        ""
+      ],
+      "lo": [
+        "LO3",
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-level-unit",
+      "type": "single",
+      "prompt": "The ticket desk reports that a 15% discount on 39.99 shows 5.99 instead of 6.00 (5.9985 rounded to the nearest cent). The discount function cuts off instead of rounding. What is the cheapest test level that catches this?",
+      "options": [
+        "A unit test of the discount function",
+        "An integration test with the payment file",
+        "An end-to-end test of the whole booking",
+        "A manual check of the printed receipts"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The defect lives inside one function, so a unit test with the input 39.99 and the expected 6.00 catches it fastest and points straight at it.",
+      "misconceptions": [
+        "",
+        "Looks for a boundary that the defect does not involve",
+        "Would catch it, at the highest cost and without pointing to the rounding",
+        "Relies on a person noticing, which is not a test that can be rerun"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-level-wiring",
+      "type": "single",
+      "prompt": "Every function of the kit store's nightly packing job passes its tests, and the job reads and writes its files correctly. The scheduler starts the job with last week's folder. Which level of test is the cheapest that catches this?",
+      "options": [
+        "A unit test of the packing function",
+        "An integration test of reading the order file",
+        "An end-to-end test that runs the job as the scheduler does",
+        "A unit test of the folder-name function"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Each part is right; only the wiring that starts the job is wrong, so only a test of the whole job as it is started sees it.",
+      "misconceptions": [
+        "Tests a part that already works",
+        "Tests a boundary that already works",
+        "",
+        "Tests a function that returns the right name when called correctly"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-line-vs-branch",
       "type": "tf",
-      "prompt": "REPLACE: a statement on LO6 that is true",
+      "prompt": "100% line coverage of a function means that every branch of its if statements has run.",
       "options": [
         "True",
         "False"
       ],
       "correct": [
-        0
+        1
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "A line can run while one branch out of it never does: an if whose body always runs gives 100% lines and a missing branch.",
       "misconceptions": [
-        "",
-        "REPLACE: the misconception behind this option"
+        "Confuses running every line with taking every path between lines",
+        ""
       ],
       "lo": [
-        "LO6"
+        "LO3"
       ],
       "day": "day1",
-      "session": 1,
+      "session": 4,
       "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "d1-coverage-hides",
+      "type": "single",
+      "prompt": "The volunteer desk's meals_needed(volunteers) returns volunteers // 10 + 1 boxes. One test with 25 volunteers expects 3 and passes, and the function has 100% coverage. What is the most useful next test?",
+      "options": [
+        "A second test with 25 volunteers",
+        "A test with 30 volunteers, an exact multiple of 10",
+        "A test that meals_needed returns an int",
+        "A test with 1,000 volunteers to check speed"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "At an exact multiple the formula gives one box too many (4 for 30); full coverage could not show it, a boundary case does.",
+      "misconceptions": [
+        "Repeats a case that already passes",
+        "",
+        "Checks the type, not the rule; 4 is an int too",
+        "Tests speed, which is not the risk in this formula"
+      ],
+      "lo": [
+        "LO1",
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     }

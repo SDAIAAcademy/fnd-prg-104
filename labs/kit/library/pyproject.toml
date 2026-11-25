@@ -1,0 +1,20 @@
+[project]
+name = "regtidy"
+version = "0.3.0"
+description = "Clean race registrations and results for the running events organiser"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "coverage>=7.10",
+    "pdoc>=15.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

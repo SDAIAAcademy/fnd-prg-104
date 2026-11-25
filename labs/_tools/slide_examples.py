@@ -1,0 +1,104 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest>=8.4", "coverage>=7.10"]
+# ///
+"""Run the parallel examples the slides quote, and print what the slides show.
+
+    uv run labs/_tools/slide_examples.py [day]
+
+The slides teach with functions of another desk of the organiser (the volunteer desk and the
+kit store), never with the functions the labs test, so no slide gives a lab's answer. Each
+example is written to a temporary folder and run for real with pytest and coverage.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import textwrap
+from pathlib import Path
+
+SHIFTS = '''
+import re
+
+def shift_minutes(text):
+    """Length of a volunteer shift written "2h 30m", "2h" or "45m", in minutes.
+
+    S1. Hours and minutes, either one or both, in that order.
+    S2. Minutes are 0 to 59.
+    S3. A shift is at most 12 hours.
+    S4. Anything else raises ValueError.
+    """
+    match = re.fullmatch(r"\\s*(?:(\\d+)h)?\\s*(?:(\\d+)m)?\\s*", text)
+    if not match or not any(match.groups()):
+        raise ValueError(f"not a shift length: {text!r}")
+    hours = int(match.group(1) or 0)
+    minutes = int(match.group(2) or 0)
+    total = hours * 60 + minutes
+    if total > 12 * 60:
+        raise ValueError(f"longer than 12 hours: {text!r}")
+    return total
+
+def boxes_needed(bags, per_box):
+    """Boxes needed to pack the kit bags, per_box bags to a box."""
+    return bags // per_box + 1
+'''
+
+TESTS_DAY1 = '''
+import pytest
+from shifts import shift_minutes, boxes_needed
+
+def test_hours_and_minutes():
+    assert shift_minutes("2h 30m") == 150
+
+def test_minutes_only():
+    assert shift_minutes("45m") == 45
+
+def test_seventy_minutes_is_out_of_range():   # S2: fails, the code accepts it
+    with pytest.raises(ValueError):
+        shift_minutes("1h 70m")
+
+def test_boxes_for_ninety_bags():
+    assert boxes_needed(90, 25) == 4
+'''
+
+TESTS_BOUNDARY = '''
+from shifts import boxes_needed
+
+def test_boxes_for_an_exact_multiple():
+    assert boxes_needed(100, 25) == 4
+'''
+
+
+def run(args, cwd):
+    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
+    env["PYTHONPATH"] = str(cwd)
+    done = subprocess.run([sys.executable, *args], cwd=cwd, capture_output=True, text=True, env=env)
+    return done.stdout + done.stderr
+
+
+def day1() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "shifts.py").write_text(textwrap.dedent(SHIFTS), encoding="utf-8")
+        (folder / "test_shifts.py").write_text(textwrap.dedent(TESTS_DAY1), encoding="utf-8")
+        print("== pytest on the shift tests (one fails on purpose)")
+        out = run(["-m", "pytest", "-q", "-p", "no:cacheprovider", "test_shifts.py"], folder)
+        print("\n".join(line for line in out.splitlines() if line.strip())[-1500:])
+        print("== coverage of shifts.py with the passing tests only")
+        run(["-m", "coverage", "run", "--branch", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+             "test_shifts.py", "-k", "not seventy"], folder)
+        print(run(["-m", "coverage", "report", "-m", "--include=shifts.py"], folder))
+        (folder / "test_boundary.py").write_text(textwrap.dedent(TESTS_BOUNDARY), encoding="utf-8")
+        print("== the exact multiple, at 100% coverage")
+        out = run(["-m", "pytest", "-q", "-p", "no:cacheprovider", "test_boundary.py"], folder)
+        print("\n".join(line for line in out.splitlines() if "assert" in line or "passed" in line or "failed" in line))
+
+
+DAYS = {"1": day1}
+
+if __name__ == "__main__":
+    for day in (sys.argv[1:] or sorted(DAYS)):
+        DAYS[day]()

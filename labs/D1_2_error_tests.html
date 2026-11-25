@@ -1,0 +1,69 @@
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Tests for what <code>parse_finish_time</code> must refuse (rules T2, T5 and T6), one reason per test; the defect they expose, fixed; and the test kept.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library with the reference tests of Lab 1.1, so your own Lab 1.1 is not needed</li>
+    <li>AI policy: <b>off</b> for the tests you write first. Once they are written, an assistant may explain an error message to you</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the suite <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 1.2       # in the course folder
+cd ../regtidy-labs/1.2/regtidy
+uv run pytest -q</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write tests for T5 and T6: text that is not a time, and zero <span class="min">8 min</span></h3>
+    <p>Create <code>tests/test_times_errors.py</code>. Each test checks one refusal with <code>pytest.raises(ValueError)</code>:</p>
+    <pre class="code" data-file="tests/test_times_errors.py"><code class="language-python">import pytest
+
+from regtidy.times import parse_finish_time
+
+
+def test_a_dot_instead_of_a_colon_is_refused():  # T5
+    with pytest.raises(ValueError):
+        parse_finish_time(...)</code></pre>
+    <p>Add a test that the message repeats the text it was given, with <code>match=</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write tests for T2: minutes and seconds out of range <span class="min">7 min</span></h3>
+    <p>T2 has three parts: minutes 00 to 59, seconds 00 to 59, two digits each. One test per part. Run the suite.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the failure and fix parse_finish_time <span class="min">8 min</span></h3>
+    <p>If a test fails, read the report from the bottom up: the test's name, the line marked <code>&gt;</code>, the line starting with <code>E</code>. Find the rule it stands for and the line of <code>times.py</code> that should enforce it. Change the code, not the test, and run the whole suite again.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 1.2       # in the course folder
+git add tests src                      # in the lab folder
+git commit -m "Test the error rules of parse_finish_time and enforce T2"</code></pre>
+    <p>The check runs your error tests on the library as it was before your fix: they must fail there.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Make the error message name the rule that was broken ("T2: seconds out of range"), and test the message with <code>match=</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which rule did the library not enforce, and which test showed it?</li>
+    <li>What would have happened to that defect if you had changed the test instead of the code?</li>
+    <li>How many reasons to fail does each of your tests have?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The defect: T2 for seconds. <code>parse_finish_time("41:60")</code> returns 2520 instead of raising; the code checks minutes but not seconds. The fix adds <code>or seconds &gt; 59</code> (reference: <code>labs/solutions/1_2/</code>, seven error tests and the fixed <code>times.py</code>).</p>
+    <p>Reference run: the whole suite passes after the fix; the error tests fail on the original <code>times.py</code>; a broken copy that accepts zero is caught. Traps: testing <code>"1:07:60"</code> and <code>"41:60"</code> in one test; expecting the wrong exception type; editing the test until it passes.</p>
+  </details>
+</article>

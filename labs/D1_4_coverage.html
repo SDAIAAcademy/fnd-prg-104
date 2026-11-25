@@ -1,0 +1,66 @@
+<article class="lab" data-lab="1.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The line and branch coverage of the first tests measured, <code>times.py</code> brought to 100%, and the defect that 100% still hid found at a boundary, fixed and kept under test.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library with the reference tests of Labs 1.1 to 1.3</li>
+    <li>coverage.py, already in the lab's locked environment</li>
+    <li>AI policy: <b>off</b> for your first new test; <b>tutor</b> afterwards</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the tests under coverage <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 1.4       # in the course folder
+cd ../regtidy-labs/1.4/regtidy
+uv run coverage run -m pytest -q
+uv run coverage report -m</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Read the missing lines and branches <span class="min">5 min</span></h3>
+    <p>For <code>times.py</code>, open each line number in the Missing column. Write down which function it belongs to and what input would run it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add tests until times.py reaches 100% <span class="min">8 min</span></h3>
+    <p>In <code>tests/test_pace.py</code>, add tests for <code>pace_per_km</code> and <code>format_time</code> with values worked out by hand. Rerun the two coverage commands after each test.</p>
+  </div>
+
+  <div class="step">
+    <h3>Turn on branch coverage and read the report again <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run coverage run --branch -m pytest -q
+uv run coverage report -m</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Test the pace at its rounding boundary and fix it <span class="min">9 min</span></h3>
+    <p>A pace is rounded to the nearest second. Pick a total time whose seconds per kilometre fall just below a whole minute, and one just above. Write the expected paces by hand, run the tests, and fix <code>pace_per_km</code> if one fails.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write coverage.md and run the check <span class="min">4 min</span></h3>
+    <p>In <code>coverage.md</code>: the coverage of <code>times.py</code> at the start, what was missing, what reached 100%, and what 100% did not show.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 1.4       # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Run coverage on the whole library and name the module whose untested lines worry you most, and why.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which test took <code>times.py</code> to 100%, and was the pace defect still there at that moment?</li>
+    <li>What did branch coverage add to the line report here?</li>
+    <li>Would a coverage target of 100% for the whole library have found the defect?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference run of the start: 17 tests pass; <code>times.py</code> at 84% (5 of 31 statements missed: format_time under an hour and all of pace_per_km). One round pace test (3000 seconds over 10 km) gives 97%; a test under an hour gives 100% line and branch coverage. The defect is still there: 2996 seconds over 10 km gives <code>4:60</code>. Fix: round the seconds per kilometre first, then split with <code>divmod</code>. Reference: <code>labs/solutions/1_4/</code>.</p>
+    <p>The check runs coverage itself (100% line and branch for <code>times.py</code>), and runs the suite on the <code>times.py</code> that still printed <code>4:60</code>: it must fail.</p>
+  </details>
+</article>
