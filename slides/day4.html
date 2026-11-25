@@ -15,7 +15,7 @@
       <div class="opt" data-why="The test still fails on Sundays; it is only hidden">Skip the test on Sundays</div>
       <div class="opt" data-why="A retry runs on the same Sunday and fails the same way">Rerun the test when it fails</div>
       <div class="opt" data-ok>Pass the week's first day in as an argument, and test with a fixed day</div>
-      <div class="opt" data-why="The real clock still decides the answer; only the test's expectation moved">Compute the expected roster from the clock inside the test</div>
+      <div class="opt" data-why="The real clock still decides the answer; only the test's expectation moved">Compute the expected roster inside the test from the same clock the code reads</div>
     </div>
     <div class="callout tip why"><b>Why.</b> With the day as an argument, the test chooses it, and the answer no longer depends on when the test runs.</div>
   </div>
@@ -307,7 +307,7 @@ jobs:
     <div class="opts">
       <div class="opt" data-ok>pyproject.toml changed and the new uv.lock was not committed</div>
       <div class="opt" data-why="A failing test would fail at the test step, after the environment was installed">One of the tests fails only on Linux</div>
-      <div class="opt" data-why="Removing --locked would hide the mismatch, not fix it">The flag --locked is wrong and should be removed</div>
+      <div class="opt" data-why="Removing --locked would hide the mismatch, not fix it">The flag --locked is wrong and should be removed from the workflow</div>
       <div class="opt" data-why="The checkout step succeeded; the failure is in the install step">The checkout action could not find the code</div>
     </div>
     <div class="callout tip why"><b>Why.</b> <code>--locked</code> refuses a lock file that does not match <code>pyproject.toml</code>; run <code>uv lock</code> and commit it.</div>

@@ -251,7 +251,7 @@ assert 0.1 + 0.2 == pytest.approx(0.3)     # passes</code></pre>
     <div class="opts">
       <div class="opt" data-why="Bends the test to the code: the rule still says zero is refused">Delete the pytest.raises block so the test passes</div>
       <div class="opt" data-why="Dodges the rule: the test no longer asks about a box of 50, which the rule refuses">Change the test to call boxes_needed(90, 40)</div>
-      <div class="opt" data-why="Adds a second reason to fail without finding the first">Add more asserts to the same test</div>
+      <div class="opt" data-why="Adds a second reason to fail without finding the first">Add more asserts to the same test until one of them passes</div>
       <div class="opt" data-ok>Make the function refuse more than 40 with ValueError</div>
     </div>
     <div class="callout tip why"><b>Why.</b> The test stands for the rule. The code accepted an input the rule refuses, so the code changes and the test stays.</div>
@@ -353,7 +353,7 @@ assert 0.1 + 0.2 == pytest.approx(0.3)     # passes</code></pre>
     <p class="lead">The volunteer desk exports its rota for a messaging tool. Every function returns the right rows, but the tool shows the Arabic team names as strange symbols, because the export is written in a legacy encoding.</p>
     <div class="opts">
       <div class="opt" data-ok>Integration: write the file and read it back as the tool would</div>
-      <div class="opt" data-why="Looks for the defect inside a function, but every function returns the right rows">Unit: test the function that builds the rows</div>
+      <div class="opt" data-why="Looks for the defect inside a function, but every function returns the right rows">Unit: test the function that builds the rows, with Arabic names in them</div>
       <div class="opt" data-why="Would catch it, but at the highest cost and without pointing to the encoding">End-to-end: run the whole export and open it in the tool</div>
       <div class="opt" data-why="Treats a defect as a matter of taste; the tool's users cannot read the names">None: the encoding is the tool's problem</div>
     </div>
@@ -443,7 +443,7 @@ assert boxes_needed(100, 25) == 4   # assert 5 == 4</code></pre>
       <div class="opt" data-why="Confuses running a line with checking its result">The function is correct</div>
       <div class="opt" data-why="Coverage measures the code that ran, not which rules have a case">Every rule of the specification has a test</div>
       <div class="opt" data-ok>Every line and branch ran in at least one test</div>
-      <div class="opt" data-why="Coverage says nothing about the values chosen; boundaries can still be missing">The boundaries of every rule are tested</div>
+      <div class="opt" data-why="Coverage says nothing about the values chosen; boundaries can still be missing">The boundaries of every rule of the specification are tested</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Coverage records execution. Whether the results were checked, and at the right values, is a question about the tests.</div>
   </div>

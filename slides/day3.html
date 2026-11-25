@@ -95,7 +95,7 @@
   <div class="quiz" data-type="single" data-lo="LO3">
     <p class="lead"><code>can_volunteer(birth, shift_day)</code> should use the shift day. A later edit makes it use <code>date.today()</code> again.</p>
     <div class="opts">
-      <div class="opt" data-why="Whoever is 16 next week is almost always 16 today as well, so both versions agree">A shift next week, a volunteer who is 30</div>
+      <div class="opt" data-why="Whoever is 16 next week is almost always 16 today as well, so both versions agree">A shift next week, for a volunteer who is 30 years old</div>
       <div class="opt" data-why="Checking the type of the answer does not depend on which day was used">A test that the answer is a bool</div>
       <div class="opt" data-why="Running the same test twice on one day gives the same answer both times">The same test run twice in a row</div>
       <div class="opt" data-ok>A shift in 2040, a volunteer born in 2020</div>
@@ -198,7 +198,7 @@
     <p class="lead"><code>stock_level</code> must retry a 503 once and raise at once on any other error.</p>
     <div class="opts">
       <div class="opt" data-ok>A stub that answers 404; assert the error, one request and no pause</div>
-      <div class="opt" data-why="A real service cannot be made to answer 404 on demand, and the test would depend on it">A call to the real stock service with an item that does not exist</div>
+      <div class="opt" data-why="A real service cannot be made to answer 404 on demand, and the test would depend on it">A call to the real stock service, asking for an item that does not exist</div>
       <div class="opt" data-why="A 503 tests the retry, not the absence of one">A stub that answers 503 twice</div>
       <div class="opt" data-why="Checking only the error type passes even when the 404 was retried first">A stub that answers 404; assert only that an error is raised</div>
     </div>
@@ -395,7 +395,7 @@
     <div class="opts">
       <div class="opt" data-why="The new test passing says nothing about the two that broke">Approve, since the new test passes</div>
       <div class="opt" data-why="The reviewer reviews the change; the author still owns it and must answer">Reject it because an assistant wrote it</div>
-      <div class="opt" data-why="Deleting failing tests hides the evidence the change broke a rule">Approve once the two older tests are deleted</div>
+      <div class="opt" data-why="Deleting failing tests hides the evidence the change broke a rule">Approve once the two older tests are deleted, since they no longer fit the change</div>
       <div class="opt" data-ok>Request changes, citing the two failing tests and the rules they check</div>
     </div>
     <div class="callout tip why"><b>Why.</b> The older tests guard rules the change must keep; their failures decide the review, whoever drafted the code.</div>

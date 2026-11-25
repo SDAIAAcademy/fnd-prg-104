@@ -15,7 +15,7 @@
       <div class="opt" data-why="Coverage counts lines that ran, not results that were checked at the right values">The colleague is right: every line is tested</div>
       <div class="opt" data-why="An end-to-end test would be slower and still need the right input to see the defect">Only an end-to-end test can show the defect</div>
       <div class="opt" data-ok>A test with an exact multiple, such as 100 bags, is still missing</div>
-      <div class="opt" data-why="The number does not say which inputs were tried; it is not a proof">100% coverage proves the rounding rule holds</div>
+      <div class="opt" data-why="The number does not say which inputs were tried; it is not a proof">100% coverage proves the rounding rule holds for every number of bags</div>
     </div>
     <div class="callout tip why"><b>Why.</b> The defect sits at a boundary: 100 bags gives 5 boxes. Coverage was full before that case existed.</div>
   </div>
@@ -222,7 +222,7 @@ E       AssertionError: assert 'M' == 'L'
   <div class="quiz" data-type="single" data-lo="LO2">
     <p class="lead">The kit store's <code>label_key</code> must give one key for every way of writing a stock label. Tests already cover <code>قارورة</code> against <code>قاروره</code>, and <code>Water Bottle</code> against <code>water bottle</code>.</p>
     <div class="opts">
-      <div class="opt" data-why="Repeats the partition of Latin letter case, already covered">WATER BOTTLE against Water Bottle</div>
+      <div class="opt" data-why="Repeats the partition of Latin letter case, already covered">WATER BOTTLE against water bottle, which differ only in letter case</div>
       <div class="opt" data-why="Repeats the partition of the final letter, already covered">مظلة against مظله</div>
       <div class="opt" data-why="Another final-letter case: the same partition again">قبعة against قبعه</div>
       <div class="opt" data-ok>A label with a tatweel against the same label without it</div>
@@ -434,9 +434,9 @@ def boxes_needed(bags, per_box):
   <div class="quiz" data-type="single" data-lo="LO3">
     <p class="lead">The store reports that labels with a tatweel are not found. You write a test with a tatweel label, run it before changing code, and it passes.</p>
     <div class="opts">
-      <div class="opt" data-why="A pass before the fix means the report was not reproduced, so there is nothing yet to fix">The fix can be skipped; the defect is gone</div>
+      <div class="opt" data-why="A pass before the fix means the report was not reproduced, so there is nothing yet to fix">The fix can be skipped, since the test shows that the defect is already gone</div>
       <div class="opt" data-why="Deleting it throws away the case and the question it raises">Delete the test, since it cannot fail</div>
-      <div class="opt" data-ok>The test does not reproduce the report yet: compare its input with the reporter's</div>
+      <div class="opt" data-ok>The test does not reproduce the report yet: compare inputs</div>
       <div class="opt" data-why="A second assert does not change the input that failed to reproduce the report">Add a second assert to the same test</div>
     </div>
     <div class="callout tip why"><b>Why.</b> A regression test must fail for the reported reason first; a pass means the input or the path differs from the report.</div>

@@ -70,7 +70,105 @@ Every lab is a page in `labs/`, opened from the course page and from the lab sli
 
 A tagged release of the course library or a chosen utility; in the defence the participant writes a failing test for a defect the assessor reports, then fixes it
 
-**Submission:** see course.json; written in full below.
+Each participant releases the course library as they left it after Lab 4.4, or a small utility of
+their own with a specification they can test against, on a public repository with CI on a hosted
+service (GitHub Actions; Forgejo Actions and GitLab CI are equivalent). The defence defects are
+the assessor's and are not published.
+
+**Submission:** Individual. A public GitHub repository link holding a tagged release (v1.0.0 or later) of the course library or a chosen utility: the tests with coverage, the CI workflow with one run that failed on a seeded regression and the run that passed after the fix, the reviewed pull requests, the README, the reference pages, the change log and the built package, with the history kept. On the capstone day: five minutes in which the participant writes a failing test for a defect the assessor reports, then fixes it, and three minutes of questions on the code, including any code an assistant generated.
+
+| Rubric criterion (capstone release) | Weight |
+|---|---|
+| Tests: the suite passes on a clean checkout in under a minute, reports coverage, and its cases are traced to the rules they test, including empty, missing and Arabic text | 25 |
+| Continuous integration: a workflow runs the tests on every push and pull request; one run failed on a seeded regression and a later run passed after the fix | 20 |
+| Review: every change reached main through a pull request with a review, comments were answered, and code an assistant generated was reviewed like any other | 15 |
+| Documentation: a README a peer followed unaided, reference pages generated from docstrings, and the known limits stated | 20 |
+| Package and release: the package builds, installs and passes its tests in a fresh environment; the tag, the version and the change log agree | 15 |
+| Responsible fixtures: every fixture is synthetic, with no secret and no personal data | 5 |
+
+The rubric scores the repository only. The live defence is scored on its own (15% of the course)
+and is not scored again in the rubric.
+
+## Assessment
+
+| Component | Weight |
+|---|---|
+| Supervised AI-off test-design check | 20% |
+| Labs | 30% |
+| Capstone release on a rubric | 35% |
+| Live defence | 15% |
+
+- **Passing:** 65% overall, at least 60% on the supervised check, and a passed defence.
+- **Authenticity:** Supervised test-design check without assistance; inspection of commit history and CI logs; the live defence on the participant's own code.
+- **Certificate:** completion with assessed work.
+- **AI use:** AI-off for the first tests in each lab and the supervised check. AI-tutor for test ideas and documentation feedback. AI-full for the capstone, where generated code must pass review and be explained in the defence.
+- The labs are scored as the five lab lines of the catalog entry, 6% each, each line checked by its
+  labs' kit checks: first tests (labs 1.1, 1.2 and 1.4), seeded defects (2.1 and 2.2), isolated
+  dependencies (3.1 and 3.2), reviews (3.3 and 3.4), and package, documentation and CI (4.1 to
+  4.3). The four labs marked "Addition" (1.3, 2.3, 2.4 and 4.4) are practice and are not scored.
+- **Not written yet:** the supervised AI-off test-design check (its paper and its key) and the
+  defence marking guide's final form. The capstone deck marks the check's 40-minute slot.
+
+## Public and private material
+
+Decided before the first commit:
+
+- **Public, in this repository:** every lab's reference solution (`labs/solutions/`), the run of
+  all of them (`uv run labs/solutions/run.py all`), and the answer key of the labs
+  (`labs/solutions/answer_key.md`), including the seeded defects and the six seeded review issues.
+  Lab answers are public because the labs are practice with automatic checks; what is assessed is
+  the participant's own repository and its history.
+- **Private, kept by the Academy outside this repository:** the defence defects for each release,
+  the defence marking guide and the rubric marking notes. Publishing them would defeat the defence.
+- The practice questions in `assessments/bank.json` are public; exam items are not kept here.
+
+## Responsible use
+
+Covers tests for Arabic text and missing values that would otherwise fail some users silently, review for secrets and personal data in fixtures, and documenting known limits. All fixtures are synthetic.
+
+In this course only the library's code and its synthetic data are ever given to an assistant;
+that is the course's own rule, set for the case organiser. Every token in the course is invented
+and starts `fprg104_demo_`; no lab calls a hosted model, and the pull request "drafted with an
+assistant" in Lab 3.4 was written by the course in that style.
+
+## How the course is organised
+
+Four teaching days of four one-hour sessions (25 or 30 minutes of ideas, then a lab of 35 or 30
+minutes), then a capstone day. Minutes: instruction 420, labs 540 (twelve of 35 and four of 30),
+guided self-study 360 (pre-work 90, after Days 1, 2 and 3 30 each, the capstone repository 120,
+the tracked follow-up task 60), assessment 120 (the supervised check 40, the live failing test and
+fix of 5 minutes for 16 participants), capstone 360 (opening 15, final preparation 150, defence
+questions 3 minutes and changeovers 1 minute for 16 participants, peer review 60, trainer review
+46, follow-up brief 25). Total 1,800 minutes, the entry's 30 hours.
+
+**Pre-work (90 minutes, guided):** install uv and git, clone this repository, run
+`uv run labs/kit/lab.py list`, start Lab 1.1 once to check that the kit works on your computer,
+and read the specification at the top of `labs/kit/library/src/regtidy/times.py`.
+
+## How the labs work
+
+The labs are pages in `labs/`. Each one starts from its own folder, written by the course's kit,
+so no lab needs the result of another:
+
+    uv run labs/kit/lab.py start 2.1      # writes ../regtidy-labs/2.1/regtidy, a git repository
+    uv run labs/kit/lab.py check 2.1      # is the evidence of the lab there?
+
+The folder holds the library as the course has it at that point (`labs/kit/library/` plus the
+reference work of the earlier labs), with tests, data and the fake results service. Checks run
+your tests on the library and on broken copies of it: a test that cannot fail proves nothing. See
+`labs/README.md` for the kit, the reference solutions and how they are run.
+
+The catalog entry's five lab lines are carried by consecutive labs, each marked "part n of m"
+with the entry's wording; the four labs that are not under an entry line are titled "Addition".
+
+| Entry lab line | Labs |
+|---|---|
+| First tests for an untested cleaning function | 1.1, 1.2, 1.4 |
+| Hunt seeded defects with partition and boundary cases | 2.1, 2.2 |
+| Isolate file, clock and network dependencies | 3.1, 3.2 |
+| Review a peer's and an assistant's pull requests | 3.3, 3.4 |
+| Package, document and install the library, with tests in CI | 4.1, 4.2, 4.3 |
+| Additions | 1.3, 2.3, 2.4, 4.4 |
 
 ## Prerequisites
 
