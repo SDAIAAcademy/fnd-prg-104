@@ -216,7 +216,10 @@ def line_partner(repo: Path, lab: str, count) -> int:
     QUIET[0] = True
     try:
         if lab in ("2.1", "2.2"):
-            python = ready(other)
+            try:
+                python = ready(other)
+            except SystemExit:  # the other lab's environment does not build: count nothing from it
+                return 0
             files = FILES_2_1 if lab == "2.1" else FILES_2_2
             code, _ = with_files(other, python, FIXED_2_2, *files)
             return count(other, python) if code == 0 else 0

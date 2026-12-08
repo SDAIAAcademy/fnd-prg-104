@@ -596,7 +596,7 @@
           "summary": "Code drafted with an assistant meets the same checklist and needs a reader who can explain every line",
           "outcomes": [
             "Review a diff drafted with an assistant against the same checklist",
-            "Find the failures typical of generated code: invented settings, swallowed errors, hollow tests",
+            "Check each claim of a generated change against the code and the rules",
             "Decide to approve, comment or request changes, and say why"
           ],
           "lo": [
@@ -606,7 +606,7 @@
           "lab": {
             "id": "3.4",
             "title": "Review a peer's and an assistant's pull requests (part 2 of 2)",
-            "summary": "Review pull request B, drafted with an assistant, against the same checklist: secrets, error handling, tests and readability",
+            "summary": "Review pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security",
             "minutes": 35,
             "href": "D3_4_review_assistant.html",
             "steps": [
