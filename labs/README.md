@@ -39,7 +39,7 @@ NOT DONE YET.
 | `kit/start/`, `kit/after/` | the files each lab starts with, and the course's changes between labs |
 | `kit/review_checklist.md` | the review checklist of Labs 3.3 and 3.4 |
 | `solutions/` | the reference work of every lab, `run.py`, and `answer_key.md` |
-| `_tools/` | the scripts that generate the data, the overlays, the slides' examples and the bank's statistics |
+| `_tools/` | the scripts that generate the data, the overlays, the slides' examples, the practice bank (`make_bank.py`, the source of `assessments/bank.json`) and its statistics |
 
 ## Running the reference solutions
 
@@ -55,6 +55,6 @@ the machine and on uv's cache.
 ## The data
 
 All data is synthetic, made by `_tools/prepare_data.py` with a fixed seed: registration codes
-(`REG-K00412`), bibs (`BIB-A0412`), events (`EV-26A`, `EV-26B`), and names built from invented
-syllables. There are no phone numbers, identity numbers, card numbers or real e-mail addresses.
+(`REG-K00412`), bibs (`BIB-A0412`), events (`EV-26A`, `EV-26B`), and pseudo-names made of
+eleven invented words. There are no phone numbers, identity numbers, card numbers or real e-mail addresses.
 The only token-like values start `fprg104_demo_` and are invented.

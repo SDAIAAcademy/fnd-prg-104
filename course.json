@@ -62,7 +62,7 @@
   ],
   "case_study": {
     "name": "The running events organiser",
-    "summary": "A private company that organises public running races in one unnamed city, whose volunteers wrote regtidy, a small untested Python library that cleans race registrations and results: finish times, birth dates and age categories on race day, Arabic and English names, the registration file and paginated results from the timing contractor's web service. Every lab works on that library and on synthetic registrations of two races, with planted defects, a fake results service and two pull requests with seeded issues; runners appear only as codes and syllable-built pseudo-names, and people only as roles."
+    "summary": "A private company that organises public running races in one unnamed city, whose volunteers wrote regtidy, a small untested Python library that cleans race registrations and results: finish times, birth dates and age categories on race day, Arabic and English names, the registration file and paginated results from the timing contractor's web service. Every lab works on that library and on synthetic registrations of two races, with planted defects, a fake results service and two pull requests with seeded issues; runners appear only as codes and pseudo-names made of invented words, and people only as roles."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -985,6 +985,15 @@
         {
           "title": "astral-sh/setup-uv: set up uv in GitHub Actions",
           "url": "https://github.com/astral-sh/setup-uv"
+        }
+      ]
+    },
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "SDAIA: Generative Artificial Intelligence Guidelines for Government (2025), section 3.5 Privacy and Security",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
         }
       ]
     }

@@ -19,6 +19,10 @@ step, as on a CI service; a job that runs no command fails, since it checked not
 
 This is a stand-in for a hosted service (GitHub Actions, Forgejo Actions, GitLab CI), which runs
 the same file on its own machines; it does not use containers, matrices or secrets.
+
+It is not a sandbox. Each "run:" line goes to this computer's shell (cmd on Windows, sh elsewhere)
+with your own permissions, as if you typed it in the clone: run it only on a workflow you wrote
+or have read. The clone is made in a folder beside the lab's repository and removed afterwards.
 """
 
 from __future__ import annotations
@@ -27,13 +31,12 @@ import argparse
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import clean_env, remove  # noqa: E402
+from common import clean_env, remove, scratch_dir  # noqa: E402
 
 
 def load(text: str) -> dict:
@@ -101,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     if not commit:
         print(f"no commit called {args.ref} in {repo.name}")
         return 2
-    clone = Path(tempfile.mkdtemp(prefix="ci-local-"))
+    clone = scratch_dir(repo, "ci-local-")
     try:
         subprocess.run(["git", "clone", "--quiet", "--no-checkout", str(repo), str(clone / "repo")], check=True,
                        env=clean_env())

@@ -11,10 +11,9 @@ import json
 import os
 import re
 import shutil
-import tempfile
 from pathlib import Path
 
-from common import KIT, LIBRARY, SOLUTIONS, copy_repo, git, pytest_in, remove, run, say, sync, venv_python
+from common import KIT, LIBRARY, QUIET, SOLUTIONS, copy_repo, git, pytest_in, remove, run, say, scratch_dir, sibling, sync, venv_python
 
 SRC = Path("src") / "regtidy"
 
@@ -186,6 +185,46 @@ def exposes(repo: Path, python: Path, test_files: list[str], copies: dict[str, d
     return count
 
 
+FILES_2_1 = ["tests/test_categories.py"]
+FILES_2_2 = ["tests/test_dates.py", "tests/test_names.py"]
+FIXED_2_2 = {SRC / "dates.py": FIXED_DATES, SRC / "names.py": FIXED_NAMES}
+
+
+def seeded_2_1(repo: Path, python: Path) -> int:
+    """How many of Lab 2.1's seeded defects (one) its tests expose."""
+    sd1 = variant(FIXED_DATES, 'if age < 40:\n        return "O"', 'if age <= 40:\n        return "O"')
+    return exposes(repo, python, FILES_2_1, {"seeded defect 1 (rule A3, age 40)": {SRC / "dates.py": sd1}})
+
+
+def seeded_2_2(repo: Path, python: Path) -> int:
+    """How many of Lab 2.2's seeded defects (two) its tests expose."""
+    sd2 = variant(FIXED_DATES, "31, 31, 30, 31, 30, 31]", "31, 31, 30, 31, 30, 30]")
+    sd3 = variant(FIXED_NAMES, '"آ": "ا", ', "")
+    return exposes(repo, python, FILES_2_2, {
+        "seeded defect 2 (rule D3, a real date refused)": {**FIXED_2_2, SRC / "dates.py": sd2},
+        "seeded defect 3 (rule N6, alef with madda)": {**FIXED_2_2, SRC / "names.py": sd3},
+    })
+
+
+def line_partner(repo: Path, lab: str, count) -> int:
+    """The other lab of the same entry lab line, counted quietly: the outcome's bar (two of three
+    seeded defects, four of six seeded issues) is over the whole line, not per lab. 0 when that lab
+    is not started, or when its tests do not pass on the library as specified."""
+    other = sibling(repo, lab)
+    if not other.exists():
+        return 0
+    QUIET[0] = True
+    try:
+        if lab in ("2.1", "2.2"):
+            python = ready(other)
+            files = FILES_2_1 if lab == "2.1" else FILES_2_2
+            code, _ = with_files(other, python, FIXED_2_2, *files)
+            return count(other, python) if code == 0 else 0
+        return count(other)
+    finally:
+        QUIET[0] = False
+
+
 def check_2_1(repo: Path) -> bool:
     test_file = repo / "tests" / "test_categories.py"
     n = test_count(test_file)
@@ -197,11 +236,13 @@ def check_2_1(repo: Path) -> bool:
     files = ["tests/test_categories.py"]
     code, _ = with_files(repo, python, {SRC / "dates.py": FIXED_DATES}, *files)
     ok &= say(code == 0, "they pass on the library as the specification describes it")
-    sd1 = variant(FIXED_DATES, 'if age < 40:\n        return "O"', 'if age <= 40:\n        return "O"')
-    hits = exposes(repo, python, files, {
-        "seeded defect 1 (rule A3, age 40)": {SRC / "dates.py": sd1},
-    })
-    ok &= say(hits == 1, "the seeded defect of this lab is exposed")
+    hits = seeded_2_1(repo, python)
+    if hits == 1:
+        say(True, "the seeded defect of this lab is exposed")
+    else:
+        other = line_partner(repo, "2.2", seeded_2_2)
+        ok &= say(hits + other >= 2, f"the seeded defect of this lab is not exposed, and Lab 2.2's tests expose {other} "
+                                     f"of its 2: {hits + other} of 3 for the lab line (two of three is the course's bar)")
     more = exposes(repo, python, files, {
         "broken copy: 18 still J": {SRC / "dates.py": variant(FIXED_DATES, "if age < 18:", "if age <= 18:")},
         "broken copy: 11 allowed": {SRC / "dates.py": variant(FIXED_DATES, "if age < 12:", "if age < 11:")},
@@ -210,7 +251,8 @@ def check_2_1(repo: Path) -> bool:
     })
     ok &= say(more >= 2, f"{more} of 3 other boundaries guarded (at least 2)")
     note = (repo / "defects.md").read_text(encoding="utf-8") if (repo / "defects.md").exists() else ""
-    ok &= say("A3" in note, "defects.md records the defect against rule A3")
+    if hits:
+        ok &= say("A3" in note, "defects.md records the defect against rule A3")
     return ok
 
 
@@ -227,13 +269,13 @@ def check_2_2(repo: Path) -> bool:
     fixed = {SRC / "dates.py": FIXED_DATES, SRC / "names.py": FIXED_NAMES}
     code, out = with_files(repo, python, fixed, *files)
     ok &= say(code == 0, "they pass on the library as the specification describes it")
-    sd2 = variant(FIXED_DATES, "31, 31, 30, 31, 30, 31]", "31, 31, 30, 31, 30, 30]")
-    sd3 = variant(FIXED_NAMES, '"آ": "ا", ', "")
-    seeded = exposes(repo, python, files, {
-        "seeded defect 2 (rule D3, a real date refused)": {**fixed, SRC / "dates.py": sd2},
-        "seeded defect 3 (rule N6, alef with madda)": {**fixed, SRC / "names.py": sd3},
-    })
-    ok &= say(seeded >= 1, f"{seeded} of the 2 seeded defects of this lab exposed (with lab 2.1's, two of three is the course's bar)")
+    seeded = seeded_2_2(repo, python)
+    if seeded == 2:
+        say(True, "2 of the 2 seeded defects of this lab exposed")
+    else:
+        other = line_partner(repo, "2.1", seeded_2_1)
+        ok &= say(seeded + other >= 2, f"{seeded} of the 2 seeded defects of this lab exposed, and {other} of 1 by Lab 2.1's "
+                                       f"tests: {seeded + other} of 3 for the lab line (two of three is the course's bar)")
     more = exposes(repo, python, files, {
         "broken copy: empty date not MissingValue (D5)": {**fixed, SRC / "dates.py": variant(
             FIXED_DATES, "if text is None or not text.strip():\n        raise MissingValue", "if text is None:\n        raise MissingValue")},
@@ -244,7 +286,8 @@ def check_2_2(repo: Path) -> bool:
     })
     ok &= say(more >= 2, f"{more} of 3 other rules guarded (at least 2)")
     note = (repo / "defects.md").read_text(encoding="utf-8") if (repo / "defects.md").exists() else ""
-    ok &= say(bool(re.search(r"\b(D3|N6)\b", note)), "defects.md records the defects against their rules")
+    if seeded:
+        ok &= say(bool(re.search(r"\b(D3|N6)\b", note)), "defects.md records the defects against their rules")
     return ok
 
 
@@ -397,10 +440,9 @@ def best_match(candidates: list[set[int]]) -> list[int | None]:
     return best
 
 
-def check_review(repo: Path, name: str, issues: list[tuple[str, list[tuple[str, list[str]]], tuple[str, ...]]]) -> bool:
-    review = repo / "review" / f"{name}.md"
-    rows = review_rows(review)
-    ok = say(len(rows) >= 3, f"review/{name}.md holds {len(rows)} comments (at least 3)")
+def review_hits(repo: Path, name: str, issues: list[tuple[str, list[tuple[str, list[str]]], tuple[str, ...]]]) -> int:
+    """How many seeded issues the comments of review/<name>.md find (one comment finds at most one)."""
+    rows = review_rows(repo / "review" / f"{name}.md")
     candidates = []
     for _, places, categories in issues:
         found = set()
@@ -409,36 +451,58 @@ def check_review(repo: Path, name: str, issues: list[tuple[str, list[tuple[str, 
             found |= {i for i, row in enumerate(rows) if matches(row, file, lines, categories)}
         candidates.append(found)
     chosen = best_match(candidates)
-    hits = sum(say(row is not None, f"seeded issue: {label}") for (label, _, _), row in zip(issues, chosen))
-    ok &= say(hits >= 2, f"{hits} of {len(issues)} seeded issues found, each with where, why and a fix "
-                         "(at least 2: with the other pull request's, four of six is the course's bar)")
+    return sum(say(row is not None, f"seeded issue: {label}") for (label, _, _), row in zip(issues, chosen))
+
+
+def check_review(repo: Path, name: str, partner: str) -> bool:
+    """A review lab. The entry's bar for the lab line is four of the six seeded issues over both
+    pull requests: two here pass at once; fewer pass when the other review lab makes up the four."""
+    review = repo / "review" / f"{name}.md"
+    rows = review_rows(review)
+    ok = say(len(rows) >= 3, f"review/{name}.md holds {len(rows)} comments (at least 3)")
+    issues = REVIEW_ISSUES[name]
+    hits = review_hits(repo, name, issues)
+    if hits >= 2:
+        say(True, f"{hits} of {len(issues)} seeded issues found, each with where, why and a fix "
+                  "(two here meet the bar; with the other pull request's, four of six is the course's bar)")
+    else:
+        other_name = "pr-b" if name == "pr-a" else "pr-a"
+        other = line_partner(repo, partner, lambda r: review_hits(r, other_name, REVIEW_ISSUES[other_name]))
+        ok &= say(hits + other >= 4, f"{hits} of {len(issues)} seeded issues found here and {other} of 3 in Lab {partner}: "
+                                     f"{hits + other} of 6 for the lab line (four of six is the course's bar)")
     text = review.read_text(encoding="utf-8") if review.exists() else ""
     decision = re.search(r"^Decision[^:\n]*:\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
     ok &= say(bool(decision and "request changes" in decision.group(1).lower()), "the decision is to request changes")
     return ok
 
 
-def check_3_3(repo: Path) -> bool:
-    return check_review(repo, "pr-a", [
+RESULTS = "src/regtidy/results.py"
+REVIEW_ISSUES = {
+    "pr-a": [
         ("repeats are matched on the name as written, not the name key (N7)",
          [("src/regtidy/records.py", ['key = (row["name"]'])], ("correctness",)),
         ("a test that cannot fail", [("tests/test_dedupe.py", ["assert len(kept) <= len(rows)"])], ("test",)),
         ("a fixture said to come from a real export, with contact columns",
          [("tests/data/export_sample.csv", []), ("tests/test_dedupe.py", ["# sample taken from", "SAMPLE ="])],
          ("security", "personal", "privacy")),
-    ])
+    ],
+    "pr-b": [
+        ("a token written in the code and printed (R3)",
+         [(RESULTS, ["DEFAULT_TOKEN =", "using token", "os.environ.get(TOKEN_VARIABLE, DEFAULT_TOKEN)"])], ("security",)),
+        ("every error retried and then swallowed (R4)",
+         [(RESULTS, ["except Exception", 'return {"results": []'])], ("correctness",)),
+        ("settings nobody asked for: cache_dir, retries, a pause in milliseconds",
+         [(RESULTS, ["cache_dir", "RESULTS_RETRY_PAUSE_MS = "])], ("readability", "correctness")),
+    ],
+}
+
+
+def check_3_3(repo: Path) -> bool:
+    return check_review(repo, "pr-a", "3.4")
 
 
 def check_3_4(repo: Path) -> bool:
-    results = "src/regtidy/results.py"
-    return check_review(repo, "pr-b", [
-        ("a token written in the code and printed (R3)",
-         [(results, ["DEFAULT_TOKEN =", "using token", "os.environ.get(TOKEN_VARIABLE, DEFAULT_TOKEN)"])], ("security",)),
-        ("every error retried and then swallowed (R4)",
-         [(results, ["except Exception", 'return {"results": []'])], ("correctness",)),
-        ("settings nobody asked for: cache_dir, retries, a pause in milliseconds",
-         [(results, ["cache_dir", "RESULTS_RETRY_PAUSE_MS = "])], ("readability", "correctness")),
-    ])
+    return check_review(repo, "pr-b", "3.3")
 
 # ------------------------------------------------------------------ Day 4
 
@@ -469,7 +533,7 @@ def check_4_1(repo: Path) -> bool:
     ok &= say("regtidy/records.py" in names and not any(n.startswith("tests/") for n in names),
               "the wheel holds the regtidy modules and no tests")
     python = ready(repo)
-    work = Path(tempfile.mkdtemp(prefix="regtidy-fresh-"))
+    work = scratch_dir(repo, "regtidy-fresh-")
     try:
         env_dir = work / "env"
         run(["uv", "venv", "--quiet", "--python", str(python), str(env_dir)], work, check=True)
@@ -518,7 +582,7 @@ def check_4_2(repo: Path) -> bool:
                     and not n.name.startswith("_") and not ast.get_docstring(n)]
     ok &= say(not missing, "every module and public function or class has a docstring"
               + (f" (missing: {', '.join(missing)})" if missing else ""))
-    out = Path(tempfile.mkdtemp(prefix="regtidy-pdoc-"))
+    out = scratch_dir(repo, "regtidy-pdoc-")
     try:
         run([str(python), "-m", "pdoc", "regtidy", "-o", str(out)], repo)
         pages = sorted(p.name for p in (out / "regtidy").glob("*.html")) if (out / "regtidy").exists() else []

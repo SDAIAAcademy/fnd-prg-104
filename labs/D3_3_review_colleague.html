@@ -42,7 +42,7 @@ git switch main</code></pre>
   <div class="step">
     <h3>Run the check <span class="min">5 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 3.3       # in the course folder</code></pre>
-    <p>The check compares your rows with the issues the course seeded: where, category, an issue and a fix of a few words each. It does not judge your wording; your trainer and your peer do.</p>
+    <p>The check compares your rows with the issues the course seeded: where, category, an issue and a fix of a few words each. It does not judge your wording; your trainer and your peer do. The outcome's bar is four of the six seeded issues over Labs 3.3 and 3.4: two here pass at once, and fewer pass when Lab 3.4's review makes up the four.</p>
   </div>
 
   <div class="step stretch">
@@ -59,7 +59,7 @@ git switch main</code></pre>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>Three seeded issues, listed in <code>labs/solutions/answer_key.md</code>, with a reference review in <code>labs/solutions/3_3/review/pr-a.md</code>. The check needs two of the three here; with Lab 3.4 the course's bar is four of six. Reference decision: request changes. Segregation of duties: the author answers the comments, the reviewer does not merge their own review's fix, and a third person merges.</p>
+    <p>Three seeded issues, listed in <code>labs/solutions/answer_key.md</code>, with a reference review in <code>labs/solutions/3_3/review/pr-a.md</code>. The course's bar (LO4) is four of six over both labs: the check passes on two of the three here, or on the total with Lab 3.4's review when that reaches four (three and one passes). Reference decision: request changes. Segregation of duties: the author answers the comments, the reviewer does not merge their own review's fix, and a third person merges.</p>
     <p>Traps: comments on style only; "looks good" because the tests pass; a comment with no fix; naming the author instead of the code.</p>
   </details>
 </article>

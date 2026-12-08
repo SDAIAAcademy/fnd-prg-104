@@ -8,7 +8,7 @@
   <ul>
     <li>The lab's folder: the library with the reference tests up to Lab 2.1 and its defect fixed, and an empty <code>defects.md</code></li>
     <li>AI policy: <b>off</b> for the partition table and the first cases; <b>tutor</b> afterwards</li>
-    <li>The names in this course are pseudo-names built from syllables that are not real names. Use them, or make up your own the same way; never a real person's name</li>
+    <li>The names in this course are pseudo-names made of invented words that are not real names. Use them, or make up your own the same way; never a real person's name</li>
   </ul>
 
   <div class="step">
@@ -42,7 +42,7 @@ def test_tatweel_is_removed():  # N3
     <h3>Record the defects in defects.md and run the check <span class="min">7 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -q tests/test_dates.py tests/test_names.py
 uv run labs/kit/lab.py check 2.2       # in the course folder</code></pre>
-    <p>One row per failing test in <code>defects.md</code>, with its rule. The check runs your cases on the library as the specification describes it (they must pass), on each seeded defect, and on three other broken rules.</p>
+    <p>One row per failing test in <code>defects.md</code>, with its rule. The check runs your cases on the library as the specification describes it (they must pass), on each seeded defect, and on three other broken rules. The outcome's bar is two of the three seeded defects over Labs 2.1 and 2.2: if your cases here expose fewer than two, the check counts Lab 2.1's as well.</p>
   </div>
 
   <div class="step stretch">
@@ -60,6 +60,6 @@ uv run labs/kit/lab.py check 2.2       # in the course folder</code></pre>
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>Seeded defect 2 (rule D3): the month-length table gives December 30 days, so <code>31/12/1990</code> is refused (registration REG-K00477 in the case data). Seeded defect 3 (rule N6): the key maps <code>أ</code> and <code>إ</code> but not <code>آ</code>, so REG-K00478 and REG-K00479 get two keys. 31 April is refused correctly: Python's <code>date</code> would refuse it anyway, which is why a wrong table shows up on the other side. Reference: <code>labs/solutions/2_2/</code>, 16 date tests and 14 name tests, both defects exposed.</p>
-    <p>With seeded defect 1 from Lab 2.1, exposing two of the three is the course's bar for outcome LO2. Traps: a case typed with the bare alef on both sides (passes for the wrong reason); expecting ValueError where the rule says MissingValue (it passes, since MissingValue is a ValueError, but does not test D5).</p>
+    <p>With seeded defect 1 from Lab 2.1, exposing two of the three is the course's bar for outcome LO2, counted over both labs: each lab's check passes on its own share (one of one in 2.1, two of two in 2.2), or on the total of the two labs when that reaches two. Traps: a case typed with the bare alef on both sides (passes for the wrong reason); expecting ValueError where the rule says MissingValue (it passes, since MissingValue is a ValueError, but does not test D5).</p>
   </details>
 </article>

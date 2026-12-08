@@ -23,7 +23,7 @@ cd fnd-prg-104
 uv run labs/kit/lab.py list</code></pre>
   </div>
   <div class="callout tip mt"><b>Proof.</b> <code>lab.py list</code> prints sixteen labs. Every lab starts in its own folder, so a lab you miss never blocks the next one.</div>
-  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>regtidy-labs</code> beside the course folder; set <code>REGTIDY_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a corporate proxy blocks the first download of pytest (set the proxy variables or use the provided Linux workspace); on Windows, paths that are too long (run <code>git config core.longpaths true</code> inside the course folder).</p></aside>
+  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>regtidy-labs</code> beside the course folder; set <code>REGTIDY_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a corporate proxy blocks the first download of pytest (set the proxy variables, or finish the install on another network before Day 1); on Windows, paths that are too long (run <code>git config core.longpaths true</code> inside the course folder).</p></aside>
 </section>
 
 <!-- Session 1 -->
@@ -41,7 +41,7 @@ uv run labs/kit/lab.py list</code></pre>
     </ul>
     <div class="card c-teal"><h4>What a defect costs here</h4><p class="small mb0">A wrong category moves a runner off the podium; a name that prints badly reaches the runner's own bib; a results table that stops early leaves finishers out.</p></div>
   </div>
-  <div class="callout note mt"><b>All synthetic.</b> Runners are codes such as <code>REG-K00412</code> and pseudo-names built from syllables; people in the case are roles.</div>
+  <div class="callout note mt"><b>All synthetic.</b> Runners are codes such as <code>REG-K00412</code> and pseudo-names made of invented words; people in the case are roles.</div>
   <aside class="notes"><p>Open <code>labs/kit/library/src/regtidy/times.py</code> on the screen and scroll through the six rules at the top. Point out that the rules are written and the code exists, and nothing connects the two except the author's memory.</p><p>Say plainly that the case is invented: no real organiser, race, city or person.</p></aside>
 </section>
 
@@ -111,7 +111,7 @@ def test_minutes_only():
     <div class="card c-teal"><h4>AI-full</h4><p class="small mb0">The capstone. Generated code must pass review and be explained in the defence.</p></div>
   </div>
   <p class="lead mt">You cannot judge a generated test until you can write one: the expected values must come from the rule, and only you can say whether they do.</p>
-  <aside class="notes"><p>The three levels are the course's AI policy, as the catalog states it. In this lab the assistant stays closed.</p><p>When an assistant is used later, the organiser's own rule applies: only the library code and synthetic data go into it, nothing from real registrations.</p></aside>
+  <aside class="notes"><p>The three levels are the course's AI policy, as the catalog states it. In this lab the assistant stays closed.</p><p>When an assistant is used later, the organiser's own rule applies: only the library code and synthetic data go into it, nothing from real registrations. It follows section 3.5 (Privacy and Security) of SDAIA's Generative AI Guidelines for Government, which limits such tools to data classified as public; the source is listed in the README.</p></aside>
 </section>
 
 <section class="slide" id="check-first-test" data-lo="LO3" data-minutes="3">
@@ -247,7 +247,7 @@ assert 0.1 + 0.2 == pytest.approx(0.3)     # passes</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>A test fails with "DID NOT RAISE ValueError". What next?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">The kit store's rule says a box holds 1 to 40 bags. <code>test_zero_per_box_is_refused</code> calls <code>boxes_needed(90, 50)</code> inside <code>pytest.raises(ValueError)</code> and fails with "DID NOT RAISE ValueError".</p>
+    <p class="lead">The kit store's rule says a box holds 1 to 40 bags. <code>test_fifty_per_box_is_refused</code> calls <code>boxes_needed(90, 50)</code> inside <code>pytest.raises(ValueError)</code> and fails with "DID NOT RAISE ValueError".</p>
     <div class="opts">
       <div class="opt" data-why="Bends the test to the code: the rule still says zero is refused">Delete the pytest.raises block so the test passes</div>
       <div class="opt" data-why="Dodges the rule: the test no longer asks about a box of 50, which the rule refuses">Change the test to call boxes_needed(90, 40)</div>

@@ -11,7 +11,7 @@ Writes:
   labs/kit/fakes/results_EV-26A.json        the timing results the fake results service serves
   labs/kit/fakes/results_EV-26B.json
 
-Names are pseudo-names built from a fixed, hand-written list of syllable tokens that are not
+Names are pseudo-names made of a fixed, hand-written list of eleven invented words that are not
 names (web-searched before the first commit); no real name is generated. Codes carry letter
 prefixes (REG-K, BIB-A, BIB-B). There are no phone numbers, identity numbers or e-mail addresses.
 """

@@ -265,11 +265,11 @@
   <div class="kicker">Responsible review</div>
   <h2>Look at the data in a change, not only at the code</h2>
   <ul class="bullets">
-    <li>A fixture copied from a real export carries real people into the repository, and into its history</li>
-    <li>Columns a test does not read should not be in its data</li>
-    <li>A value that looks like a key, password or token is treated as one until shown otherwise</li>
+    <li>Everything in a change stays in the repository's history, data files included</li>
+    <li>For each file of test data, ask where it came from and what each value is for</li>
+    <li>The checklist's last section is for data: read every file of the change against it</li>
   </ul>
-  <aside class="notes"><p>This is the course's responsible-use thread: review for secrets and personal data in fixtures. All fixtures in this course are synthetic; ask what the participants' own teams do with test data.</p></aside>
+  <aside class="notes"><p>This is the course's responsible-use thread: review for secrets and personal data in fixtures. Day 2's "Responsible fixtures" slide gave the standard; here the point is that the reviewer opens the data files of a change, not only its code. Ask what the participants' own teams do with test data. Do not turn this into a list of what to find in the two pull requests.</p></aside>
 </section>
 
 <section class="slide" id="giving-receiving" data-lo="LO4" data-minutes="3">
@@ -332,14 +332,17 @@
 </section>
 
 <section class="slide" id="typical-failures" data-lo="LO4" data-minutes="4">
-  <div class="kicker">What to look for</div>
-  <h2>Three failures are common in generated code</h2>
-  <div class="cols cols-3">
-    <div class="card c-teal"><h4>Invented settings</h4><p class="small mb0">Options and constants no rule asked for, sometimes with a confident comment explaining a requirement that does not exist.</p></div>
-    <div class="card c-coral"><h4>Swallowed errors</h4><p class="small mb0">A broad <code>except</code> that turns a failure into an empty answer, so nothing crashes and nothing works.</p></div>
-    <div class="card c-purple"><h4>Hollow tests</h4><p class="small mb0">Tests that assert what the code does, not what the rules say, or that cannot fail.</p></div>
+  <div class="kicker">How to read it</div>
+  <h2>A draft nobody read line by line needs the whole checklist, every time</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Generated code is fluent: it looks finished before anyone has checked it</li>
+      <li>So skip no heading of the checklist because the code reads well</li>
+      <li>Trace one input through each changed function: a good one, an edge, and a failure</li>
+    </ul>
+    <div class="card c-navy"><h4>The kit store</h4><p class="small mb0">A draft of <code>stock_level</code> reads cleanly. Tracing a 404 for an unknown item through it is what shows whether the caller sees the error.</p></div>
   </div>
-  <aside class="notes"><p>None of these is unique to assistants; they are more frequent in drafts nobody read line by line. Kit store example: <code>except Exception: return 0</code> in <code>stock_level</code> would report an outage as "out of stock".</p></aside>
+  <aside class="notes"><p>Nothing here is unique to assistants: the same review finds the same issues in a colleague's draft. Keep the debrief for after the lab; before it, give the method, not a list of what the pull request contains. If asked "what should we look for?", point at the checklist's headings.</p></aside>
 </section>
 
 <section class="slide" id="claims-vs-code" data-lo="LO4" data-minutes="4">
@@ -377,16 +380,6 @@
   <aside class="notes"><p>A merger reads the decision first. One sentence that names the deciding issue saves everyone a re-read.</p></aside>
 </section>
 
-<section class="slide" id="exposed" data-lo="LO4" data-minutes="2">
-  <div class="kicker">Afterwards</div>
-  <h2>A secret that reached a commit is exposed, even if the branch is deleted</h2>
-  <ul class="bullets">
-    <li>Have it replaced by its owner; removing it from the code is not enough</li>
-    <li>Then remove it from the code, and ask whether the history needs cleaning</li>
-  </ul>
-  <aside class="notes"><p>Rotation was taught in FND-PRG-102; here the reviewer's job is to notice and to say so in the comment.</p></aside>
-</section>
-
 <section class="slide" id="check-assistant" data-lo="LO4" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>What should the reviewer do?</h2>
@@ -405,6 +398,16 @@
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
   <aside class="notes"><p>AI-off for the first reading; AI-tutor afterwards. The pull request was written by the course in the style of an assistant draft; no model was run to make it, and none is needed.</p><p>Watch for approvals based on the description, and for comments about "the AI" rather than the code. Debrief: the issues found, and which claim of the description the code did not support. After the lab, say that a corrected version of pull request A is merged for Day 4 (another author, reviewed and merged by a third person) and pull request B is not.</p></aside>
+</section>
+
+<section class="slide" id="exposed" data-lo="LO4" data-minutes="2">
+  <div class="kicker">After the review</div>
+  <h2>A secret that reached a commit is exposed, even if the branch is deleted</h2>
+  <ul class="bullets">
+    <li>Have it replaced by its owner; removing it from the code is not enough</li>
+    <li>Then remove it from the code, and ask whether the history needs cleaning</li>
+  </ul>
+  <aside class="notes"><p>Debrief slide, after Lab 3.4: show it once the reviews are in. Rotation was taught in FND-PRG-102; here the reviewer's job is to notice and to say so in the comment, and the stretch of Lab 3.4 asks what must happen to anything already exposed.</p></aside>
 </section>
 
 <section class="slide" id="wrap-up" data-minutes="1">

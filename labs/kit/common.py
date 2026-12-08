@@ -97,9 +97,15 @@ def pytest_in(folder: Path, python: Path, *args: str) -> tuple[int, str, float]:
     return done.returncode, done.stdout + done.stderr, time.perf_counter() - start
 
 
+def scratch_dir(repo: Path, prefix: str) -> Path:
+    """A throw-away folder beside a lab's repository (inside the workspace, outside the
+    repository), so the kit writes nothing outside the workspace. The caller removes it."""
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=repo.resolve().parent))
+
+
 def copy_repo(repo: Path) -> Path:
     """A throw-away copy of a lab folder without its environment, for trying broken copies."""
-    target = Path(tempfile.mkdtemp(prefix="regtidy-check-"))
+    target = scratch_dir(repo, "regtidy-check-")
     for item in repo.iterdir():
         if item.name in (".venv", ".git", "dist", ".pytest_cache", "__pycache__"):
             continue
@@ -110,9 +116,18 @@ def copy_repo(repo: Path) -> Path:
     return target
 
 
+QUIET = [False]
+
+
 def say(ok: bool, text: str) -> bool:
-    print(("  ok    " if ok else "  MISS  ") + text)
+    if not QUIET[0]:
+        print(("  ok    " if ok else "  MISS  ") + text)
     return ok
+
+
+def sibling(repo: Path, lab: str) -> Path:
+    """The repository of another lab in the same workspace (it may not exist)."""
+    return repo.resolve().parent.parent / lab / "regtidy"
 
 
 def default_workspace() -> Path:

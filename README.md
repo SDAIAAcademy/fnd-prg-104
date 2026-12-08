@@ -39,7 +39,7 @@ Participants take a small, untested data-cleaning library and make it trustworth
 
 ## Case study
 
-**The running events organiser.** A private company that organises public running races in one unnamed city. Its volunteers wrote regtidy, a small untested Python library that cleans race registrations and results; every lab makes that library more trustworthy. All data is synthetic: runners are codes and syllable-built pseudo-names, and people appear only as roles.
+**The running events organiser.** A private company that organises public running races in one unnamed city. Its volunteers wrote regtidy, a small untested Python library that cleans race registrations and results; every lab makes that library more trustworthy. All data is synthetic: runners are codes and pseudo-names made of invented words, and people appear only as roles.
 
 <!-- academy:labs -->
 ## Labs
@@ -103,7 +103,9 @@ and is not scored again in the rubric.
 - **Certificate:** completion with assessed work.
 - **AI use:** AI-off for the first tests in each lab and the supervised check. AI-tutor for test ideas and documentation feedback. AI-full for the capstone, where generated code must pass review and be explained in the defence.
 - The labs are scored as the five lab lines of the catalog entry, 6% each, each line checked by its
-  labs' kit checks: first tests (labs 1.1, 1.2 and 1.4), seeded defects (2.1 and 2.2), isolated
+  labs' kit checks (for the seeded defects and the reviews, the outcome's bar is the total over the
+  line's two labs, two of three and four of six, and each lab's check counts the other lab's work
+  when its own share falls short): first tests (labs 1.1, 1.2 and 1.4), seeded defects (2.1 and 2.2), isolated
   dependencies (3.1 and 3.2), reviews (3.3 and 3.4), and package, documentation and CI (4.1 to
   4.3). The four labs marked "Addition" (1.3, 2.3, 2.4 and 4.4) are practice and are not scored.
 - **Not written yet:** the supervised AI-off test-design check (its paper and its key) and the
@@ -121,13 +123,18 @@ Decided before the first commit:
 - **Private, kept by the Academy outside this repository:** the defence defects for each release,
   the defence marking guide and the rubric marking notes. Publishing them would defeat the defence.
 - The practice questions in `assessments/bank.json` are public; exam items are not kept here.
+  The bank is written by `uv run labs/_tools/make_bank.py`, which holds every question; edit the
+  script, not the JSON.
 
 ## Responsible use
 
 Covers tests for Arabic text and missing values that would otherwise fail some users silently, review for secrets and personal data in fixtures, and documenting known limits. All fixtures are synthetic.
 
-In this course only the library's code and its synthetic data are ever given to an assistant;
-that is the course's own rule, set for the case organiser. Every token in the course is invented
+In this course only the library's code and its synthetic data are ever given to an assistant.
+The rule follows section 3.5 (Privacy and Security) of SDAIA's Generative AI Guidelines for
+Government, which limits generative AI tools to data classified as public
+(https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf); the
+course applies it to the case organiser, a private company, as its own rule. Every token in the course is invented
 and starts `fprg104_demo_`; no lab calls a hosted model, and the pull request "drafted with an
 assistant" in Lab 3.4 was written by the course in that style.
 
@@ -158,8 +165,9 @@ reference work of the earlier labs), with tests, data and the fake results servi
 your tests on the library and on broken copies of it: a test that cannot fail proves nothing. See
 `labs/README.md` for the kit, the reference solutions and how they are run.
 
-The catalog entry's five lab lines are carried by consecutive labs, each marked "part n of m"
-with the entry's wording; the four labs that are not under an entry line are titled "Addition".
+The catalog entry's five lab lines are carried by the labs below, each marked "part n of m" with
+the entry's wording (the first line's third part, Lab 1.4, follows the addition Lab 1.3, because
+the session on coverage comes after the one on test levels); the four labs that are not under an entry line are titled "Addition".
 
 | Entry lab line | Labs |
 |---|---|
@@ -214,4 +222,8 @@ Each line is a capability; the examples are interchangeable.
 - [GitHub Actions documentation: workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
 - [Forgejo documentation: Forgejo Actions overview](https://forgejo.org/docs/latest/user/actions/overview/)
 - [astral-sh/setup-uv: set up uv in GitHub Actions](https://github.com/astral-sh/setup-uv)
+
+### National references
+
+- [SDAIA: Generative Artificial Intelligence Guidelines for Government (2025), section 3.5 Privacy and Security](https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf)
 <!-- /academy:sources -->
