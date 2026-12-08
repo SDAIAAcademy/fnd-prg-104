@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.3 · Addition: five reported defects, sorted by test level · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_3_test_levels.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.3</span>
+<h1>Addition: five reported defects, sorted by test level</h1>
+<p>Addition to the entry's labs: sort five reported pipeline defects by the cheapest test level that catches each, then test two of them</p>
+<div class="meta"><span>30 minutes</span><span>Day 1</span><span>Session 3: Test levels and their costs</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>For each of five defects reported against the nightly results pipeline, the cheapest test level that catches it and why; then a unit test and an integration test that fail on two of them.</p>
+  </div>
+
+  <div class="callout note"><b>An addition.</b> This lab is not one of the catalog entry's lab lines; it is added to practise outcome LO1 before the supervised check.</div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library as it was when the five defects were reported, with <code>issues.md</code> and an empty <code>levels.md</code></li>
+    <li>The fake results service in <code>tests/fakes/</code>, for the stretch</li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain a piece of code; the levels are your judgement</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the five issues <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 1.3       # in the course folder
+cd ../regtidy-labs/1.3/regtidy</code></pre>
+    <p>Read <code>issues.md</code>. Each issue has exactly one cause in this version of the library.</p>
+  </div>
+
+  <div class="step">
+    <h3>Find the cause of each issue in the code <span class="min">8 min</span></h3>
+    <p>Follow the data through <code>pipeline.py</code>: the registration file, the results service, the join, the command line. For each issue, note the file and the line where it goes wrong.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the level and the reason for each in levels.md <span class="min">6 min</span></h3>
+    <p>Decide by where the defect lives: inside one function (unit), at a boundary with a file or a service (integration), in the wiring of the whole program (end-to-end). One line each, in the form the file shows.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write a unit test for R1 or R2 <span class="min">5 min</span></h3>
+    <p>In <code>tests/test_issues.py</code>, a test of the one function involved, with the input from the issue and the expected value worked out by hand. It must fail on this version.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write an integration test for R4 with a temporary file <span class="min">5 min</span></h3>
+    <p>Use pytest's <code>tmp_path</code> fixture: write a clean row with an Arabic name through <code>write_clean</code>, read the file back as UTF-8, compare the name.</p>
+    <pre class="code" data-file="tests/test_issues.py"><code class="language-python">def test_clean_file_reads_back_as_utf8(tmp_path):
+    target = tmp_path / "clean.csv"
+    ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 1.3       # in the course folder</code></pre>
+    <p>It compares <code>levels.md</code> with the key (four of five is the course's bar), checks that at least two of your tests fail on this version, and that they pass on the fixed library.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the end-to-end test for R5: start the fake results service, run <code>pipeline.main</code> with the arguments of a 10 km race and the service's address, and read the pace column of the table it writes.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which issue looked like an end-to-end problem from its symptom, but lives inside one function?</li>
+    <li>Why can a stub that you write yourself miss R3?</li>
+    <li>What would the failure message of an end-to-end test for R1 tell you about where to look?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Key: R1 unit (format_time drops the zero of the minutes), R2 unit (age_on counts days divided by 365), R3 integration (the code reads the key <code>next_page</code>; the service sends <code>next</code>), R4 integration (write_clean writes a legacy Arabic code page, not UTF-8), R5 end-to-end (the command line passes 5 km to <code>run</code> whatever the race). Reference: <code>labs/solutions/1_3/</code>, three tests, all three fail on this version and pass on the fixed library.</p>
+    <p>Common errors: R5 called a unit defect because the pace is wrong (pace_per_km is right when given 10); R3 called unit because a stub test could see it (only if the stub follows the service's contract, which is the integration question). Accept a well-argued disagreement on R3 in discussion, but the key stands for the check.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_2_error_tests.html" rel="prev">← Previous lab</a><a href="D1_4_coverage.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"1.3","title":"Addition: five reported defects, sorted by test level","summary":"Addition to the entry's labs: sort five reported pipeline defects by the cheapest test level that catches each, then test two of them","minutes":30,"day":1,"unit":"Day 1","session":3,"deck":"../slides/day1.html#lab-1-3","prev":"D1_2_error_tests.html","next":"D1_4_coverage.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+reg_code,name,birth_date,event,bib,contact_email,emergency_contact
+REG-K00811,Zindrup Quarvel,1984-07-09,EV-26A,BIB-A0811,runner-811@example.invalid,contact-811@example.invalid
+REG-K00812,zindrup  quarvel,1984-07-09,EV-26A,BIB-A0812,runner-812@example.invalid,contact-812@example.invalid
+REG-K00813,أزبوقة دوزناق,1992-02-14,EV-26B,BIB-B0813,runner-813@example.invalid,contact-813@example.invalid
+REG-K00814,ازبوقه دوزناق,1992-02-14,EV-26B,BIB-B0814,runner-814@example.invalid,contact-814@example.invalid
+REG-K00815,Tazmirk Pellunox,2001-10-30,EV-26A,BIB-A0815,runner-815@example.invalid,contact-815@example.invalid

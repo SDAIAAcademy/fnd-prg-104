@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.4 · Review a peer's and an assistant's pull requests (part 2 of 2) · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_4_review_assistant.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.4</span>
+<h1>Review a peer's and an assistant's pull requests (part 2 of 2)</h1>
+<p>Review pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security</p>
+<div class="meta"><span>35 minutes</span><span>Day 3</span><span>Session 4: Code drafted with an assistant</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A review of a pull request drafted with a coding assistant, held to the same checklist as a colleague's: correctness, tests, readability and security, with a fix for every comment and a decision.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: <code>main</code> after Lab 3.2, the branch <code>pr-b</code> by Participant C, its description <code>pr-b.md</code>, and <code>review/pr-b.md</code> to fill</li>
+    <li>The same checklist, and section R of the specification at the top of <code>results.py</code></li>
+    <li>AI policy: <b>off</b> for your first reading of the diff; <b>tutor</b> afterwards. No assistant was run to make this pull request: the course wrote it in the style such drafts often have</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the pull request description <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 3.4       # in the course folder
+cd ../regtidy-labs/3.4/regtidy</code></pre>
+    <p>List each claim the description makes. You will check every one against the code.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the diff and ask what each line is for <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git diff main...pr-b</code></pre>
+    <p>For each changed line: which rule of section R asks for it? A line no rule asks for needs a reason from the author.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run its tests and read them as a reviewer <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git switch pr-b
+uv run pytest -q
+git switch main</code></pre>
+    <p>The description says the change was tested. Run the whole suite, not only the new file: what does it say? What does the new test assert, and is that what the rules want?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the comments in review/pr-b.md, each with a suggested fix <span class="min">12 min</span></h3>
+    <p>Same table as Lab 3.3. The author is Participant C, who drafted with an assistant and still owns every line: address the comments to the change, not to the tool.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 3.4       # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the paragraph a merger reads first: your decision (approve, comment or request changes), the one issue that decides it, and what must happen to anything already exposed.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which claim of the description did the code not support?</li>
+    <li>Which issue would still matter after the branch is deleted, and what must happen to it?</li>
+    <li>Was any issue here one you would not expect from a colleague? Would you review the colleague's code less carefully because of it?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Three seeded issues, listed in <code>labs/solutions/answer_key.md</code>, with a reference review in <code>labs/solutions/3_4/review/pr-b.md</code>. On the branch the whole suite shows five failures from Lab 3.2's tests, which the description does not mention. The course's bar (LO4) is four of six over both labs: the check passes on two of the three here, or on the total with Lab 3.3's review when that reaches four (one and three passes).</p>
+    <p>After this lab the course merges a corrected <code>dedupe_registrations</code> from pull request A (with tests for each partition), written by another author, reviewed and merged by a third person; Day 4's labs start from it. Pull request B is not merged.</p>
+    <p>Traps: approving because the description is fluent; reviewing the tool ("the AI got it wrong") instead of the change; missing that a value written in code is exposed once committed, even on a branch.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_3_review_colleague.html" rel="prev">← Previous lab</a><a href="D4_1_build_and_install.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"3.4","title":"Review a peer's and an assistant's pull requests (part 2 of 2)","summary":"Review pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security","minutes":35,"day":3,"unit":"Day 3","session":4,"deck":"../slides/day3.html#lab-3-4","prev":"D3_3_review_colleague.html","next":"D4_1_build_and_install.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

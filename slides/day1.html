@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · What to test · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Testing, Code Review and Documentation" data-track="foundations" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Testing, Code Review and Documentation</div>
+  <h1>What to test</h1>
+  <p class="lead mt">Day 1: Tests as a specification you can run, the cost of each test level, and what coverage hides</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>FND-PRG-104</span></div>
+  <aside class="notes"><p>Welcome the room and introduce yourself. Ask: who has written code that someone else relied on, and how did they know it worked? Most answers will be "I ran it and looked". This course replaces looking with tests that anyone can run.</p><p>Rhythm of each day: four one-hour sessions, each about 25 to 30 minutes of ideas and a lab of 30 or 35 minutes. Breaks are yours to call (press B).</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>What to test</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Tests as executable specification</b><small>A rule of the specification becomes a test that passes, and fails when the rule is broken</small></div></div><div class="item"><div><b>Session 2 · Reading failures and testing errors</b><small>Error rules are tested too, one reason per test, and a failure message tells you where to look</small></div></div><div class="item"><div><b>Session 3 · Test levels and their costs</b><small>Unit, integration and end-to-end tests catch different defects at different costs</small></div></div><div class="item"><div><b>Session 4 · What coverage hides</b><small>Coverage shows which lines ran, not whether their results were checked</small></div></div></div>
+  <aside class="notes"><p>Today is about deciding what to test and checking that a test can fail. Tomorrow is about designing cases from a specification; Day 3 isolates files, the clock and the network, and reviews pull requests; Day 4 documents, packages and releases.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-minutes="2" data-n="3">
+  <div class="kicker">Before the first lab</div>
+  <h2>Three tools, and one command that proves they work</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>uv</b> runs Python and the lab environments</li>
+      <li><b>git</b> keeps each lab folder's history</li>
+      <li><b>An editor</b> with a terminal beside it</li>
+      <li>A network connection, for the first install of pytest</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv --version        <span class="hljs-comment"># 0.9 or later</span>
+git --version       <span class="hljs-comment"># 2.40 or later</span>
+git <span class="hljs-built_in">clone</span> &lt;course repository&gt; fnd-prg-104
+<span class="hljs-built_in">cd</span> fnd-prg-104
+uv run labs/kit/lab.py list</code></pre>
+  </div>
+  <div class="callout tip mt"><b>Proof.</b> <code>lab.py list</code> prints sixteen labs. Every lab starts in its own folder, so a lab you miss never blocks the next one.</div>
+  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>regtidy-labs</code> beside the course folder; set <code>REGTIDY_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a corporate proxy blocks the first download of pytest (set the proxy variables, or finish the install on another network before Day 1); on Windows, paths that are too long (run <code>git config core.longpaths true</code> inside the course folder).</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Tests as executable specification</h1>
+  <ul class="bullets outcomes"><li>Turn a written rule into a test with one assert</li><li>Run a test suite with pytest and read its summary</li><li>Show that a test can fail by breaking the code on purpose</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="untested-promise" data-lo="LO3" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">The case</div>
+  <h2>An untested library is a promise nobody has checked</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The running events organiser cleans every race's registrations and results with <b>regtidy</b>, a library its volunteers wrote</li>
+      <li>It prints the names on the bibs, puts runners in age categories and builds the results table</li>
+      <li>It has a specification, in its docstrings, and <b>no tests</b></li>
+    </ul>
+    <div class="card c-teal"><h4>What a defect costs here</h4><p class="small mb0">A wrong category moves a runner off the podium; a name that prints badly reaches the runner's own bib; a results table that stops early leaves finishers out.</p></div>
+  </div>
+  <div class="callout note mt"><b>All synthetic.</b> Runners are codes such as <code>REG-K00412</code> and pseudo-names made of invented words; people in the case are roles.</div>
+  <aside class="notes"><p>Open <code>labs/kit/library/src/regtidy/times.py</code> on the screen and scroll through the six rules at the top. Point out that the rules are written and the code exists, and nothing connects the two except the author's memory.</p><p>Say plainly that the case is invented: no real organiser, race, city or person.</p></aside>
+</section>
+
+<section class="slide" id="rule-becomes-test" data-lo="LO3 LO2" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">From rule to test</div>
+  <h2>Each rule of a specification becomes a test you can run</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>The volunteer desk's rule S1</h4><p class="small mb0">A shift is written with hours and minutes, either one or both, in that order: <code>2h 30m</code>, <code>2h</code>, <code>45m</code>.</p></div>
+    <pre class="code" data-file="test_shifts.py"><code class="language-python"><span class="hljs-keyword">from</span> shifts <span class="hljs-keyword">import</span> shift_minutes
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_hours_and_minutes</span>():
+    <span class="hljs-keyword">assert</span> shift_minutes(<span class="hljs-string">&quot;2h 30m&quot;</span>) == <span class="hljs-number">150</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_minutes_only</span>():
+    <span class="hljs-keyword">assert</span> shift_minutes(<span class="hljs-string">&quot;45m&quot;</span>) == <span class="hljs-number">45</span></code></pre>
+  </div>
+  <p class="lead mt">The expected value comes from the rule, worked out by hand: two hours and thirty minutes is 150 minutes.</p>
+  <aside class="notes"><p>This is a different function from the lab's: the volunteer desk's shift lengths. The lab applies the same move to finish times.</p><p>Ask: where did 150 come from? From the rule, not from running the code. If you run the code to get the expected value, the test only proves the code agrees with itself.</p></aside>
+</section>
+
+<section class="slide" id="anatomy-of-a-test" data-lo="LO3" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">Anatomy</div>
+  <h2>A test arranges an input, acts once and asserts one outcome</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Arrange</h4><p class="small mb0">The input, written by hand, small enough to check in your head.</p></div>
+    <div class="card c-cyan"><h4>Act</h4><p class="small mb0">One call to the function under test.</p></div>
+    <div class="card c-coral"><h4>Assert</h4><p class="small mb0">A plain <code>assert</code> on the result; pytest shows both sides when it fails.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>pytest finds files named <code>test_*.py</code> and functions named <code>test_*</code></li>
+    <li>The name says the behaviour: <code>test_minutes_only</code> reads as a line of the specification</li>
+  </ul>
+  <aside class="notes"><p>Point at the two tests on the previous slide and label the three parts aloud. A one-line test often merges arrange and act; that is fine while it stays readable.</p><p>pytest rewrites plain <code>assert</code> statements so a failure shows the values on both sides: no special assertion methods are needed. unittest, the other example in the tool slot, uses <code>self.assertEqual</code> and friends; the ideas are the same.</p></aside>
+</section>
+
+<section class="slide" id="run-pytest" data-lo="LO3" data-minutes="2" data-n="8" data-session="1">
+  <div class="kicker">Running</div>
+  <h2>One command runs every test and ends with one summary line</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+..F.                                              [100%]
+1 failed, 3 passed <span class="hljs-keyword">in</span> 0.41s</code></pre>
+  <ul class="bullets mt">
+    <li>A dot is a test that passed; <code>F</code> a test that failed; <code>E</code> an error outside the assert</li>
+    <li>The exit code is 0 only when everything passed: scripts and CI read that code</li>
+  </ul>
+  <aside class="notes"><p>The output is a real run of the shift examples (<code>labs/_tools/slide_examples.py</code>); the timing is from the author's laptop and will differ on yours.</p><p>Demo: run <code>uv run pytest</code> in an empty lab folder first. pytest exits with 5 when it collects no test: a suite that is empty is not a suite that passed.</p></aside>
+</section>
+
+<section class="slide" id="test-must-fail" data-lo="LO3" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">Trust</div>
+  <h2>A test that cannot fail proves nothing</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Write the test</b>it passes on the code as it is</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-coral frag" data-frag="b"><b>2 · Break the code on purpose</b>change the line the rule depends on</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-cyan frag" data-frag="c"><b>3 · Watch it fail</b>then undo the break</div>
+  </div>
+  <div class="callout tip mt frag"><b>In the labs.</b> Each lab's check runs your tests on broken copies of the code. A test that passes on a broken copy did not test the rule.</div>
+  <aside class="notes"><p>Show a test with no assert, or one that asserts <code>result is not None</code>: both pass on almost any code. Then show the check output format from a lab: "broken copy ... caught".</p><p>This is the habit that DEV-SWE-204 later turns into mutation testing; here it is done by hand, a few copies at a time.</p></aside>
+</section>
+
+<section class="slide" id="first-tests-ai-off" data-lo="LO3" data-minutes="3" data-n="10" data-session="1">
+  <div class="kicker">AI policy</div>
+  <h2>The first tests of every lab are written with the assistant off</h2>
+  <div class="cols cols-3">
+    <div class="card c-coral"><h4>AI-off</h4><p class="small mb0">The first tests in each lab and the supervised test-design check.</p></div>
+    <div class="card c-amber"><h4>AI-tutor</h4><p class="small mb0">Ideas for more cases and feedback on documentation, once your own first tests exist.</p></div>
+    <div class="card c-teal"><h4>AI-full</h4><p class="small mb0">The capstone. Generated code must pass review and be explained in the defence.</p></div>
+  </div>
+  <p class="lead mt">You cannot judge a generated test until you can write one: the expected values must come from the rule, and only you can say whether they do.</p>
+  <aside class="notes"><p>The three levels are the course's AI policy, as the catalog states it. In this lab the assistant stays closed.</p><p>When an assistant is used later, the organiser's own rule applies: only the library code and synthetic data go into it, nothing from real registrations. It follows section 3.5 (Privacy and Security) of SDAIA's Generative AI Guidelines for Government, which limits such tools to data classified as public; the source is listed in the README.</p></aside>
+</section>
+
+<section class="slide" id="check-first-test" data-lo="LO3" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test checks rule S1 of the volunteer desk?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-first-test-q1">
+    <p class="lead">Rule S1: a shift is written with hours and minutes, either one or both, in that order. Which assert tests it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Takes the expected value from the code itself, so the test agrees with whatever the code does" data-k="A">result = shift_minutes("2h"), then assert shift_minutes("2h") == result</div>
+      <div class="opt" data-ok data-k="B">assert shift_minutes("2h") == 120</div>
+      <div class="opt" data-why="Asserts only that something came back; a wrong number passes too" data-k="C">assert shift_minutes("2h") is not None</div>
+      <div class="opt" data-why="Checks the type, not the rule: 90 would pass as well as 120" data-k="D">assert isinstance(shift_minutes("2h"), int)</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Two hours is 120 minutes by the rule, worked out by hand. Only that test fails when the code reads hours wrongly.</div>
+  </div>
+  <aside class="notes"><p>Answer: the 120 test. If many choose the first, run it live with a broken <code>shift_minutes</code> that returns 0: the first option still passes.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-label="Lab 1.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 35 min</div><h2>First tests for an untested cleaning function (part 1 of 3)</h2><p class="lead small">With the assistant off, turn rules T1, T3 and T4 of the finish-time specification into first tests that can fail</p><a class="nb" href="../labs/D1_1_first_tests.html">D1_1_first_tests.html</a></div><ul class="checklist"><li>Start the lab; run pytest on the empty suite <span class="min">3 min</span></li><li>Read rules T1 to T6; list the cases that should work <span class="min">5 min</span></li><li>Write tests for T1: hours, minutes and spaces <span class="min">10 min</span></li><li>Write tests for T3 and T4: Arabic-Indic digits, DNF and DNS <span class="min">8 min</span></li><li>Run the check: your tests against three broken copies <span class="min">6 min</span></li><li>Commit the tests <span class="min">3 min</span></li><li class="stretch">✱ Stretch: Name one test as a sentence of the specification and ask a neighbour which rule it checks</li></ul></div>
+  <aside class="notes"><p>AI-off for the whole lab. Walk the room during the first 8 minutes: the usual trap is an expected value copied from a run of the code. Ask "where does that number come from in the rule?"</p><p>Arabic-Indic digits: some keyboards cannot type them; participants can copy them from the rule text in <code>times.py</code>.</p><p>The check runs the tests on three broken copies; two of three must be caught. If someone's suite catches none, they almost certainly assert something weak.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Reading failures and testing errors</h1>
+  <ul class="bullets outcomes"><li>Test that bad input raises the right error with pytest.raises</li><li>Keep one reason to fail per test</li><li>Read a failure report and go from it to the defect</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="errors-are-rules" data-lo="LO3 LO2" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Errors are behaviour</div>
+  <h2>What the code refuses is part of the specification</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="test_shifts.py"><code class="language-python"><span class="hljs-keyword">import</span> pytest
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_seventy_minutes_is_out_of_range</span>():
+    <span class="hljs-keyword">with</span> pytest.raises(ValueError):
+        shift_minutes(<span class="hljs-string">&quot;1h 70m&quot;</span>)
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_message_repeats_the_text</span>():
+    <span class="hljs-keyword">with</span> pytest.raises(ValueError, <span class="hljs-keyword">match</span>=<span class="hljs-string">&quot;&#x27;later&#x27;&quot;</span>):
+        shift_minutes(<span class="hljs-string">&quot;later&quot;</span>)</code></pre>
+    <ul class="bullets">
+      <li><code>pytest.raises</code> passes only if that error is raised inside the block</li>
+      <li><code>match=</code> checks the message with a regular expression</li>
+      <li>Rule S2 says minutes are 0 to 59; rule S4 says anything else raises</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Error tests are often the ones never written, because the author tested what they hoped would happen. Specifications list refusals for a reason: a time of 70 minutes in a shift is a typing mistake that should be caught at the desk.</p></aside>
+</section>
+
+<section class="slide" id="read-the-failure" data-lo="LO3" data-minutes="5" data-n="15" data-session="2">
+  <div class="kicker">Reading a failure</div>
+  <h2>The failure report names the test, the line and the difference</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">____________ test_seventy_minutes_is_out_of_range ____________
+    def test_seventy_minutes_is_out_of_range():
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+test_shifts.py:12: Failed
+FAILED test_shifts.py::test_seventy_minutes_is_out_of_range
+1 failed, 3 passed in 0.41s</code></pre>
+  <p class="lead mt">"Did not raise" means the code accepted <code>1h 70m</code>: rule S2 is not enforced anywhere in <code>shift_minutes</code>.</p>
+  <aside class="notes"><p>Real output from <code>labs/_tools/slide_examples.py</code>. Read it from the bottom: the summary, then the test's name, then the line marked with the angle bracket, then the line starting with E.</p><p>Ask the room which line of the function should change. Answer: after reading the minutes, refuse anything over 59.</p></aside>
+</section>
+
+<section class="slide" id="failure-to-fix" data-lo="LO3" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">From failure to fix</div>
+  <h2>Go from the failing test to the rule, then to the line</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>1 · Failure</b>which test, which input</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>2 · Rule</b>which rule the test stands for</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>3 · Line</b>where the code should enforce it</div>
+    <div class="arrow">→</div><div class="step c-teal"><b>4 · Rerun</b>this test, then the whole suite</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Changing the test until it passes. If the rule and the test agree, the code is what changes.</div>
+  <aside class="notes"><p>Stress step 4: rerun the whole suite, because the fix can break another rule. Keep the test after the fix: it now guards the rule for good.</p></aside>
+</section>
+
+<section class="slide" id="one-reason" data-lo="LO3" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Small tests</div>
+  <h2>Give each test one reason to fail</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>One test, five rules</h4><p class="small mb0">When it fails you know something is wrong, not what. The first failing assert hides the four after it.</p></div>
+    <div class="card c-teal"><h4>Five tests, one rule each</h4><p class="small mb0">The name of the failing test is already the diagnosis, and every broken rule shows in the same run.</p></div>
+  </div>
+  <aside class="notes"><p>"One reason" is not "one assert": two asserts about one outcome (the value and its type) are still one reason. The point is that a failure points to one rule.</p></aside>
+</section>
+
+<section class="slide" id="spec-is-oracle" data-lo="LO2 LO3" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">The oracle</div>
+  <h2>Expected values come from the specification, never from the code</h2>
+  <ul class="bullets">
+    <li>Work the answer out by hand from the rule, on an input small enough to check</li>
+    <li>When the rule does not decide a case, the test cannot either: ask the owner of the rule</li>
+    <li>Write the rule's label beside the test (<code># S2</code>) so a reader can trace it</li>
+  </ul>
+  <div class="callout tip mt"><b>Tracing.</b> On Day 2 every case you design names its rule; that trace is the evidence the course asks for.</div>
+  <aside class="notes"><p>The operations lead owns the rules in this case; the volunteer developer owns the code. A test that guesses an undecided rule hides a question that should have been asked.</p></aside>
+</section>
+
+<section class="slide" id="naming-tests" data-lo="LO3" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">Names</div>
+  <h2>A test's name is the line of documentation people actually read</h2>
+  <div class="cols cols-3">
+    <div class="card c-coral"><h4><code>test_shift_2</code></h4><p class="small mb0">A failure tells you nothing until you open the file.</p></div>
+    <div class="card c-amber"><h4><code>test_bad_input</code></h4><p class="small mb0">A failure leaves the question: which bad input?</p></div>
+    <div class="card c-teal"><h4><code>test_seventy_minutes_is_out_of_range</code></h4><p class="small mb0">A failure names the rule and the case at a glance.</p></div>
+  </div>
+  <aside class="notes"><p>pytest prints the name in every failure and in CI logs. A reviewer reading a pull request also reads test names first. Long names are fine.</p></aside>
+</section>
+
+<section class="slide" id="exact-or-approx" data-lo="LO3" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Numbers</div>
+  <h2>Compare whole numbers exactly, and decimals with a tolerance</h2>
+  <pre class="code" data-file="test_kit.py"><code class="language-python"><span class="hljs-keyword">assert</span> <span class="hljs-number">0.1</span> + <span class="hljs-number">0.2</span> == <span class="hljs-number">0.3</span>                    <span class="hljs-comment"># fails: 0.30000000000000004</span>
+<span class="hljs-keyword">assert</span> <span class="hljs-number">0.1</span> + <span class="hljs-number">0.2</span> == pytest.approx(<span class="hljs-number">0.3</span>)     <span class="hljs-comment"># passes</span></code></pre>
+  <ul class="bullets mt">
+    <li>Seconds and minutes in this course are whole numbers: compare them exactly</li>
+    <li>Use <code>pytest.approx</code> only when the rule is about decimals, and state the tolerance it allows</li>
+  </ul>
+  <aside class="notes"><p>Run the first line in a Python prompt to show the float. The finish-time functions work in whole seconds so their tests can be exact; that is a design choice that makes testing easier.</p></aside>
+</section>
+
+<section class="slide" id="keep-the-test" data-lo="LO3" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">After the fix</div>
+  <h2>The test that found a defect stays in the suite</h2>
+  <ul class="bullets">
+    <li>It fails if anyone brings the defect back</li>
+    <li>It records, in code, a case somebody once got wrong</li>
+    <li>Commit the test and the fix together, so history shows both</li>
+  </ul>
+  <aside class="notes"><p>This is the seed of Day 2's regression tests from bug reports. In the lab, the commit message should say what rule the fix enforces.</p></aside>
+</section>
+
+<section class="slide" id="check-error-test" data-lo="LO3" data-minutes="3" data-n="22" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>A test fails with "DID NOT RAISE ValueError". What next?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-error-test-q1">
+    <p class="lead">The kit store's rule says a box holds 1 to 40 bags. <code>test_fifty_per_box_is_refused</code> calls <code>boxes_needed(90, 50)</code> inside <code>pytest.raises(ValueError)</code> and fails with "DID NOT RAISE ValueError".</p>
+    <div class="opts">
+      <div class="opt" data-why="Bends the test to the code: the rule still says zero is refused" data-k="A">Delete the pytest.raises block so the test passes</div>
+      <div class="opt" data-why="Dodges the rule: the test no longer asks about a box of 50, which the rule refuses" data-k="B">Change the test to call boxes_needed(90, 40)</div>
+      <div class="opt" data-why="Adds a second reason to fail without finding the first" data-k="C">Add more asserts to the same test until one of them passes</div>
+      <div class="opt" data-ok data-k="D">Make the function refuse more than 40 with ValueError</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The test stands for the rule. The code accepted an input the rule refuses, so the code changes and the test stays.</div>
+  </div>
+  <aside class="notes"><p>Answer: make the function refuse a box size over 40. The code returned 2 boxes for a box size the rule does not allow, so it never raised. If people pick the second option, ask what the rule says about 50.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-label="Lab 1.2" data-n="23" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 30 min</div><h2>First tests for an untested cleaning function (part 2 of 3)</h2><p class="lead small">Test the error rules T2, T5 and T6 with pytest.raises, one reason per test, find the defect the library hides, fix it and keep the test</p><a class="nb" href="../labs/D1_2_error_tests.html">D1_2_error_tests.html</a></div><ul class="checklist"><li>Start the lab and run the suite <span class="min">2 min</span></li><li>Write tests for T5 and T6: text that is not a time, and zero <span class="min">8 min</span></li><li>Write tests for T2: minutes and seconds out of range <span class="min">7 min</span></li><li>Read the failure and fix parse_finish_time <span class="min">8 min</span></li><li>Run the check and commit <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Make the error message name the rule that was broken, and test the message with match=</li></ul></div>
+  <aside class="notes"><p>AI-off for the first tests; an assistant may explain an error message once the tests are written. The lab starts from the reference tests of Lab 1.1, so nobody needs their own.</p><p>One rule is not enforced by the library; participants find which by writing the error tests. Do not name it before they do. Debrief after the lab: the defect, the one-line fix and the test that keeps it fixed.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="24">
+  <div class="kicker">Session 3</div>
+  <h1>Test levels and their costs</h1>
+  <ul class="bullets outcomes"><li>Distinguish unit, integration and end-to-end tests by what they exercise</li><li>Find where a reported defect lives in the code</li><li>Choose the cheapest test level that catches a defect</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="three-levels" data-lo="LO1" data-minutes="5" data-n="25" data-session="3">
+  <div class="kicker">Test levels</div>
+  <h2>Unit, integration and end-to-end tests exercise different amounts of the system</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Unit</h4><p class="small mb0"><b>Exercises</b> one function, inputs written by hand. <b>Runs</b> in milliseconds. <b>A failure says</b> which rule, in which function.</p></div>
+    <div class="card c-cyan"><h4>Integration</h4><p class="small mb0"><b>Exercises</b> our code with a file, a service or another part. <b>Runs</b> in tens of milliseconds to seconds. <b>A failure says</b> two parts disagree at a boundary.</p></div>
+    <div class="card c-purple"><h4>End-to-end</h4><p class="small mb0"><b>Exercises</b> the whole program, run as a user runs it. <b>Runs</b> in seconds or more. <b>A failure says</b> something somewhere is wrong.</p></div>
+  </div>
+  <aside class="notes"><p>The speeds are orders of magnitude, not measurements. Ask the room for one example of each from their own work.</p></aside>
+</section>
+
+<section class="slide" id="where-the-defect-lives" data-lo="LO1" data-minutes="4" data-n="26" data-session="3">
+  <div class="kicker">Choosing a level</div>
+  <h2>The cheapest level that catches a defect is set by where the defect lives</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Inside one function</h4><p class="small mb0">A wrong formula, a missed case, a rounding slip: a <b>unit</b> test.</p></div>
+    <div class="card c-cyan"><h4>At a boundary</h4><p class="small mb0">Our code and a file, a service or another part disagree about a format or a contract: an <b>integration</b> test.</p></div>
+    <div class="card c-purple"><h4>In the wiring</h4><p class="small mb0">Every part is right, but the program connects them wrongly: an <b>end-to-end</b> test.</p></div>
+  </div>
+  <aside class="notes"><p>This is the rule the lab and the supervised check use. "Cheapest" means the fastest and most precise test that can see the defect at all.</p></aside>
+</section>
+
+<section class="slide" id="kit-store-defects" data-lo="LO1" data-minutes="4" data-n="27" data-session="3">
+  <div class="kicker">Worked example</div>
+  <h2>Three defects at the kit store, three levels</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Unit</h4><p class="small mb0"><b>Reported:</b> 100 bags are given 5 boxes. <b>Lives in</b> the rounding inside <code>boxes_needed</code>.</p></div>
+    <div class="card c-cyan"><h4>Integration</h4><p class="small mb0"><b>Reported:</b> the packing list opens as one column in the warehouse's tool. <b>Lives in</b> the file format: semicolons where the tool expects commas.</p></div>
+    <div class="card c-purple"><h4>End-to-end</h4><p class="small mb0"><b>Reported:</b> the nightly job packs yesterday's orders. <b>Lives in</b> the scheduler, which passes the wrong folder to a correct program.</p></div>
+  </div>
+  <aside class="notes"><p>A parallel example from the kit store, not the lab's five issues. Walk each row: find the place in the code, then ask which test sees that place first.</p><p>Common confusion: "it involves a file, so it's integration". Only if the defect is in how the file is written or read. A wrong number that happens to be written to a file is still a unit defect.</p></aside>
+</section>
+
+<section class="slide" id="what-each-cannot-show" data-lo="LO1" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Limits</div>
+  <h2>Each level is blind to something</h2>
+  <ul class="bullets">
+    <li><b>Unit tests</b> cannot show that the other side of a boundary expects something else</li>
+    <li><b>Integration tests</b> cannot show that the program wires the parts together wrongly</li>
+    <li><b>End-to-end tests</b> show that the output is wrong, rarely where</li>
+  </ul>
+  <div class="callout tip mt"><b>So.</b> Many unit tests, fewer integration tests at each real boundary, and a few end-to-end tests of the main journeys.</div>
+  <aside class="notes"><p>This is often drawn as a pyramid. The shape matters less than the reason: cost and precision of the failure message.</p></aside>
+</section>
+
+<section class="slide" id="nightly-pipeline" data-lo="LO1" data-minutes="4" data-n="29" data-session="3">
+  <div class="kicker">The case</div>
+  <h2>The nightly results pipeline has two boundaries and one wiring</h2>
+  <div class="flow">
+    <div class="step c-cyan"><b>Registration file</b>read and cleaned</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Results service</b>pages of finish times</div>
+    <div class="arrow">→</div><div class="step c-teal"><b>Join and rank</b>by bib, within category</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Command line</b>race, day and distance</div>
+  </div>
+  <p class="lead mt">The file and the service are boundaries; the command line is the wiring; everything in between is functions.</p>
+  <aside class="notes"><p>Open <code>src/regtidy/pipeline.py</code> and show <code>main</code>: it reads the arguments and calls <code>run</code>. The lab's five issues sit in different places of this picture.</p></aside>
+</section>
+
+<section class="slide" id="fakes-keep-contracts" data-lo="LO1 LO3" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">Boundaries</div>
+  <h2>An integration test needs the other side, or a faithful fake of it</h2>
+  <ul class="bullets">
+    <li>The real timing service is not ours to call from a test</li>
+    <li>The kit ships a <b>fake results service</b> that runs on your laptop and follows the same contract: pages, a <code>next</code> key, errors on request</li>
+    <li>A fake written from the contract can catch what a stub written from our own code cannot</li>
+  </ul>
+  <aside class="notes"><p>Preview of Day 3, Session 2. In Lab 1.3 the fake is already in <code>tests/fakes/</code> for anyone who tries the stretch.</p></aside>
+</section>
+
+<section class="slide" id="flaky-e2e" data-lo="LO1" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Cost</div>
+  <h2>End-to-end tests are slow, and they fail for reasons that are not defects</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Why they flake</h4><p class="small mb0">A network that hiccups, a clock that moved, a file left by a previous run.</p></div>
+    <div class="card c-teal"><h4>What to do</h4><p class="small mb0">Keep a few, for the main journeys; push every defect you can down to a cheaper level.</p></div>
+  </div>
+  <aside class="notes"><p>A test that sometimes fails teaches people to ignore failures. Day 3 removes the clock and the network from tests for that reason.</p></aside>
+</section>
+
+<section class="slide" id="check-levels" data-lo="LO1" data-minutes="3" data-n="32" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which level is the cheapest for this defect?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-levels-q1">
+    <p class="lead">The volunteer desk exports its rota for a messaging tool. Every function returns the right rows, but the tool shows the Arabic team names as strange symbols, because the export is written in a legacy encoding.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Integration: write the file and read it back as the tool would</div>
+      <div class="opt" data-why="Looks for the defect inside a function, but every function returns the right rows" data-k="B">Unit: test the function that builds the rows, with Arabic names in them</div>
+      <div class="opt" data-why="Would catch it, but at the highest cost and without pointing to the encoding" data-k="C">End-to-end: run the whole export and open it in the tool</div>
+      <div class="opt" data-why="Treats a defect as a matter of taste; the tool's users cannot read the names" data-k="D">None: the encoding is the tool's problem</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The defect lives at the boundary between our file and its reader, so the cheapest test that sees it writes the file and reads it back.</div>
+  </div>
+  <aside class="notes"><p>Answer: integration. If people choose end-to-end, agree it would catch it, then ask what it costs and what its failure would tell them.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-label="Lab 1.3" data-n="33" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 30 min</div><h2>Addition: five reported defects, sorted by test level</h2><p class="lead small">Addition to the entry's labs: sort five reported pipeline defects by the cheapest test level that catches each, then test two of them</p><a class="nb" href="../labs/D1_3_test_levels.html">D1_3_test_levels.html</a></div><ul class="checklist"><li>Start the lab and read the five issues <span class="min">4 min</span></li><li>Find the cause of each issue in the code <span class="min">8 min</span></li><li>Write the level and the reason for each in levels.md <span class="min">6 min</span></li><li>Write a unit test for R1 or R2 <span class="min">5 min</span></li><li>Write an integration test for R4 with a temporary file <span class="min">5 min</span></li><li>Run the check <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Write the end-to-end test for R5: run the pipeline's command against the fake results service and read the pace column</li></ul></div>
+  <aside class="notes"><p>This lab is an addition to the entry's lab lines: it gives practice for outcome LO1. AI-tutor: an assistant may explain the code, but the levels are the participant's own judgement.</p><p>The lab starts from a version of the library with five defects in it, one per issue. Watch for: classifying by the symptom ("it shows in the table, so end-to-end") instead of by where the cause is. Debrief after the lab with the key in <code>labs/solutions/answer_key.md</code>.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="34">
+  <div class="kicker">Session 4</div>
+  <h1>What coverage hides</h1>
+  <ul class="bullets outcomes"><li>Measure line and branch coverage with coverage.py</li><li>Read a coverage report for the lines and branches no test ran</li><li>Explain why full coverage can still hide a defect</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="coverage-measures" data-lo="LO3" data-minutes="4" data-n="35" data-session="4">
+  <div class="kicker">Coverage</div>
+  <h2>Coverage records which lines and branches ran during the tests</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">uv run coverage run --branch -m pytest
+uv run coverage report -m</code></pre>
+  <ul class="bullets mt">
+    <li><b>Line coverage</b>: the share of statements that ran at least once</li>
+    <li><b>Branch coverage</b>: whether each <code>if</code> went both ways</li>
+    <li><code>-m</code> lists the line numbers that never ran</li>
+  </ul>
+  <aside class="notes"><p>coverage.py is the measuring tool in the catalog's tool slot. pytest-cov is a plugin that wraps it; the course uses coverage.py directly so the two steps stay visible.</p></aside>
+</section>
+
+<section class="slide" id="read-coverage-report" data-lo="LO3" data-minutes="3" data-n="36" data-session="4">
+  <div class="kicker">Reading the report</div>
+  <h2>The Missing column is a list of questions, not a list of chores</h2>
+  <pre class="code" data-file="terminal"><code class="language-text">Name        Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------
+shifts.py      13      2      4      2    76%   14, 19</code></pre>
+  <p class="lead mt">Lines 14 and 19 are the two <code>raise</code> statements: no passing test ever gave <code>shift_minutes</code> a bad input.</p>
+  <aside class="notes"><p>Real output of the shift examples with only the passing tests (<code>labs/_tools/slide_examples.py</code>). Ask, for each missing line: what case would run it, and what should it do?</p></aside>
+</section>
+
+<section class="slide" id="branches" data-lo="LO3" data-minutes="4" data-n="37" data-session="4">
+  <div class="kicker">Branches</div>
+  <h2>A line can run while one of its branches never does</h2>
+  <pre class="code" data-file="kit.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">label</span>(<span class="hljs-params">bags</span>):
+    text = <span class="hljs-string">f&quot;<span class="hljs-subst">{bags}</span> bags&quot;</span>
+    <span class="hljs-keyword">if</span> bags == <span class="hljs-number">1</span>:
+        text = <span class="hljs-string">&quot;1 bag&quot;</span>
+    <span class="hljs-keyword">return</span> text</code></pre>
+  <p class="lead mt">One test with <code>bags=1</code> runs every line: 100% line coverage. The path where the <code>if</code> is false never ran; branch coverage reports it.</p>
+  <aside class="notes"><p>Draw the two arrows out of the <code>if</code>. Branch coverage counts arrows, line coverage counts boxes.</p></aside>
+</section>
+
+<section class="slide" id="what-coverage-hides" data-lo="LO1 LO3" data-minutes="4" data-n="38" data-session="4">
+  <div class="kicker">The limit</div>
+  <h2>At 100% coverage a defect can still be waiting at a boundary</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="kit.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">boxes_needed</span>(<span class="hljs-params">bags, per_box</span>):
+    <span class="hljs-keyword">return</span> bags // per_box + <span class="hljs-number">1</span>
+
+<span class="hljs-keyword">assert</span> boxes_needed(<span class="hljs-number">90</span>, <span class="hljs-number">25</span>) == <span class="hljs-number">4</span>    <span class="hljs-comment"># passes</span>
+<span class="hljs-keyword">assert</span> boxes_needed(<span class="hljs-number">100</span>, <span class="hljs-number">25</span>) == <span class="hljs-number">4</span>   <span class="hljs-comment"># assert 5 == 4</span></code></pre>
+    <ul class="bullets">
+      <li>The first test runs every line: 100%</li>
+      <li>The second finds the defect at an exact multiple</li>
+      <li>Coverage said the line ran, not that its result was checked where it goes wrong</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Both results are real runs of the kit store example. The fix is a ceiling division: <code>-(-bags // per_box)</code>, or <code>math.ceil</code>. Day 2's boundary values are the method that finds such cases on purpose.</p></aside>
+</section>
+
+<section class="slide" id="coverage-well-used" data-lo="LO3" data-minutes="3" data-n="39" data-session="4">
+  <div class="kicker">Using it well</div>
+  <h2>Use coverage to find untested code, not to prove code is tested</h2>
+  <ul class="bullets">
+    <li>Low coverage is a reliable warning; high coverage is not a guarantee</li>
+    <li>A target number invites tests that run lines without checking them</li>
+    <li>Report it in CI so a drop is seen, as you will on Day 4</li>
+  </ul>
+  <aside class="notes"><p>The capstone asks for a suite that reports coverage, not for a percentage. Strength of a suite is DEV-SWE-204's subject.</p></aside>
+</section>
+
+<section class="slide" id="check-coverage" data-lo="LO1 LO3" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does 100% branch coverage of a function tell you?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-coverage-q1">
+    <p class="lead">The volunteer desk's <code>shift_minutes</code> reaches 100% line and branch coverage after five tests, and all five pass.</p>
+    <div class="opts">
+      <div class="opt" data-why="Confuses running a line with checking its result" data-k="A">The function is correct</div>
+      <div class="opt" data-why="Coverage measures the code that ran, not which rules have a case" data-k="B">Every rule of the specification has a test</div>
+      <div class="opt" data-ok data-k="C">Every line and branch ran in at least one test</div>
+      <div class="opt" data-why="Coverage says nothing about the values chosen; boundaries can still be missing" data-k="D">The boundaries of every rule of the specification are tested</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Coverage records execution. Whether the results were checked, and at the right values, is a question about the tests.</div>
+  </div>
+  <aside class="notes"><p>Answer: every line and branch ran. Tie back to <code>boxes_needed</code>: 100% and still wrong at an exact multiple.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-label="Lab 1.4" data-n="41" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 35 min</div><h2>First tests for an untested cleaning function (part 3 of 3)</h2><p class="lead small">Measure the line and branch coverage of the first tests, raise it to 100%, then find the defect that 100% still hides</p><a class="nb" href="../labs/D1_4_coverage.html">D1_4_coverage.html</a></div><ul class="checklist"><li>Start the lab and run the tests under coverage <span class="min">5 min</span></li><li>Read the missing lines and branches <span class="min">5 min</span></li><li>Add tests until times.py reaches 100% <span class="min">8 min</span></li><li>Turn on branch coverage and read the report again <span class="min">4 min</span></li><li>Test the pace at its rounding boundary and fix it <span class="min">9 min</span></li><li>Write coverage.md and run the check <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Run coverage on the whole library and name the module whose untested lines worry you most, and why</li></ul></div>
+  <aside class="notes"><p>The lab starts from the reference tests of Labs 1.1 to 1.3. AI-off for the first new test; AI-tutor afterwards.</p><p>There is a defect that full coverage does not reveal; participants find it by testing at a rounding boundary. Do not name the value before they look. Debrief: the coverage numbers they saw and the case that found it.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="42" data-session="4">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Rules become tests</h4><p class="small mb0">Expected values come from the specification, worked out by hand.</p></div>
+    <div class="card c-coral"><h4>A test must be able to fail</h4><p class="small mb0">Break the code on purpose and watch the test catch it.</p></div>
+    <div class="card c-purple"><h4>Coverage asks questions</h4><p class="small mb0">It finds code no test ran; it cannot say the results were checked.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant to say which of the three surprised them. Collect unfinished labs: each can be finished at home from its own folder.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="2" data-n="43" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 2: designing tests</h2>
+  <p class="lead">Before then (about 30 minutes): read sections A, D and N of the specification at the top of <code>dates.py</code> and <code>names.py</code>, and list three inputs you think the code gets wrong. Finish any lab of today that is not done.</p>
+  <aside class="notes"><p>The list of three inputs is the warm-up for Day 2's first session; it is not marked. No new installs are needed.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"What to test","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Tests as executable specification","slide":"s1","outcomes":["Turn a written rule into a test with one assert","Run a test suite with pytest and read its summary","Show that a test can fail by breaking the code on purpose"],"minutes":60,"lab":{"id":"1.1","title":"First tests for an untested cleaning function (part 1 of 3)","minutes":35,"href":"../labs/D1_1_first_tests.html"}},{"n":2,"label":"Session 2","title":"Reading failures and testing errors","slide":"s2","outcomes":["Test that bad input raises the right error with pytest.raises","Keep one reason to fail per test","Read a failure report and go from it to the defect"],"minutes":60,"lab":{"id":"1.2","title":"First tests for an untested cleaning function (part 2 of 3)","minutes":30,"href":"../labs/D1_2_error_tests.html"}},{"n":3,"label":"Session 3","title":"Test levels and their costs","slide":"s3","outcomes":["Distinguish unit, integration and end-to-end tests by what they exercise","Find where a reported defect lives in the code","Choose the cheapest test level that catches a defect"],"minutes":60,"lab":{"id":"1.3","title":"Addition: five reported defects, sorted by test level","minutes":30,"href":"../labs/D1_3_test_levels.html"}},{"n":4,"label":"Session 4","title":"What coverage hides","slide":"s4","outcomes":["Measure line and branch coverage with coverage.py","Read a coverage report for the lines and branches no test ran","Explain why full coverage can still hide a defect"],"minutes":60,"lab":{"id":"1.4","title":"First tests for an untested cleaning function (part 3 of 3)","minutes":35,"href":"../labs/D1_4_coverage.html"}}],"slides":[{"id":"title","n":1,"title":"What to test","kind":"title","session":0,"hash":"df0252d1","md":"#### [day1#title] What to test\n\n*SDAIA Academy · Software Testing, Code Review and Documentation*\n\nDay 1: Tests as a specification you can run, the cost of each test level, and what coverage hides\n\nData & AI Foundations Track · 4 teaching days + capstone day · 4 sessions · 4 labs · FND-PRG-104","notes":"Welcome the room and introduce yourself. Ask: who has written code that someone else relied on, and how did they know it worked? Most answers will be \"I ran it and looked\". This course replaces looking with tests that anyone can run.\n\nRhythm of each day: four one-hour sessions, each about 25 to 30 minutes of ideas and a lab of 30 or 35 minutes. Breaks are yours to call (press B).","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"What to test","kind":"content","session":0,"hash":"db390f56","md":"#### [day1#agenda] What to test\n\n*Today*\n\n- **Session 1 · Tests as executable specification**: A rule of the specification becomes a test that passes, and fails when the rule is broken\n- **Session 2 · Reading failures and testing errors**: Error rules are tested too, one reason per test, and a failure message tells you where to look\n- **Session 3 · Test levels and their costs**: Unit, integration and end-to-end tests catch different defects at different costs\n- **Session 4 · What coverage hides**: Coverage shows which lines ran, not whether their results were checked","notes":"Today is about deciding what to test and checking that a test can fail. Tomorrow is about designing cases from a specification; Day 3 isolates files, the clock and the network, and reviews pull requests; Day 4 documents, packages and releases.","minutes":1,"lo":[]},{"id":"setup-check","n":3,"title":"Three tools, and one command that proves they work","kind":"content","session":0,"hash":"7af83370","md":"#### [day1#setup-check] Three tools, and one command that proves they work\n\n*Before the first lab*\n\n- **uv** runs Python and the lab environments\n- **git** keeps each lab folder's history\n- **An editor** with a terminal beside it\n- A network connection, for the first install of pytest\n\n```bash\n# file: terminal\nuv --version        # 0.9 or later\ngit --version       # 2.40 or later\ngit clone \u003ccourse repository> fnd-prg-104\ncd fnd-prg-104\nuv run labs/kit/lab.py list\n```\n\n> **Proof.** `lab.py list` prints sixteen labs. Every lab starts in its own folder, so a lab you miss never blocks the next one.","notes":"Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into `regtidy-labs` beside the course folder; set `REGTIDY_WS` to put them elsewhere.\n\nCommon failures: uv not on the path after install (open a new terminal); a corporate proxy blocks the first download of pytest (set the proxy variables, or finish the install on another network before Day 1); on Windows, paths that are too long (run `git config core.longpaths true` inside the course folder).","minutes":2,"lo":[]},{"id":"s1","n":4,"title":"Tests as executable specification","kind":"section","session":1,"hash":"b0e81efd","md":"#### [day1#s1] Tests as executable specification\n\n*Session 1*\n\n- Turn a written rule into a test with one assert\n- Run a test suite with pytest and read its summary\n- Show that a test can fail by breaking the code on purpose","notes":"","minutes":1,"lo":["LO3"]},{"id":"untested-promise","n":5,"title":"An untested library is a promise nobody has checked","kind":"content","session":1,"hash":"22dea363","md":"#### [day1#untested-promise] An untested library is a promise nobody has checked\n\n*The case*\n\n- The running events organiser cleans every race's registrations and results with **regtidy**, a library its volunteers wrote\n- It prints the names on the bibs, puts runners in age categories and builds the results table\n- It has a specification, in its docstrings, and **no tests**\n\n- **What a defect costs here.** A wrong category moves a runner off the podium; a name that prints badly reaches the runner's own bib; a results table that stops early leaves finishers out.\n\n> **All synthetic.** Runners are codes such as `REG-K00412` and pseudo-names made of invented words; people in the case are roles.","notes":"Open `labs/kit/library/src/regtidy/times.py` on the screen and scroll through the six rules at the top. Point out that the rules are written and the code exists, and nothing connects the two except the author's memory.\n\nSay plainly that the case is invented: no real organiser, race, city or person.","minutes":3,"lo":["LO3"]},{"id":"rule-becomes-test","n":6,"title":"Each rule of a specification becomes a test you can run","kind":"content","session":1,"hash":"2e032717","md":"#### [day1#rule-becomes-test] Each rule of a specification becomes a test you can run\n\n*From rule to test*\n\n- **The volunteer desk's rule S1.** A shift is written with hours and minutes, either one or both, in that order: `2h 30m`, `2h`, `45m`.\n\n```python\n# file: test_shifts.py\nfrom shifts import shift_minutes\n\ndef test_hours_and_minutes():\n    assert shift_minutes(\"2h 30m\") == 150\n\ndef test_minutes_only():\n    assert shift_minutes(\"45m\") == 45\n```\n\nThe expected value comes from the rule, worked out by hand: two hours and thirty minutes is 150 minutes.","notes":"This is a different function from the lab's: the volunteer desk's shift lengths. The lab applies the same move to finish times.\n\nAsk: where did 150 come from? From the rule, not from running the code. If you run the code to get the expected value, the test only proves the code agrees with itself.","minutes":3,"lo":["LO3","LO2"]},{"id":"anatomy-of-a-test","n":7,"title":"A test arranges an input, acts once and asserts one outcome","kind":"content","session":1,"hash":"32f399cb","md":"#### [day1#anatomy-of-a-test] A test arranges an input, acts once and asserts one outcome\n\n*Anatomy*\n\n- **Arrange.** The input, written by hand, small enough to check in your head.\n- **Act.** One call to the function under test.\n- **Assert.** A plain `assert` on the result; pytest shows both sides when it fails.\n\n- pytest finds files named `test_*.py` and functions named `test_*`\n- The name says the behaviour: `test_minutes_only` reads as a line of the specification","notes":"Point at the two tests on the previous slide and label the three parts aloud. A one-line test often merges arrange and act; that is fine while it stays readable.\n\npytest rewrites plain `assert` statements so a failure shows the values on both sides: no special assertion methods are needed. unittest, the other example in the tool slot, uses `self.assertEqual` and friends; the ideas are the same.","minutes":3,"lo":["LO3"]},{"id":"run-pytest","n":8,"title":"One command runs every test and ends with one summary line","kind":"content","session":1,"hash":"f79d9fcd","md":"#### [day1#run-pytest] One command runs every test and ends with one summary line\n\n*Running*\n\n```bash\n# file: terminal\nuv run pytest\n..F.                                              [100%]\n1 failed, 3 passed in 0.41s\n```\n\n- A dot is a test that passed; `F` a test that failed; `E` an error outside the assert\n- The exit code is 0 only when everything passed: scripts and CI read that code","notes":"The output is a real run of the shift examples (`labs/_tools/slide_examples.py`); the timing is from the author's laptop and will differ on yours.\n\nDemo: run `uv run pytest` in an empty lab folder first. pytest exits with 5 when it collects no test: a suite that is empty is not a suite that passed.","minutes":2,"lo":["LO3"]},{"id":"test-must-fail","n":9,"title":"A test that cannot fail proves nothing","kind":"content","session":1,"hash":"a1fca474","md":"#### [day1#test-must-fail] A test that cannot fail proves nothing\n\n*Trust*\n\n1. **1 · Write the test** it passes on the code as it is\n2. **2 · Break the code on purpose** change the line the rule depends on\n3. **3 · Watch it fail** then undo the break\n\n> **In the labs.** Each lab's check runs your tests on broken copies of the code. A test that passes on a broken copy did not test the rule.","notes":"Show a test with no assert, or one that asserts `result is not None`: both pass on almost any code. Then show the check output format from a lab: \"broken copy ... caught\".\n\nThis is the habit that DEV-SWE-204 later turns into mutation testing; here it is done by hand, a few copies at a time.","minutes":3,"lo":["LO3"]},{"id":"first-tests-ai-off","n":10,"title":"The first tests of every lab are written with the assistant off","kind":"content","session":1,"hash":"575a4f0d","md":"#### [day1#first-tests-ai-off] The first tests of every lab are written with the assistant off\n\n*AI policy*\n\n- **AI-off.** The first tests in each lab and the supervised test-design check.\n- **AI-tutor.** Ideas for more cases and feedback on documentation, once your own first tests exist.\n- **AI-full.** The capstone. Generated code must pass review and be explained in the defence.\n\nYou cannot judge a generated test until you can write one: the expected values must come from the rule, and only you can say whether they do.","notes":"The three levels are the course's AI policy, as the catalog states it. In this lab the assistant stays closed.\n\nWhen an assistant is used later, the organiser's own rule applies: only the library code and synthetic data go into it, nothing from real registrations. It follows section 3.5 (Privacy and Security) of SDAIA's Generative AI Guidelines for Government, which limits such tools to data classified as public; the source is listed in the README.","minutes":3,"lo":["LO3"]},{"id":"check-first-test","n":11,"title":"Which test checks rule S1 of the volunteer desk?","kind":"quiz","session":1,"hash":"05676244","md":"#### [day1#check-first-test] Which test checks rule S1 of the volunteer desk?\n\n*Checkpoint*\n\n**Question:** Rule S1: a shift is written with hours and minutes, either one or both, in that order. Which assert tests it?\n\n- A. result = shift_minutes(\"2h\"), then assert shift_minutes(\"2h\") == result\n- B. assert shift_minutes(\"2h\") == 120\n- C. assert shift_minutes(\"2h\") is not None\n- D. assert isinstance(shift_minutes(\"2h\"), int)","notes":"Answer: the 120 test. If many choose the first, run it live with a broken `shift_minutes` that returns 0: the first option still passes.","minutes":3,"lo":["LO3"]},{"id":"lab-1-1","n":12,"title":"First tests for an untested cleaning function (part 1 of 3)","kind":"lab","session":1,"hash":"b1051a91","md":"#### [day1#lab-1-1] First tests for an untested cleaning function (part 1 of 3)\n\nLab 1.1 · 35 min\n\nWith the assistant off, turn rules T1, T3 and T4 of the finish-time specification into first tests that can fail\n\n[D1_1_first_tests.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D1_1_first_tests.html)\n\n- [ ] Start the lab; run pytest on the empty suite (3 min)\n- [ ] Read rules T1 to T6; list the cases that should work (5 min)\n- [ ] Write tests for T1: hours, minutes and spaces (10 min)\n- [ ] Write tests for T3 and T4: Arabic-Indic digits, DNF and DNS (8 min)\n- [ ] Run the check: your tests against three broken copies (6 min)\n- [ ] Commit the tests (3 min)\n- [ ] ✱ Stretch: Name one test as a sentence of the specification and ask a neighbour which rule it checks","notes":"AI-off for the whole lab. Walk the room during the first 8 minutes: the usual trap is an expected value copied from a run of the code. Ask \"where does that number come from in the rule?\"\n\nArabic-Indic digits: some keyboards cannot type them; participants can copy them from the rule text in `times.py`.\n\nThe check runs the tests on three broken copies; two of three must be caught. If someone's suite catches none, they almost certainly assert something weak.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Reading failures and testing errors","kind":"section","session":2,"hash":"a20592b5","md":"#### [day1#s2] Reading failures and testing errors\n\n*Session 2*\n\n- Test that bad input raises the right error with pytest.raises\n- Keep one reason to fail per test\n- Read a failure report and go from it to the defect","notes":"","minutes":1,"lo":["LO3","LO2"]},{"id":"errors-are-rules","n":14,"title":"What the code refuses is part of the specification","kind":"content","session":2,"hash":"68137e21","md":"#### [day1#errors-are-rules] What the code refuses is part of the specification\n\n*Errors are behaviour*\n\n```python\n# file: test_shifts.py\nimport pytest\n\ndef test_seventy_minutes_is_out_of_range():\n    with pytest.raises(ValueError):\n        shift_minutes(\"1h 70m\")\n\ndef test_message_repeats_the_text():\n    with pytest.raises(ValueError, match=\"'later'\"):\n        shift_minutes(\"later\")\n```\n\n- `pytest.raises` passes only if that error is raised inside the block\n- `match=` checks the message with a regular expression\n- Rule S2 says minutes are 0 to 59; rule S4 says anything else raises","notes":"Error tests are often the ones never written, because the author tested what they hoped would happen. Specifications list refusals for a reason: a time of 70 minutes in a shift is a typing mistake that should be caught at the desk.","minutes":3,"lo":["LO3","LO2"]},{"id":"read-the-failure","n":15,"title":"The failure report names the test, the line and the difference","kind":"content","session":2,"hash":"f6619725","md":"#### [day1#read-the-failure] The failure report names the test, the line and the difference\n\n*Reading a failure*\n\n```text\n# file: terminal\n____________ test_seventy_minutes_is_out_of_range ____________\n    def test_seventy_minutes_is_out_of_range():\n>       with pytest.raises(ValueError):\nE       Failed: DID NOT RAISE ValueError\ntest_shifts.py:12: Failed\nFAILED test_shifts.py::test_seventy_minutes_is_out_of_range\n1 failed, 3 passed in 0.41s\n```\n\n\"Did not raise\" means the code accepted `1h 70m`: rule S2 is not enforced anywhere in `shift_minutes`.","notes":"Real output from `labs/_tools/slide_examples.py`. Read it from the bottom: the summary, then the test's name, then the line marked with the angle bracket, then the line starting with E.\n\nAsk the room which line of the function should change. Answer: after reading the minutes, refuse anything over 59.","minutes":5,"lo":["LO3"]},{"id":"failure-to-fix","n":16,"title":"Go from the failing test to the rule, then to the line","kind":"content","session":2,"hash":"03fd7753","md":"#### [day1#failure-to-fix] Go from the failing test to the rule, then to the line\n\n*From failure to fix*\n\n1. **1 · Failure** which test, which input\n2. **2 · Rule** which rule the test stands for\n3. **3 · Line** where the code should enforce it\n4. **4 · Rerun** this test, then the whole suite\n\n> **What goes wrong.** Changing the test until it passes. If the rule and the test agree, the code is what changes.","notes":"Stress step 4: rerun the whole suite, because the fix can break another rule. Keep the test after the fix: it now guards the rule for good.","minutes":3,"lo":["LO3"]},{"id":"one-reason","n":17,"title":"Give each test one reason to fail","kind":"content","session":2,"hash":"f01d1a6d","md":"#### [day1#one-reason] Give each test one reason to fail\n\n*Small tests*\n\n- **One test, five rules.** When it fails you know something is wrong, not what. The first failing assert hides the four after it.\n- **Five tests, one rule each.** The name of the failing test is already the diagnosis, and every broken rule shows in the same run.","notes":"\"One reason\" is not \"one assert\": two asserts about one outcome (the value and its type) are still one reason. The point is that a failure points to one rule.","minutes":3,"lo":["LO3"]},{"id":"spec-is-oracle","n":18,"title":"Expected values come from the specification, never from the code","kind":"content","session":2,"hash":"b734c660","md":"#### [day1#spec-is-oracle] Expected values come from the specification, never from the code\n\n*The oracle*\n\n- Work the answer out by hand from the rule, on an input small enough to check\n- When the rule does not decide a case, the test cannot either: ask the owner of the rule\n- Write the rule's label beside the test (`# S2`) so a reader can trace it\n\n> **Tracing.** On Day 2 every case you design names its rule; that trace is the evidence the course asks for.","notes":"The operations lead owns the rules in this case; the volunteer developer owns the code. A test that guesses an undecided rule hides a question that should have been asked.","minutes":3,"lo":["LO2","LO3"]},{"id":"naming-tests","n":19,"title":"A test's name is the line of documentation people actually read","kind":"content","session":2,"hash":"019e6f47","md":"#### [day1#naming-tests] A test's name is the line of documentation people actually read\n\n*Names*\n\n- **`test_shift_2`.** A failure tells you nothing until you open the file.\n- **`test_bad_input`.** A failure leaves the question: which bad input?\n- **`test_seventy_minutes_is_out_of_range`.** A failure names the rule and the case at a glance.","notes":"pytest prints the name in every failure and in CI logs. A reviewer reading a pull request also reads test names first. Long names are fine.","minutes":3,"lo":["LO3"]},{"id":"exact-or-approx","n":20,"title":"Compare whole numbers exactly, and decimals with a tolerance","kind":"content","session":2,"hash":"ae9b4411","md":"#### [day1#exact-or-approx] Compare whole numbers exactly, and decimals with a tolerance\n\n*Numbers*\n\n```python\n# file: test_kit.py\nassert 0.1 + 0.2 == 0.3                    # fails: 0.30000000000000004\nassert 0.1 + 0.2 == pytest.approx(0.3)     # passes\n```\n\n- Seconds and minutes in this course are whole numbers: compare them exactly\n- Use `pytest.approx` only when the rule is about decimals, and state the tolerance it allows","notes":"Run the first line in a Python prompt to show the float. The finish-time functions work in whole seconds so their tests can be exact; that is a design choice that makes testing easier.","minutes":3,"lo":["LO3"]},{"id":"keep-the-test","n":21,"title":"The test that found a defect stays in the suite","kind":"content","session":2,"hash":"8aa1824a","md":"#### [day1#keep-the-test] The test that found a defect stays in the suite\n\n*After the fix*\n\n- It fails if anyone brings the defect back\n- It records, in code, a case somebody once got wrong\n- Commit the test and the fix together, so history shows both","notes":"This is the seed of Day 2's regression tests from bug reports. In the lab, the commit message should say what rule the fix enforces.","minutes":3,"lo":["LO3"]},{"id":"check-error-test","n":22,"title":"A test fails with \"DID NOT RAISE ValueError\". What next?","kind":"quiz","session":2,"hash":"cf561da4","md":"#### [day1#check-error-test] A test fails with \"DID NOT RAISE ValueError\". What next?\n\n*Checkpoint*\n\n**Question:** The kit store's rule says a box holds 1 to 40 bags. `test_fifty_per_box_is_refused` calls `boxes_needed(90, 50)` inside `pytest.raises(ValueError)` and fails with \"DID NOT RAISE ValueError\".\n\n- A. Delete the pytest.raises block so the test passes\n- B. Change the test to call boxes_needed(90, 40)\n- C. Add more asserts to the same test until one of them passes\n- D. Make the function refuse more than 40 with ValueError","notes":"Answer: make the function refuse a box size over 40. The code returned 2 boxes for a box size the rule does not allow, so it never raised. If people pick the second option, ask what the rule says about 50.","minutes":3,"lo":["LO3"]},{"id":"lab-1-2","n":23,"title":"First tests for an untested cleaning function (part 2 of 3)","kind":"lab","session":2,"hash":"f35b6fd1","md":"#### [day1#lab-1-2] First tests for an untested cleaning function (part 2 of 3)\n\nLab 1.2 · 30 min\n\nTest the error rules T2, T5 and T6 with pytest.raises, one reason per test, find the defect the library hides, fix it and keep the test\n\n[D1_2_error_tests.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D1_2_error_tests.html)\n\n- [ ] Start the lab and run the suite (2 min)\n- [ ] Write tests for T5 and T6: text that is not a time, and zero (8 min)\n- [ ] Write tests for T2: minutes and seconds out of range (7 min)\n- [ ] Read the failure and fix parse_finish_time (8 min)\n- [ ] Run the check and commit (5 min)\n- [ ] ✱ Stretch: Make the error message name the rule that was broken, and test the message with match=","notes":"AI-off for the first tests; an assistant may explain an error message once the tests are written. The lab starts from the reference tests of Lab 1.1, so nobody needs their own.\n\nOne rule is not enforced by the library; participants find which by writing the error tests. Do not name it before they do. Debrief after the lab: the defect, the one-line fix and the test that keeps it fixed.","minutes":null,"lo":[]},{"id":"s3","n":24,"title":"Test levels and their costs","kind":"section","session":3,"hash":"a98f38ca","md":"#### [day1#s3] Test levels and their costs\n\n*Session 3*\n\n- Distinguish unit, integration and end-to-end tests by what they exercise\n- Find where a reported defect lives in the code\n- Choose the cheapest test level that catches a defect","notes":"","minutes":1,"lo":["LO1"]},{"id":"three-levels","n":25,"title":"Unit, integration and end-to-end tests exercise different amounts of the system","kind":"content","session":3,"hash":"d3581e4c","md":"#### [day1#three-levels] Unit, integration and end-to-end tests exercise different amounts of the system\n\n*Test levels*\n\n- **Unit.** **Exercises** one function, inputs written by hand. **Runs** in milliseconds. **A failure says** which rule, in which function.\n- **Integration.** **Exercises** our code with a file, a service or another part. **Runs** in tens of milliseconds to seconds. **A failure says** two parts disagree at a boundary.\n- **End-to-end.** **Exercises** the whole program, run as a user runs it. **Runs** in seconds or more. **A failure says** something somewhere is wrong.","notes":"The speeds are orders of magnitude, not measurements. Ask the room for one example of each from their own work.","minutes":5,"lo":["LO1"]},{"id":"where-the-defect-lives","n":26,"title":"The cheapest level that catches a defect is set by where the defect lives","kind":"content","session":3,"hash":"e99aa654","md":"#### [day1#where-the-defect-lives] The cheapest level that catches a defect is set by where the defect lives\n\n*Choosing a level*\n\n- **Inside one function.** A wrong formula, a missed case, a rounding slip: a **unit** test.\n- **At a boundary.** Our code and a file, a service or another part disagree about a format or a contract: an **integration** test.\n- **In the wiring.** Every part is right, but the program connects them wrongly: an **end-to-end** test.","notes":"This is the rule the lab and the supervised check use. \"Cheapest\" means the fastest and most precise test that can see the defect at all.","minutes":4,"lo":["LO1"]},{"id":"kit-store-defects","n":27,"title":"Three defects at the kit store, three levels","kind":"content","session":3,"hash":"50ae5448","md":"#### [day1#kit-store-defects] Three defects at the kit store, three levels\n\n*Worked example*\n\n- **Unit.** **Reported:** 100 bags are given 5 boxes. **Lives in** the rounding inside `boxes_needed`.\n- **Integration.** **Reported:** the packing list opens as one column in the warehouse's tool. **Lives in** the file format: semicolons where the tool expects commas.\n- **End-to-end.** **Reported:** the nightly job packs yesterday's orders. **Lives in** the scheduler, which passes the wrong folder to a correct program.","notes":"A parallel example from the kit store, not the lab's five issues. Walk each row: find the place in the code, then ask which test sees that place first.\n\nCommon confusion: \"it involves a file, so it's integration\". Only if the defect is in how the file is written or read. A wrong number that happens to be written to a file is still a unit defect.","minutes":4,"lo":["LO1"]},{"id":"what-each-cannot-show","n":28,"title":"Each level is blind to something","kind":"content","session":3,"hash":"a51b3180","md":"#### [day1#what-each-cannot-show] Each level is blind to something\n\n*Limits*\n\n- **Unit tests** cannot show that the other side of a boundary expects something else\n- **Integration tests** cannot show that the program wires the parts together wrongly\n- **End-to-end tests** show that the output is wrong, rarely where\n\n> **So.** Many unit tests, fewer integration tests at each real boundary, and a few end-to-end tests of the main journeys.","notes":"This is often drawn as a pyramid. The shape matters less than the reason: cost and precision of the failure message.","minutes":3,"lo":["LO1"]},{"id":"nightly-pipeline","n":29,"title":"The nightly results pipeline has two boundaries and one wiring","kind":"content","session":3,"hash":"726a5644","md":"#### [day1#nightly-pipeline] The nightly results pipeline has two boundaries and one wiring\n\n*The case*\n\n1. **Registration file** read and cleaned\n2. **Results service** pages of finish times\n3. **Join and rank** by bib, within category\n4. **Command line** race, day and distance\n\nThe file and the service are boundaries; the command line is the wiring; everything in between is functions.","notes":"Open `src/regtidy/pipeline.py` and show `main`: it reads the arguments and calls `run`. The lab's five issues sit in different places of this picture.","minutes":4,"lo":["LO1"]},{"id":"fakes-keep-contracts","n":30,"title":"An integration test needs the other side, or a faithful fake of it","kind":"content","session":3,"hash":"6d873b90","md":"#### [day1#fakes-keep-contracts] An integration test needs the other side, or a faithful fake of it\n\n*Boundaries*\n\n- The real timing service is not ours to call from a test\n- The kit ships a **fake results service** that runs on your laptop and follows the same contract: pages, a `next` key, errors on request\n- A fake written from the contract can catch what a stub written from our own code cannot","notes":"Preview of Day 3, Session 2. In Lab 1.3 the fake is already in `tests/fakes/` for anyone who tries the stretch.","minutes":3,"lo":["LO1","LO3"]},{"id":"flaky-e2e","n":31,"title":"End-to-end tests are slow, and they fail for reasons that are not defects","kind":"content","session":3,"hash":"5a6533f3","md":"#### [day1#flaky-e2e] End-to-end tests are slow, and they fail for reasons that are not defects\n\n*Cost*\n\n- **Why they flake.** A network that hiccups, a clock that moved, a file left by a previous run.\n- **What to do.** Keep a few, for the main journeys; push every defect you can down to a cheaper level.","notes":"A test that sometimes fails teaches people to ignore failures. Day 3 removes the clock and the network from tests for that reason.","minutes":3,"lo":["LO1"]},{"id":"check-levels","n":32,"title":"Which level is the cheapest for this defect?","kind":"quiz","session":3,"hash":"c9606574","md":"#### [day1#check-levels] Which level is the cheapest for this defect?\n\n*Checkpoint*\n\n**Question:** The volunteer desk exports its rota for a messaging tool. Every function returns the right rows, but the tool shows the Arabic team names as strange symbols, because the export is written in a legacy encoding.\n\n- A. Integration: write the file and read it back as the tool would\n- B. Unit: test the function that builds the rows, with Arabic names in them\n- C. End-to-end: run the whole export and open it in the tool\n- D. None: the encoding is the tool's problem","notes":"Answer: integration. If people choose end-to-end, agree it would catch it, then ask what it costs and what its failure would tell them.","minutes":3,"lo":["LO1"]},{"id":"lab-1-3","n":33,"title":"Addition: five reported defects, sorted by test level","kind":"lab","session":3,"hash":"714db66e","md":"#### [day1#lab-1-3] Addition: five reported defects, sorted by test level\n\nLab 1.3 · 30 min\n\nAddition to the entry's labs: sort five reported pipeline defects by the cheapest test level that catches each, then test two of them\n\n[D1_3_test_levels.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D1_3_test_levels.html)\n\n- [ ] Start the lab and read the five issues (4 min)\n- [ ] Find the cause of each issue in the code (8 min)\n- [ ] Write the level and the reason for each in levels.md (6 min)\n- [ ] Write a unit test for R1 or R2 (5 min)\n- [ ] Write an integration test for R4 with a temporary file (5 min)\n- [ ] Run the check (2 min)\n- [ ] ✱ Stretch: Write the end-to-end test for R5: run the pipeline's command against the fake results service and read the pace column","notes":"This lab is an addition to the entry's lab lines: it gives practice for outcome LO1. AI-tutor: an assistant may explain the code, but the levels are the participant's own judgement.\n\nThe lab starts from a version of the library with five defects in it, one per issue. Watch for: classifying by the symptom (\"it shows in the table, so end-to-end\") instead of by where the cause is. Debrief after the lab with the key in `labs/solutions/answer_key.md`.","minutes":null,"lo":[]},{"id":"s4","n":34,"title":"What coverage hides","kind":"section","session":4,"hash":"9d10b957","md":"#### [day1#s4] What coverage hides\n\n*Session 4*\n\n- Measure line and branch coverage with coverage.py\n- Read a coverage report for the lines and branches no test ran\n- Explain why full coverage can still hide a defect","notes":"","minutes":1,"lo":["LO1","LO3"]},{"id":"coverage-measures","n":35,"title":"Coverage records which lines and branches ran during the tests","kind":"content","session":4,"hash":"9f9009d0","md":"#### [day1#coverage-measures] Coverage records which lines and branches ran during the tests\n\n*Coverage*\n\n```bash\n# file: terminal\nuv run coverage run --branch -m pytest\nuv run coverage report -m\n```\n\n- **Line coverage**: the share of statements that ran at least once\n- **Branch coverage**: whether each `if` went both ways\n- `-m` lists the line numbers that never ran","notes":"coverage.py is the measuring tool in the catalog's tool slot. pytest-cov is a plugin that wraps it; the course uses coverage.py directly so the two steps stay visible.","minutes":4,"lo":["LO3"]},{"id":"read-coverage-report","n":36,"title":"The Missing column is a list of questions, not a list of chores","kind":"content","session":4,"hash":"fcc999da","md":"#### [day1#read-coverage-report] The Missing column is a list of questions, not a list of chores\n\n*Reading the report*\n\n```text\n# file: terminal\nName        Stmts   Miss Branch BrPart  Cover   Missing\n-------------------------------------------------------\nshifts.py      13      2      4      2    76%   14, 19\n```\n\nLines 14 and 19 are the two `raise` statements: no passing test ever gave `shift_minutes` a bad input.","notes":"Real output of the shift examples with only the passing tests (`labs/_tools/slide_examples.py`). Ask, for each missing line: what case would run it, and what should it do?","minutes":3,"lo":["LO3"]},{"id":"branches","n":37,"title":"A line can run while one of its branches never does","kind":"content","session":4,"hash":"015193d0","md":"#### [day1#branches] A line can run while one of its branches never does\n\n*Branches*\n\n```python\n# file: kit.py\ndef label(bags):\n    text = f\"{bags} bags\"\n    if bags == 1:\n        text = \"1 bag\"\n    return text\n```\n\nOne test with `bags=1` runs every line: 100% line coverage. The path where the `if` is false never ran; branch coverage reports it.","notes":"Draw the two arrows out of the `if`. Branch coverage counts arrows, line coverage counts boxes.","minutes":4,"lo":["LO3"]},{"id":"what-coverage-hides","n":38,"title":"At 100% coverage a defect can still be waiting at a boundary","kind":"content","session":4,"hash":"fc2d2770","md":"#### [day1#what-coverage-hides] At 100% coverage a defect can still be waiting at a boundary\n\n*The limit*\n\n```python\n# file: kit.py\ndef boxes_needed(bags, per_box):\n    return bags // per_box + 1\n\nassert boxes_needed(90, 25) == 4    # passes\nassert boxes_needed(100, 25) == 4   # assert 5 == 4\n```\n\n- The first test runs every line: 100%\n- The second finds the defect at an exact multiple\n- Coverage said the line ran, not that its result was checked where it goes wrong","notes":"Both results are real runs of the kit store example. The fix is a ceiling division: `-(-bags // per_box)`, or `math.ceil`. Day 2's boundary values are the method that finds such cases on purpose.","minutes":4,"lo":["LO1","LO3"]},{"id":"coverage-well-used","n":39,"title":"Use coverage to find untested code, not to prove code is tested","kind":"content","session":4,"hash":"65b9e416","md":"#### [day1#coverage-well-used] Use coverage to find untested code, not to prove code is tested\n\n*Using it well*\n\n- Low coverage is a reliable warning; high coverage is not a guarantee\n- A target number invites tests that run lines without checking them\n- Report it in CI so a drop is seen, as you will on Day 4","notes":"The capstone asks for a suite that reports coverage, not for a percentage. Strength of a suite is DEV-SWE-204's subject.","minutes":3,"lo":["LO3"]},{"id":"check-coverage","n":40,"title":"What does 100% branch coverage of a function tell you?","kind":"quiz","session":4,"hash":"6109df57","md":"#### [day1#check-coverage] What does 100% branch coverage of a function tell you?\n\n*Checkpoint*\n\n**Question:** The volunteer desk's `shift_minutes` reaches 100% line and branch coverage after five tests, and all five pass.\n\n- A. The function is correct\n- B. Every rule of the specification has a test\n- C. Every line and branch ran in at least one test\n- D. The boundaries of every rule of the specification are tested","notes":"Answer: every line and branch ran. Tie back to `boxes_needed`: 100% and still wrong at an exact multiple.","minutes":3,"lo":["LO1","LO3"]},{"id":"lab-1-4","n":41,"title":"First tests for an untested cleaning function (part 3 of 3)","kind":"lab","session":4,"hash":"9bc8d3b2","md":"#### [day1#lab-1-4] First tests for an untested cleaning function (part 3 of 3)\n\nLab 1.4 · 35 min\n\nMeasure the line and branch coverage of the first tests, raise it to 100%, then find the defect that 100% still hides\n\n[D1_4_coverage.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D1_4_coverage.html)\n\n- [ ] Start the lab and run the tests under coverage (5 min)\n- [ ] Read the missing lines and branches (5 min)\n- [ ] Add tests until times.py reaches 100% (8 min)\n- [ ] Turn on branch coverage and read the report again (4 min)\n- [ ] Test the pace at its rounding boundary and fix it (9 min)\n- [ ] Write coverage.md and run the check (4 min)\n- [ ] ✱ Stretch: Run coverage on the whole library and name the module whose untested lines worry you most, and why","notes":"The lab starts from the reference tests of Labs 1.1 to 1.3. AI-off for the first new test; AI-tutor afterwards.\n\nThere is a defect that full coverage does not reveal; participants find it by testing at a rounding boundary. Do not name the value before they look. Debrief: the coverage numbers they saw and the case that found it.","minutes":null,"lo":[]},{"id":"wrap-up","n":42,"title":"Three things to keep","kind":"content","session":4,"hash":"b2a5c69a","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 · wrap-up*\n\n- **Rules become tests.** Expected values come from the specification, worked out by hand.\n- **A test must be able to fail.** Break the code on purpose and watch the test catch it.\n- **Coverage asks questions.** It finds code no test ran; it cannot say the results were checked.","notes":"Ask each participant to say which of the three surprised them. Collect unfinished labs: each can be finished at home from its own folder.","minutes":1,"lo":[]},{"id":"next","n":43,"title":"Day 2: designing tests","kind":"content","session":4,"hash":"27ada523","md":"#### [day1#next] Day 2: designing tests\n\n*Next*\n\nBefore then (about 30 minutes): read sections A, D and N of the specification at the top of `dates.py` and `names.py`, and list three inputs you think the code gets wrong. Finish any lab of today that is not done.","notes":"The list of three inputs is the warm-up for Day 2's first session; it is not marked. No new installs are needed.","minutes":2,"lo":[]}],"activities":[{"id":"check-first-test-q1","slide":"check-first-test","type":"single","prompt":"Rule S1: a shift is written with hours and minutes, either one or both, in that order. Which assert tests it?","options":[{"key":"A","text":"result = shift_minutes(\"2h\"), then assert shift_minutes(\"2h\") == result"},{"key":"B","text":"assert shift_minutes(\"2h\") == 120"},{"key":"C","text":"assert shift_minutes(\"2h\") is not None"},{"key":"D","text":"assert isinstance(shift_minutes(\"2h\"), int)"}],"correct":[1],"explanation":"Two hours is 120 minutes by the rule, worked out by hand. Only that test fails when the code reads hours wrongly.","misconceptions":["Takes the expected value from the code itself, so the test agrees with whatever the code does","","Asserts only that something came back; a wrong number passes too","Checks the type, not the rule: 90 would pass as well as 120"],"lo":["LO3"]},{"id":"check-error-test-q1","slide":"check-error-test","type":"single","prompt":"The kit store's rule says a box holds 1 to 40 bags. test_fifty_per_box_is_refused calls boxes_needed(90, 50) inside pytest.raises(ValueError) and fails with \"DID NOT RAISE ValueError\".","options":[{"key":"A","text":"Delete the pytest.raises block so the test passes"},{"key":"B","text":"Change the test to call boxes_needed(90, 40)"},{"key":"C","text":"Add more asserts to the same test until one of them passes"},{"key":"D","text":"Make the function refuse more than 40 with ValueError"}],"correct":[3],"explanation":"The test stands for the rule. The code accepted an input the rule refuses, so the code changes and the test stays.","misconceptions":["Bends the test to the code: the rule still says zero is refused","Dodges the rule: the test no longer asks about a box of 50, which the rule refuses","Adds a second reason to fail without finding the first",""],"lo":["LO3"]},{"id":"check-levels-q1","slide":"check-levels","type":"single","prompt":"The volunteer desk exports its rota for a messaging tool. Every function returns the right rows, but the tool shows the Arabic team names as strange symbols, because the export is written in a legacy encoding.","options":[{"key":"A","text":"Integration: write the file and read it back as the tool would"},{"key":"B","text":"Unit: test the function that builds the rows, with Arabic names in them"},{"key":"C","text":"End-to-end: run the whole export and open it in the tool"},{"key":"D","text":"None: the encoding is the tool's problem"}],"correct":[0],"explanation":"The defect lives at the boundary between our file and its reader, so the cheapest test that sees it writes the file and reads it back.","misconceptions":["","Looks for the defect inside a function, but every function returns the right rows","Would catch it, but at the highest cost and without pointing to the encoding","Treats a defect as a matter of taste; the tool's users cannot read the names"],"lo":["LO1"]},{"id":"check-coverage-q1","slide":"check-coverage","type":"single","prompt":"The volunteer desk's shift_minutes reaches 100% line and branch coverage after five tests, and all five pass.","options":[{"key":"A","text":"The function is correct"},{"key":"B","text":"Every rule of the specification has a test"},{"key":"C","text":"Every line and branch ran in at least one test"},{"key":"D","text":"The boundaries of every rule of the specification are tested"}],"correct":[2],"explanation":"Coverage records execution. Whether the results were checked, and at the right values, is a question about the tests.","misconceptions":["Confuses running a line with checking its result","Coverage measures the code that ran, not which rules have a case","","Coverage says nothing about the values chosen; boundaries can still be missing"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

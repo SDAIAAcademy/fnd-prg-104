@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.1 · First tests for an untested cleaning function (part 1 of 3) · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_1_first_tests.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.1</span>
+<h1>First tests for an untested cleaning function (part 1 of 3)</h1>
+<p>With the assistant off, turn rules T1, T3 and T4 of the finish-time specification into first tests that can fail</p>
+<div class="meta"><span>35 minutes</span><span>Day 1</span><span>Session 1: Tests as executable specification</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The first tests of <code>regtidy</code>: rules T1, T3 and T4 of the finish-time specification as pytest tests whose expected values you worked out by hand, each able to fail.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course folder, uv and git (the setup check of Day 1)</li>
+    <li>The lab's folder, written by the kit: the library as the organiser has it, with no tests</li>
+    <li>AI policy: <b>off</b> for this whole lab. The expected values must come from the rules, and only you can say whether they do</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab; run pytest on the empty suite <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 1.1
+cd ../regtidy-labs/1.1/regtidy
+uv run pytest</code></pre>
+    <p>pytest finds no test and exits with code 5. An empty suite is not a passing suite.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read rules T1 to T6; list the cases that should work <span class="min">5 min</span></h3>
+    <p>Open <code>src/regtidy/times.py</code>. The rules are at the top. On paper, list at least five inputs that the rules accept and the number of seconds each should give. Work each number out by hand.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write tests for T1: hours, minutes and spaces <span class="min">10 min</span></h3>
+    <p>Create <code>tests/test_times.py</code>. One test per case, a name that reads as the rule, one assert each:</p>
+    <pre class="code" data-file="tests/test_times.py"><code class="language-python">from regtidy.times import parse_finish_time
+
+
+def test_hours_minutes_seconds_is_read_as_seconds():  # T1
+    assert parse_finish_time(...) == ...</code></pre>
+    <p>Cover a time with hours, a time without hours, and spaces around the text.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write tests for T3 and T4: Arabic-Indic digits, DNF and DNS <span class="min">8 min</span></h3>
+    <p>For T3 copy the digits ٠ to ٩ from the rule text if your keyboard has no Arabic layout. For T4 test both words and both cases of letters.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check: your tests against three broken copies <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -q                       # in the lab folder
+uv run labs/kit/lab.py check 1.1       # in the course folder (a second terminal)</code></pre>
+    <p>The check runs your tests on the library as it is (they must pass) and on three copies in which one rule is broken (at least two must be caught). If a copy is not caught, read its name and add the case that would have caught it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Commit the tests <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add tests
+git commit -m "Test rules T1, T3 and T4 of parse_finish_time"</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Name one test as a sentence of the specification and ask a neighbour which rule it checks, without showing them the rule.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Where did each expected number in your tests come from?</li>
+    <li>Which of your tests would still pass if <code>parse_finish_time</code> always returned 2467?</li>
+    <li>Which rules have no test yet, and why are they the ones left?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1_1/tests/test_times.py</code>, seven tests. On the reference run all seven pass and all three broken copies (Arabic-Indic digits ignored, DNF and DNS only in capitals, mm:ss refused) are caught.</p>
+    <p>Traps: an expected value copied from a run of the code; a test that asserts <code>is not None</code>; one test holding six asserts. A participant who catches no broken copy almost always asserts something weak. The error rules (T2, T5, T6) are Lab 1.2's: leave them for now.</p>
+  </details>
+</article>
+<nav class="pager"><span></span><a href="D1_2_error_tests.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"1.1","title":"First tests for an untested cleaning function (part 1 of 3)","summary":"With the assistant off, turn rules T1, T3 and T4 of the finish-time specification into first tests that can fail","minutes":35,"day":1,"unit":"Day 1","session":1,"deck":"../slides/day1.html#lab-1-1","prev":null,"next":"D1_2_error_tests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

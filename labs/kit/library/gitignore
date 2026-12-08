@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+docs/reference/
+*.egg-info/
+out/
+clean.csv

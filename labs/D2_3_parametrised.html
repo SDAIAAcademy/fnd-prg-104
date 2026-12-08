@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.3 · Addition: one table of cases, one parametrised test · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_3_parametrised.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.3</span>
+<h1>Addition: one table of cases, one parametrised test</h1>
+<p>Addition to the entry's labs: turn the case tables of labs 2.1 and 2.2 into parametrised tests with readable ids, and share a small registration file through a fixture</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 3: Fixtures and parametrised tests</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The case tables of Labs 2.1 and 2.2 as parametrised tests with readable ids, and a small registration file shared through a fixture by two tests of <code>clean_file</code>.</p>
+  </div>
+
+  <div class="callout note"><b>An addition.</b> This lab is not one of the catalog entry's lab lines; it practises the fixtures and parametrised tests of the entry's topic list.</div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the reference tests of Labs 2.1 and 2.2, with the seeded defects fixed</li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain the parametrize syntax; the table is yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the suite <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 2.3       # in the course folder
+cd ../regtidy-labs/2.3/regtidy
+uv run pytest -q</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Rewrite the age cases as one parametrised test with ids <span class="min">9 min</span></h3>
+    <p>In <code>tests/test_categories.py</code>, replace the one-case tests with one test and a table. Give each row an id that names the rule and the case:</p>
+    <pre class="code" data-file="tests/test_categories.py"><code class="language-python">@pytest.mark.parametrize("age, category", [
+    pytest.param(17, "J", id="A3-top-of-J-17"),
+    ...
+])
+def test_category_on_race_day(age, category):
+    assert age_category(born_years_before(age), RACE_DAY) == category</code></pre>
+    <p>Run <code>uv run pytest -v tests/test_categories.py</code> and read the ids.</p>
+  </div>
+
+  <div class="step">
+    <h3>Rewrite the date and name cases the same way <span class="min">9 min</span></h3>
+    <p>One table for dates that are read, one for dates that are refused, one for printed names, one for names that share a key. Keep the rule in every id.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write a fixture that writes a small registration file in a temporary folder <span class="min">9 min</span></h3>
+    <p>In <code>tests/conftest.py</code>, a fixture <code>registration_file</code> that uses <code>tmp_path</code> to write four rows with a byte-order mark (rule F1): two that clean, two that are rejected. Codes and pseudo-names only.</p>
+  </div>
+
+  <div class="step">
+    <h3>Use it in two tests of clean_file and run the check <span class="min">5 min</span></h3>
+    <p>In <code>tests/test_clean_file.py</code>: one test of the counts read, written and rejected, one of the clean rows' names and categories.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 2.3       # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Move a second fixture into <code>conftest.py</code> (the race day, for example) and use it from two test files.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many test results does pytest report now, compared with the start, and why?</li>
+    <li>Which id would tell a reader, without opening the file, which rule broke?</li>
+    <li>Where does the fixture's file live during the test, and what happens to it afterwards?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2_3/</code>. The reference suite collects 44 parametrised cases, all with ids; <code>registration_file</code> writes four rows, of which two are cleaned (M40 and O on race day) and two rejected (a missing name, 31 April).</p>
+    <p>Traps: a loop inside one test instead of parametrize; ids with spaces, which work but are awkward to select with <code>-k</code>; a fixture that writes into <code>data/</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_2_text_cases.html" rel="prev">← Previous lab</a><a href="D2_4_regressions.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"2.3","title":"Addition: one table of cases, one parametrised test","summary":"Addition to the entry's labs: turn the case tables of labs 2.1 and 2.2 into parametrised tests with readable ids, and share a small registration file through a fixture","minutes":35,"day":2,"unit":"Day 2","session":3,"deck":"../slides/day2.html#lab-2-3","prev":"D2_2_text_cases.html","next":"D2_4_regressions.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

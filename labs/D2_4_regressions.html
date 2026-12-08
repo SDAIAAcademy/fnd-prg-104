@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.4 · Addition: three bug reports, three regression tests · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_4_regressions.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.4</span>
+<h1>Addition: three bug reports, three regression tests</h1>
+<p>Addition to the entry's labs: for each of three bug reports, write the smallest test that fails, fix the code, and keep the test</p>
+<div class="meta"><span>30 minutes</span><span>Day 2</span><span>Session 4: Regression tests from bug reports</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>For each of three bug reports from the registration desks, the smallest test that fails for the reported reason, the fix, and the test kept in <code>tests/test_regressions.py</code>.</p>
+  </div>
+
+  <div class="callout note"><b>An addition.</b> This lab is not one of the catalog entry's lab lines; it practises the entry's topic "regression tests from bug reports".</div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library with the reference tests up to Lab 2.3, and <code>bugs.md</code></li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain a traceback; the tests and the fixes are yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the three bug reports <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 2.4       # in the course folder
+cd ../regtidy-labs/2.4/regtidy</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Bug 1: the failing test, then the fix <span class="min">8 min</span></h3>
+    <p>Write the smallest file that reproduces BR-1 in <code>tmp_path</code> (one data row is enough), and a test that fails for that reason. Read the failure. Then fix the code, run the test, run the whole suite, and commit.</p>
+  </div>
+
+  <div class="step">
+    <h3>Bug 2: the failing test, then the fix <span class="min">8 min</span></h3>
+    <p>BR-2 needs no file: one call is enough. Which rules say what the answer should be?</p>
+  </div>
+
+  <div class="step">
+    <h3>Bug 3: the failing test, then the fix <span class="min">7 min</span></h3>
+    <p>BR-3 is about one bad row stopping a whole file. Rule F3 says what should happen to that row and to the others.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 2.4       # in the course folder</code></pre>
+    <p>The check runs your three regression tests on the code as it was before your fixes: all three must fail there, and the whole suite must pass now.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Rename each test after the behaviour it protects, not the bug number, keep the bug number in a comment, and say why that ages better.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Did each of your tests fail for the reported reason, or for another one?</li>
+    <li>Which report was about the shape of a file rather than its values?</li>
+    <li>What will these three tests do the next time someone edits <code>records.py</code>?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>BR-1: <code>read_registrations</code> keeps header names as written, so <code>Name</code> is not <code>name</code> and every row's name reads as missing; fix by stripping and lower-casing the header names. BR-2: <code>normalise_name</code> checks for emptiness before removing the tatweel, so a tatweel and a space become an empty string, not None (rules N1 and N3); fix by checking again after cleaning. BR-3: a short row gives None for the event and the bib, and <code>None.strip()</code> raises AttributeError, which <code>clean_file</code> does not catch (rule F3); fix with a helper that raises ValueError("the event is missing"). Reference: <code>labs/solutions/2_4/</code>, three tests that all fail on the code as it was.</p>
+    <p>Traps: a test for BR-1 that fails with a KeyError from its own data; fixing BR-3 by catching every exception in <code>clean_file</code>, which hides real defects.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_3_parametrised.html" rel="prev">← Previous lab</a><a href="D3_1_files_and_clock.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"2.4","title":"Addition: three bug reports, three regression tests","summary":"Addition to the entry's labs: for each of three bug reports, write the smallest test that fails, fix the code, and keep the test","minutes":30,"day":2,"unit":"Day 2","session":4,"deck":"../slides/day2.html#lab-2-4","prev":"D2_3_parametrised.html","next":"D3_1_files_and_clock.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

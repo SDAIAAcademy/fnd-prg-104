@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · Documenting and releasing · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day4.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Testing, Code Review and Documentation" data-track="foundations" data-day="Day 4">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Testing, Code Review and Documentation</div>
+  <h1>Documenting and releasing</h1>
+  <p class="lead mt">Day 4: A README a stranger can follow, a package that installs, checks on every change and a release</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>FND-PRG-104</span></div>
+  <aside class="notes"><p>Collect the notes from the evening task: where each participant got stuck following a stranger's README. Keep them for Session 2.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Documenting and releasing</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Building and installing a package</b><small>A package is proven by installing it in a fresh environment and testing what was installed</small></div></div><div class="item"><div><b>Session 2 · README, docstrings and reference pages</b><small>A README answers a stranger's first five questions; reference pages come from the docstrings</small></div></div><div class="item"><div><b>Session 3 · Tests in CI on each pull request</b><small>A workflow runs the same checks on every change, on a clean machine, and blocks the change that breaks them</small></div></div><div class="item"><div><b>Session 4 · Semantic versioning, change log and release</b><small>A version number is a promise about compatibility; the change log says what changed for whom</small></div></div></div>
+  <aside class="notes"><p>Today the library leaves the volunteers' laptops: a package that installs anywhere, a README a stranger can follow, checks on every change, and a first release. The capstone brief closes the day.</p></aside>
+</section>
+
+<section class="slide" id="review-day3" data-lo="LO3 LO4" data-minutes="3" data-n="3">
+  <div class="kicker">Review of Day 3</div>
+  <h2>Which change makes the volunteer desk's test reliable?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="review-day3-q1">
+    <p class="lead">A test of <code>roster_for_week()</code> fails every Sunday: the function reads today's date to find "this week".</p>
+    <div class="opts">
+      <div class="opt" data-why="The test still fails on Sundays; it is only hidden" data-k="A">Skip the test on Sundays</div>
+      <div class="opt" data-why="A retry runs on the same Sunday and fails the same way" data-k="B">Rerun the test when it fails</div>
+      <div class="opt" data-ok data-k="C">Pass the week's first day in as an argument, and test with a fixed day</div>
+      <div class="opt" data-why="The real clock still decides the answer; only the test's expectation moved" data-k="D">Compute the expected roster inside the test from the same clock the code reads</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> With the day as an argument, the test chooses it, and the answer no longer depends on when the test runs.</div>
+  </div>
+  <aside class="notes"><p>Answer: pass the day in. The same move as <code>age_category</code> in Lab 3.1.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Building and installing a package</h1>
+  <ul class="bullets outcomes"><li>Declare a build backend in pyproject.toml</li><li>Build a wheel and read what is inside</li><li>Test the installed package, not the source folder</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="why-package" data-lo="LO5" data-minutes="4" data-n="5" data-session="1">
+  <div class="kicker">Packaging</div>
+  <h2>Until it is a package, the code works only from the folder it was written in</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Tests that import from <code>src/</code> test the folder, not what a user gets</li>
+      <li>Another project cannot depend on a folder on someone's laptop</li>
+      <li>A package has a name, a version and a list of what it needs</li>
+    </ul>
+    <div class="card c-teal"><h4>The volunteer desk</h4><p class="small mb0">Its <code>shiftplan</code> scripts are copied from laptop to laptop; nobody knows which copy is current.</p></div>
+  </div>
+  <aside class="notes"><p>Ask who has received code as a zip file or a copied folder. That is the problem a package solves: one built file with a version, installed the same way everywhere.</p></aside>
+</section>
+
+<section class="slide" id="pyproject-parts" data-lo="LO5" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">pyproject.toml</div>
+  <h2>One file describes the project, how to build it and what it needs</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>[project]</h4><p class="small mb0">Name, version, description, the Python it needs, its dependencies. The standard metadata.</p></div>
+    <div class="card c-cyan"><h4>[build-system]</h4><p class="small mb0">The build backend that turns the source into a wheel, and its version range.</p></div>
+    <div class="card c-purple"><h4>[dependency-groups]</h4><p class="small mb0">What developers need and users do not: pytest, coverage, pdoc.</p></div>
+  </div>
+  <aside class="notes"><p>The metadata format is a Python packaging standard, so any build tool reads it. The <code>[tool.*]</code> tables belong to single tools (uv, pytest).</p></aside>
+</section>
+
+<section class="slide" id="wheel" data-lo="LO5" data-minutes="4" data-n="7" data-session="1">
+  <div class="kicker">Building</div>
+  <h2>A build turns the source into a wheel: one file, ready to install</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>shiftplan-2.1.0-py3-none-any.whl</h4><p class="small mb0">A zip of the package's modules and a <code>.dist-info</code> folder: name, version, dependencies, and a list of every file with its hash.</p></div>
+    <ul class="bullets">
+      <li>No tests, no data, no lock file inside</li>
+      <li><code>py3-none-any</code>: pure Python, any system</li>
+      <li>The source archive (<code>.tar.gz</code>) is built beside it</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Open a wheel as a zip in the lab (<code>python -m zipfile -l</code>). <code>uv build</code> and <code>python -m build</code> both read the same <code>[build-system]</code> table.</p></aside>
+</section>
+
+<section class="slide" id="test-installed" data-lo="LO5" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">Proving it</div>
+  <h2>Test what was installed, in an environment that has nothing else</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Build</b>the wheel</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Fresh environment</b>the wheel and pytest only</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Tests alone</b>in a folder without <code>src/</code></div>
+  </div>
+  <div class="callout tip mt frag"><b>Look before you trust.</b> Print <code>shiftplan.__file__</code>: it must point into <code>site-packages</code>.</div>
+  <aside class="notes"><p>Press once per step. A module left out of the wheel passes every test run from the source folder and fails for every user: only this setup shows it.</p></aside>
+</section>
+
+<section class="slide" id="lock-recap" data-lo="LO5" data-minutes="2" data-n="9" data-session="1">
+  <div class="kicker">Recap from FND-PRG-102</div>
+  <h2>The lock file pins every version; change pyproject.toml, then run uv lock</h2>
+  <aside class="notes"><p>Two minutes: FND-PRG-102 taught lock files. Today it matters because CI installs with <code>--locked</code>, which fails on a stale lock.</p></aside>
+</section>
+
+<section class="slide" id="check-package" data-lo="LO5" data-minutes="3" data-n="10" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the passing run prove?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-package-q1">
+    <p class="lead">The volunteer desk builds a <code>shiftplan</code> wheel, then runs <code>pytest</code> in the project folder, where <code>pytest</code> adds <code>src/</code> to the import path. All tests pass.</p>
+    <div class="opts">
+      <div class="opt" data-why="The tests imported the source folder, so the wheel was never used" data-k="A">That the wheel installs and works</div>
+      <div class="opt" data-ok data-k="B">That the source code passes; nothing about the wheel</div>
+      <div class="opt" data-why="The run did not install anything, anywhere" data-k="C">That users can install the package with pip</div>
+      <div class="opt" data-why="Building does not run the tests, and the tests did not read the wheel" data-k="D">That the build checked the tests</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> With <code>src/</code> on the path, the tests import the folder; the wheel needs its own fresh environment.</div>
+  </div>
+  <aside class="notes"><p>Answer: only the source passes. Lab 4.1's check installs the wheel in a fresh environment and runs your tests there.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-1" data-auto="lab" data-lab="4.1" data-label="Lab 4.1" data-n="11" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.1 · 35 min</div><h2>Package, document and install the library, with tests in CI (part 1 of 3)</h2><p class="lead small">Declare a build backend, build a wheel, install it in a fresh environment and run the tests against the installed package rather than the source folder</p><a class="nb" href="../labs/D4_1_build_and_install.html">D4_1_build_and_install.html</a></div><ul class="checklist"><li>Start the lab and read pyproject.toml <span class="min">3 min</span></li><li>Add the build system and build with uv build <span class="min">7 min</span></li><li>Look inside the wheel <span class="min">5 min</span></li><li>Install it in a fresh environment <span class="min">8 min</span></li><li>Run the tests against the installed package, then the check <span class="min">12 min</span></li><li class="stretch">✱ Stretch: Build with python -m build as well and compare the two wheels</li></ul></div>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a build error. The first <code>uv build</code> fetches the build backend from the package index, so check the room's network first.</p><p>Watch for <code>pythonpath = ["src"]</code> left in place and for <code>dist/</code> committed. Anyone behind starts fresh with <code>lab.py start 4.1</code>.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="12">
+  <div class="kicker">Session 2</div>
+  <h1>README, docstrings and reference pages</h1>
+  <ul class="bullets outcomes"><li>Write a README with a quick start a stranger can follow</li><li>Write docstrings that state what a function promises</li><li>Generate reference pages from docstrings with pdoc</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="five-questions" data-lo="LO5" data-minutes="3" data-n="13" data-session="2">
+  <div class="kicker">README</div>
+  <h2>A README answers a stranger's first five questions</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>What</b> is it, and is it for me?</li>
+      <li><b>How</b> do I install it?</li>
+      <li><b>Show me</b>: the smallest thing that works</li>
+      <li><b>How</b> do I check it works here: the tests</li>
+      <li><b>What</b> does it not do?</li>
+    </ul>
+    <div class="card c-teal"><h4>From last night</h4><p class="small mb0">Where you got stuck in a stranger's README is usually one of these five, missing or out of date.</p></div>
+  </div>
+  <aside class="notes"><p>Go round the room with the evening notes: map each one to a question. Most are "how do I install" and "show me".</p></aside>
+</section>
+
+<section class="slide" id="quick-start" data-lo="LO5" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Quick start</div>
+  <h2>A quick start runs exactly as written, and shows what you should see</h2>
+  <pre class="code" data-file="README.md (shiftplan)"><code class="language-python"><span class="hljs-keyword">from</span> shiftplan <span class="hljs-keyword">import</span> shift_minutes
+
+<span class="hljs-built_in">print</span>(shift_minutes(<span class="hljs-string">&quot;2h 30m&quot;</span>))      <span class="hljs-comment"># 150</span></code></pre>
+  <ul class="bullets mt">
+    <li>Copy, paste, run: no edits, no files the reader does not have</li>
+    <li>The output comes from running it, not from memory</li>
+  </ul>
+  <aside class="notes"><p>Day 1's volunteer shift example as a quick start. Lab 4.2's check runs every Python block of your README in a copy of your folder.</p></aside>
+</section>
+
+<section class="slide" id="known-limits" data-lo="LO5" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Responsible documentation</div>
+  <h2>Known limits tell users who the code may fail</h2>
+  <ul class="bullets">
+    <li>Which inputs, writing systems, calendars or formats it does not handle</li>
+    <li>What happens then: refused with a message, or silently wrong</li>
+    <li>Written for the people affected, not only for developers</li>
+  </ul>
+  <aside class="notes"><p>The responsible-use thread again: documenting known limits. The specification's rules are the source; for the kit store, labels in a third script are not matched, and the README says so.</p></aside>
+</section>
+
+<section class="slide" id="docstring-promise" data-lo="LO5" data-minutes="4" data-n="16" data-session="2">
+  <div class="kicker">Docstrings</div>
+  <h2>A docstring states what the function promises</h2>
+  <pre class="code" data-file="shiftplan/shifts.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">shift_minutes</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Length of a volunteer shift written &quot;2h 30m&quot;, &quot;2h&quot; or &quot;45m&quot;, in minutes.
+
+    Hours and minutes, either one or both, in that order (S1); minutes 0 to 59 (S2);
+    at most 12 hours (S3). Anything else raises ValueError (S4).
+    &quot;&quot;&quot;</span></code></pre>
+  <p class="lead mt">What goes in, what comes out, what raises, which rules: enough to use it without reading the body.</p>
+  <aside class="notes"><p>Type hints say the types; the docstring says the meaning. Ask: which line of this docstring would a test check?</p></aside>
+</section>
+
+<section class="slide" id="pdoc" data-lo="LO5" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Reference pages</div>
+  <h2>Reference pages are generated from the docstrings, never written by hand</h2>
+  <ul class="bullets">
+    <li><code>uv run pdoc shiftplan -o docs/reference</code>: one page per module, with signatures</li>
+    <li>Change a docstring, regenerate, and the pages agree with the code again</li>
+    <li>Generated files are built, not committed</li>
+  </ul>
+  <aside class="notes"><p>Sphinx is the other common generator in the entry's tool list; pdoc needs no configuration, which suits a small library.</p></aside>
+</section>
+
+<section class="slide" id="docs-drift" data-lo="LO5" data-minutes="2" data-n="18" data-session="2">
+  <div class="kicker">What goes wrong</div>
+  <h2>Documentation that nobody runs drifts away from the code</h2>
+  <div class="callout warn"><b>The trap.</b> The README's example used last year's function name; nobody noticed until a stranger tried it.</div>
+  <div class="callout tip mt"><b>The remedy.</b> Run the examples: a check that executes the README, or doctest for docstring examples.</div>
+  <aside class="notes"><p>The lab's stretch runs a docstring example with doctest.</p></aside>
+</section>
+
+<section class="slide" id="peer-test" data-lo="LO5" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">The real test</div>
+  <h2>A README is finished when a peer follows it without asking you</h2>
+  <ul class="bullets">
+    <li>Hand it over and stay silent</li>
+    <li>Note every hesitation: each is a missing sentence</li>
+    <li>Fix the README, not the peer</li>
+  </ul>
+  <aside class="notes"><p>This is the evidence for outcome LO5: "a README a peer follows unaided". In the lab, pair participants from different tables.</p></aside>
+</section>
+
+<section class="slide" id="check-readme" data-lo="LO5" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which README section is missing?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-readme-q1">
+    <p class="lead">The kit store's label matcher README has: what it does, install, a quick start that runs, and how to run the tests. It matches Arabic and Latin labels only.</p>
+    <div class="opts">
+      <div class="opt" data-why="The README already says what it does; more description does not tell users where it fails" data-k="A">A longer description</div>
+      <div class="opt" data-why="Reference pages are generated from docstrings, not written into the README" data-k="B">A list of every function</div>
+      <div class="opt" data-why="The history of the code does not help a user decide whether it fits" data-k="C">How the matcher was written</div>
+      <div class="opt" data-ok data-k="D">Known limits: labels in other scripts are not matched</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Users whose labels the matcher cannot handle need to know before they rely on it.</div>
+  </div>
+  <aside class="notes"><p>Answer: known limits. Then into Lab 4.2.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-2" data-auto="lab" data-lab="4.2" data-label="Lab 4.2" data-n="21" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.2 · 35 min</div><h2>Package, document and install the library, with tests in CI (part 2 of 3)</h2><p class="lead small">Write a README a stranger can follow and reference pages generated from the docstrings with pdoc</p><a class="nb" href="../labs/D4_2_readme_and_reference.html">D4_2_readme_and_reference.html</a></div><ul class="checklist"><li>Start the lab and read the current README <span class="min">3 min</span></li><li>Write the README: what, install, quick start, tests, known limits <span class="min">12 min</span></li><li>Check that every public function has a docstring <span class="min">6 min</span></li><li>Generate the reference pages with pdoc and open them <span class="min">6 min</span></li><li>A peer follows your quick start unaided; run the check <span class="min">8 min</span></li><li class="stretch">✱ Stretch: Add an example to one docstring and run it as a test with doctest</li></ul></div>
+  <aside class="notes"><p>AI-off for the first draft of the README; AI-tutor afterwards, for feedback on it. The quick start's output must come from running it.</p><p>Pair participants across tables for the last step. Watch for quick starts that depend on the author's shell or folder, and for output written from memory.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="22">
+  <div class="kicker">Session 3</div>
+  <h1>Tests in CI on each pull request</h1>
+  <ul class="bullets outcomes"><li>Write a CI workflow that installs the locked environment and runs the tests</li><li>Read a failing run and find the change that broke it</li><li>Explain why CI starts from a clean checkout</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="why-ci" data-lo="LO6" data-minutes="3" data-n="23" data-session="3">
+  <div class="kicker">Continuous integration</div>
+  <h2>CI runs the same checks on every change, on a machine that has nothing of yours</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Every push and every pull request, without anyone remembering to</li>
+      <li>A fresh checkout: no <code>.venv</code>, no uncommitted file, no local setting</li>
+      <li>The result sits on the pull request, for the reviewer and the merger</li>
+    </ul>
+    <div class="card c-coral"><h4>"It works on my machine"</h4><p class="small mb0">CI is the second machine, every time.</p></div>
+  </div>
+  <aside class="notes"><p>Link to Day 3: the reviewer ran the suite by hand. CI makes that automatic and visible to everyone.</p></aside>
+</section>
+
+<section class="slide" id="workflow-anatomy" data-lo="LO6" data-minutes="4" data-n="24" data-session="3">
+  <div class="kicker">A workflow file</div>
+  <h2>A workflow says when to run, on what machine, and which steps</h2>
+  <pre class="code s" data-file=".github/workflows/tests.yml (shiftplan)"><code class="language-yaml"><span class="hljs-attr">on:</span>
+  <span class="hljs-attr">push:</span>
+    <span class="hljs-attr">branches:</span> [<span class="hljs-string">main</span>]
+  <span class="hljs-attr">pull_request:</span>
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">tests:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v7</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">astral-sh/setup-uv@v10.4.0</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">uv</span> <span class="hljs-string">sync</span> <span class="hljs-string">--locked</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">uv</span> <span class="hljs-string">run</span> <span class="hljs-string">pytest</span> <span class="hljs-string">-q</span></code></pre>
+  <aside class="notes"><p>Triggers, one job, its steps. GitHub Actions reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>; GitLab CI uses its own <code>.gitlab-ci.yml</code> with the same ideas.</p></aside>
+</section>
+
+<section class="slide" id="uses-and-run" data-lo="LO6" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">Steps</div>
+  <h2>A step either uses an action or runs a command; pin both</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>uses</h4><p class="small mb0">Someone else's packaged step, named with a version: <code>actions/checkout@v7</code>. An unpinned action can change under you.</p></div>
+    <div class="card c-cyan"><h4>run</h4><p class="small mb0">Your commands, the same you type locally. If it fails here, it fails there.</p></div>
+  </div>
+  <aside class="notes"><p>A moving tag such as <code>v7</code> follows the action's releases; an exact release such as <code>v10.4.0</code> is safer, and a full commit id is the strictest pin. The course pins setup-uv to an exact release.</p></aside>
+</section>
+
+<section class="slide" id="locked" data-lo="LO6" data-minutes="3" data-n="26" data-session="3">
+  <div class="kicker">The environment</div>
+  <h2>CI installs exactly what the lock file says, and stops if it is stale</h2>
+  <ul class="bullets">
+    <li><code>uv sync --locked</code>: the versions in <code>uv.lock</code>, or an error if <code>pyproject.toml</code> changed without <code>uv lock</code></li>
+    <li>So a test that passes in CI passed with the versions everyone uses</li>
+  </ul>
+  <aside class="notes"><p>The common first red run: someone changed <code>pyproject.toml</code> and forgot to commit the new lock. The error message says so.</p></aside>
+</section>
+
+<section class="slide" id="red-log" data-lo="LO6" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">Reading a red run</div>
+  <h2>Read a failing run from the bottom up</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>1 · The summary</b>which tests failed</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>2 · Their names</b>which rule broke</div>
+    <div class="arrow">→</div><div class="step c-teal"><b>3 · The diff</b>which line of the change</div>
+  </div>
+  <p class="lead mt">Tests named after rules turn a red run into a pointer. Then fix the code, not the test.</p>
+  <aside class="notes"><p>Day 2's naming pays off here. In the kit store, a red run listing <code>K1-bottom-of-L</code> points straight at the M to L boundary.</p></aside>
+</section>
+
+<section class="slide" id="required-checks" data-lo="LO6" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Blocking</div>
+  <h2>A required check blocks the merge until it is green</h2>
+  <ul class="bullets">
+    <li>The repository's settings make the workflow a required status check on the main branch</li>
+    <li>A red run cannot be merged, by anyone</li>
+    <li>With review, that gives two separate guards: a person and the tests</li>
+  </ul>
+  <aside class="notes"><p>Branch protection is a setting of the hosting service; participants set it on their capstone repository. It also enforces the review rule: no merge without an approval from someone other than the author.</p></aside>
+</section>
+
+<section class="slide" id="local-runner" data-lo="LO6" data-minutes="2" data-n="29" data-session="3">
+  <div class="kicker">In the lab</div>
+  <h2>The lab runs the workflow with a local runner, on a fresh clone</h2>
+  <ul class="bullets">
+    <li>Same file, same steps, same clean start; no account needed</li>
+    <li>The capstone runs it on a hosted service, on your own repository</li>
+  </ul>
+  <aside class="notes"><p><code>labs/kit/ci_local.py</code> is a stand-in: it treats the checkout and setup-uv actions as given and runs the <code>run</code> lines. It has no containers or secrets.</p></aside>
+</section>
+
+<section class="slide" id="check-ci" data-lo="LO6" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why did CI fail when the tests pass on the laptop?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-ci-q1">
+    <p class="lead">The kit store's tests pass locally. CI fails at <code>uv sync --locked</code> with a message that the lock file needs to be updated.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">pyproject.toml changed and the new uv.lock was not committed</div>
+      <div class="opt" data-why="A failing test would fail at the test step, after the environment was installed" data-k="B">One of the tests fails only on Linux</div>
+      <div class="opt" data-why="Removing --locked would hide the mismatch, not fix it" data-k="C">The flag --locked is wrong and should be removed from the workflow</div>
+      <div class="opt" data-why="The checkout step succeeded; the failure is in the install step" data-k="D">The checkout action could not find the code</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>--locked</code> refuses a lock file that does not match <code>pyproject.toml</code>; run <code>uv lock</code> and commit it.</div>
+  </div>
+  <aside class="notes"><p>Answer: the uncommitted lock. Then into Lab 4.3.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-3" data-auto="lab" data-lab="4.3" data-label="Lab 4.3" data-n="31" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.3 · 35 min</div><h2>Package, document and install the library, with tests in CI (part 3 of 3)</h2><p class="lead small">Write a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix</p><a class="nb" href="../labs/D4_3_ci.html">D4_3_ci.html</a></div><ul class="checklist"><li>Start the lab and read the workflow skeleton <span class="min">3 min</span></li><li>Write .github/workflows/tests.yml <span class="min">9 min</span></li><li>Run it with the local runner on main <span class="min">5 min</span></li><li>Run it on the seeded-regression branch and read the red log <span class="min">6 min</span></li><li>Fix the regression on that branch and run it again <span class="min">7 min</span></li><li>Run the check <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Add a step that fails when coverage falls below the level you have now</li></ul></div>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a workflow key; the workflow is the participant's.</p><p>The seeded-regression branch is a colleague's "simplification"; do not say what it breaks. Watch for participants editing tests to make the branch green, and for running the runner before committing. The check runs the runner three times and takes about a minute.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="32">
+  <div class="kicker">Session 4</div>
+  <h1>Semantic versioning, change log and release</h1>
+  <ul class="bullets outcomes"><li>Choose the next version with semantic versioning</li><li>Write a change log entry for users</li><li>Tag a release that CI has checked</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="semver" data-lo="LO6" data-minutes="4" data-n="33" data-session="4">
+  <div class="kicker">Semantic versioning</div>
+  <h2>A version number is a promise about what still works</h2>
+  <div class="cols cols-3">
+    <div class="card c-coral"><h4>MAJOR</h4><p class="small mb0">Something that worked before may break: a removed function, a new required argument.</p></div>
+    <div class="card c-amber"><h4>MINOR</h4><p class="small mb0">Something new; everything that worked still works.</p></div>
+    <div class="card c-teal"><h4>PATCH</h4><p class="small mb0">A fix; nothing new, nothing broken.</p></div>
+  </div>
+  <aside class="notes"><p>shiftplan 2.1.0 to 3.0.0 if <code>shift_minutes</code> starts requiring a time zone; to 2.2.0 if it gains a new format; to 2.1.1 if it stops accepting 70 minutes as the rule always said.</p></aside>
+</section>
+
+<section class="slide" id="zero-and-one" data-lo="LO6" data-minutes="3" data-n="34" data-session="4">
+  <div class="kicker">Before 1.0.0</div>
+  <h2>Versions 0.x promise nothing; 1.0.0 starts the promise</h2>
+  <ul class="bullets">
+    <li>Under 1.0.0 anything may change in any release</li>
+    <li>1.0.0 says: the public functions now keep their behaviour until 2.0.0</li>
+    <li>Choose it when users rely on the code, not when it is "finished"</li>
+  </ul>
+  <aside class="notes"><p>Semantic Versioning 2.0.0, items 4 and 5. Ask the room whether a library used every night by an organiser is still a 0.x library.</p></aside>
+</section>
+
+<section class="slide" id="changelog" data-lo="LO6" data-minutes="4" data-n="35" data-session="4">
+  <div class="kicker">Change log</div>
+  <h2>A change log tells users what changed for them, version by version</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>One dated entry per version, newest first</li>
+      <li>Grouped: Added, Changed, Deprecated, Removed, Fixed, Security</li>
+      <li>In the user's words, not a list of commits</li>
+    </ul>
+    <div class="card c-navy"><h4>shiftplan 2.1.1</h4><p class="small mb0"><b>Fixed:</b> a shift written with more than 59 minutes, such as "1h 70m", is refused, as rule S2 says.</p></div>
+  </div>
+  <aside class="notes"><p>The format is Keep a Changelog. A commit list says what developers did; a change log says what users get.</p></aside>
+</section>
+
+<section class="slide" id="one-version" data-lo="LO6" data-minutes="3" data-n="36" data-session="4">
+  <div class="kicker">Consistency</div>
+  <h2>The version in pyproject.toml, in the code and in the tag must agree</h2>
+  <ul class="bullets">
+    <li><code>pyproject.toml</code> names the wheel; <code>__version__</code> is what users print</li>
+    <li>Change both in one commit, then <code>uv lock</code>, which records the project's version too</li>
+  </ul>
+  <aside class="notes"><p>Some projects read the version from one place only; a small library can keep two and let a check compare them, as the lab's check does.</p></aside>
+</section>
+
+<section class="slide" id="tag" data-lo="LO6" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">Releasing</div>
+  <h2>Tag the release on a commit that CI has passed</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">git tag -a v2.1.1 -m <span class="hljs-string">&quot;shiftplan 2.1.1&quot;</span></code></pre>
+  <ul class="bullets mt">
+    <li>An annotated tag records who tagged, when, and a message</li>
+    <li>On a hosted service, the tag becomes the release users download</li>
+  </ul>
+  <aside class="notes"><p>Tag after the green run, never before. Tags are pushed separately (<code>git push origin v2.1.1</code>) on the capstone repository.</p></aside>
+</section>
+
+<section class="slide" id="capstone-brief" data-lo="LO6" data-minutes="4" data-n="38" data-session="4">
+  <div class="kicker">Capstone</div>
+  <h2>The capstone: a tested, reviewed and documented release, with CI on every change</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The course library or a small utility of your choice</li>
+      <li>A public repository with CI on a hosted service</li>
+      <li>At least one change merged through a reviewed pull request</li>
+      <li>A README, reference pages, a change log, a tagged release</li>
+    </ul>
+    <div class="card c-teal"><h4>AI-full</h4><p class="small mb0">Generated code is allowed. It must pass review, and you must explain any line of it in the defence.</p></div>
+  </div>
+  <aside class="notes"><p>The rubric (35% of the course) has six parts: tests 25, CI 20, review 15, documentation with the known limits 20, package and release 15, responsible fixtures 5. Submission: the link to the public repository with the tag and its CI history.</p></aside>
+</section>
+
+<section class="slide" id="defence" data-lo="LO6" data-minutes="2" data-n="39" data-session="4">
+  <div class="kicker">The defence</div>
+  <h2>In the defence you write a failing test for a reported defect, then fix it</h2>
+  <ul class="bullets">
+    <li>Five minutes, on your own code; then three minutes of questions</li>
+    <li>The same habit as Day 2: red first, then the fix</li>
+  </ul>
+  <aside class="notes"><p>The assessor reports a defect in the participant's release; the participant writes the failing test and the fix live. The defects are the assessor's and are not published. The questions cover any generated code in the repository.</p></aside>
+</section>
+
+<section class="slide" id="check-version" data-lo="LO6" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which version comes after shiftplan 2.1.0?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-version-q1">
+    <p class="lead">The release fixes one defect and makes <code>shift_day</code> a required argument of <code>can_volunteer</code>, which had a default before.</p>
+    <div class="opts">
+      <div class="opt" data-why="A patch promises nothing breaks; callers without the argument now fail" data-k="A">2.1.1</div>
+      <div class="opt" data-why="A minor version promises existing calls keep working; they do not" data-k="B">2.2.0</div>
+      <div class="opt" data-ok data-k="C">3.0.0</div>
+      <div class="opt" data-why="The number of changes does not set the version; what breaks does" data-k="D">2.1.2, one step per change</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A new required argument breaks callers that left it out: a major change, whatever else the release holds.</div>
+  </div>
+  <aside class="notes"><p>Answer: 3.0.0. Then into Lab 4.4, where the same reasoning applies to regtidy.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-4" data-auto="lab" data-lab="4.4" data-label="Lab 4.4" data-n="41" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.4 · 30 min</div><h2>Addition: a tagged release</h2><p class="lead small">Addition to the entry's labs: choose the next version by semantic versioning, write the change log, tag the release once the local CI passes, and plan the capstone</p><a class="nb" href="../labs/D4_4_release.html">D4_4_release.html</a></div><ul class="checklist"><li>Start the lab and list the changes since 0.3.0 <span class="min">5 min</span></li><li>Choose the version number and say why <span class="min">4 min</span></li><li>Write CHANGELOG.md <span class="min">7 min</span></li><li>Set the version, run the local CI and tag the release <span class="min">8 min</span></li><li>Write your capstone plan <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Write the release note that a colleague at the registration desk would read</li></ul></div>
+  <aside class="notes"><p>This lab is an addition to the entry's lab lines. AI-tutor for feedback on the change log; the capstone plan is the participant's own.</p><p>Watch for the version changed in one place only, a lightweight tag, and a change log copied from <code>git log</code>. Collect the capstone plans before the end of the day.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="42" data-session="4">
+  <div class="kicker">Day 4 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Test what users install</h4><p class="small mb0">A fresh environment, the wheel, and the tests alone.</p></div>
+    <div class="card c-coral"><h4>Docs that run</h4><p class="small mb0">A quick start a stranger follows and limits stated plainly.</p></div>
+    <div class="card c-purple"><h4>Green before the tag</h4><p class="small mb0">CI on every change, and a version that keeps its promise.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which of the four days' habits each participant will take into their own work first.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="2" data-n="43" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Capstone day: your release and its defence</h2>
+  <p class="lead">Before then (about two hours, guided): create your public repository, push your library with its workflow, and open your first pull request for a peer to review.</p>
+  <aside class="notes"><p>The capstone repository work is part of the guided self-study minutes. Remind participants that the supervised test-design check is done without assistance.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"deck":{"id":"day4","kind":"day","day":4,"label":"Day 4","title":"Documenting and releasing","prev":"day3.html","next":"capstone.html","md":"day4.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Building and installing a package","slide":"s1","outcomes":["Declare a build backend in pyproject.toml","Build a wheel and read what is inside","Test the installed package, not the source folder"],"minutes":60,"lab":{"id":"4.1","title":"Package, document and install the library, with tests in CI (part 1 of 3)","minutes":35,"href":"../labs/D4_1_build_and_install.html"}},{"n":2,"label":"Session 2","title":"README, docstrings and reference pages","slide":"s2","outcomes":["Write a README with a quick start a stranger can follow","Write docstrings that state what a function promises","Generate reference pages from docstrings with pdoc"],"minutes":60,"lab":{"id":"4.2","title":"Package, document and install the library, with tests in CI (part 2 of 3)","minutes":35,"href":"../labs/D4_2_readme_and_reference.html"}},{"n":3,"label":"Session 3","title":"Tests in CI on each pull request","slide":"s3","outcomes":["Write a CI workflow that installs the locked environment and runs the tests","Read a failing run and find the change that broke it","Explain why CI starts from a clean checkout"],"minutes":60,"lab":{"id":"4.3","title":"Package, document and install the library, with tests in CI (part 3 of 3)","minutes":35,"href":"../labs/D4_3_ci.html"}},{"n":4,"label":"Session 4","title":"Semantic versioning, change log and release","slide":"s4","outcomes":["Choose the next version with semantic versioning","Write a change log entry for users","Tag a release that CI has checked"],"minutes":60,"lab":{"id":"4.4","title":"Addition: a tagged release","minutes":30,"href":"../labs/D4_4_release.html"}}],"slides":[{"id":"title","n":1,"title":"Documenting and releasing","kind":"title","session":0,"hash":"f94d8941","md":"#### [day4#title] Documenting and releasing\n\n*SDAIA Academy · Software Testing, Code Review and Documentation*\n\nDay 4: A README a stranger can follow, a package that installs, checks on every change and a release\n\nData & AI Foundations Track · 4 teaching days + capstone day · 4 sessions · 4 labs · FND-PRG-104","notes":"Collect the notes from the evening task: where each participant got stuck following a stranger's README. Keep them for Session 2.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"Documenting and releasing","kind":"content","session":0,"hash":"8db9ebd9","md":"#### [day4#agenda] Documenting and releasing\n\n*Today*\n\n- **Session 1 · Building and installing a package**: A package is proven by installing it in a fresh environment and testing what was installed\n- **Session 2 · README, docstrings and reference pages**: A README answers a stranger's first five questions; reference pages come from the docstrings\n- **Session 3 · Tests in CI on each pull request**: A workflow runs the same checks on every change, on a clean machine, and blocks the change that breaks them\n- **Session 4 · Semantic versioning, change log and release**: A version number is a promise about compatibility; the change log says what changed for whom","notes":"Today the library leaves the volunteers' laptops: a package that installs anywhere, a README a stranger can follow, checks on every change, and a first release. The capstone brief closes the day.","minutes":1,"lo":[]},{"id":"review-day3","n":3,"title":"Which change makes the volunteer desk's test reliable?","kind":"quiz","session":0,"hash":"de7713ea","md":"#### [day4#review-day3] Which change makes the volunteer desk's test reliable?\n\n*Review of Day 3*\n\n**Question:** A test of `roster_for_week()` fails every Sunday: the function reads today's date to find \"this week\".\n\n- A. Skip the test on Sundays\n- B. Rerun the test when it fails\n- C. Pass the week's first day in as an argument, and test with a fixed day\n- D. Compute the expected roster inside the test from the same clock the code reads","notes":"Answer: pass the day in. The same move as `age_category` in Lab 3.1.","minutes":3,"lo":["LO3","LO4"]},{"id":"s1","n":4,"title":"Building and installing a package","kind":"section","session":1,"hash":"31f8c799","md":"#### [day4#s1] Building and installing a package\n\n*Session 1*\n\n- Declare a build backend in pyproject.toml\n- Build a wheel and read what is inside\n- Test the installed package, not the source folder","notes":"","minutes":1,"lo":["LO5"]},{"id":"why-package","n":5,"title":"Until it is a package, the code works only from the folder it was written in","kind":"content","session":1,"hash":"96703214","md":"#### [day4#why-package] Until it is a package, the code works only from the folder it was written in\n\n*Packaging*\n\n- Tests that import from `src/` test the folder, not what a user gets\n- Another project cannot depend on a folder on someone's laptop\n- A package has a name, a version and a list of what it needs\n\n- **The volunteer desk.** Its `shiftplan` scripts are copied from laptop to laptop; nobody knows which copy is current.","notes":"Ask who has received code as a zip file or a copied folder. That is the problem a package solves: one built file with a version, installed the same way everywhere.","minutes":4,"lo":["LO5"]},{"id":"pyproject-parts","n":6,"title":"One file describes the project, how to build it and what it needs","kind":"content","session":1,"hash":"04db3376","md":"#### [day4#pyproject-parts] One file describes the project, how to build it and what it needs\n\n*pyproject.toml*\n\n- **[project].** Name, version, description, the Python it needs, its dependencies. The standard metadata.\n- **[build-system].** The build backend that turns the source into a wheel, and its version range.\n- **[dependency-groups].** What developers need and users do not: pytest, coverage, pdoc.","notes":"The metadata format is a Python packaging standard, so any build tool reads it. The `[tool.*]` tables belong to single tools (uv, pytest).","minutes":3,"lo":["LO5"]},{"id":"wheel","n":7,"title":"A build turns the source into a wheel: one file, ready to install","kind":"content","session":1,"hash":"6eca9110","md":"#### [day4#wheel] A build turns the source into a wheel: one file, ready to install\n\n*Building*\n\n- **shiftplan-2.1.0-py3-none-any.whl.** A zip of the package's modules and a `.dist-info` folder: name, version, dependencies, and a list of every file with its hash.\n\n- No tests, no data, no lock file inside\n- `py3-none-any`: pure Python, any system\n- The source archive (`.tar.gz`) is built beside it","notes":"Open a wheel as a zip in the lab (`python -m zipfile -l`). `uv build` and `python -m build` both read the same `[build-system]` table.","minutes":4,"lo":["LO5"]},{"id":"test-installed","n":8,"title":"Test what was installed, in an environment that has nothing else","kind":"content","session":1,"hash":"2bbf888d","md":"#### [day4#test-installed] Test what was installed, in an environment that has nothing else\n\n*Proving it*\n\n1. **1 · Build** the wheel\n2. **2 · Fresh environment** the wheel and pytest only\n3. **3 · Tests alone** in a folder without `src/`\n\n> **Look before you trust.** Print `shiftplan.__file__`: it must point into `site-packages`.","notes":"Press once per step. A module left out of the wheel passes every test run from the source folder and fails for every user: only this setup shows it.","minutes":3,"lo":["LO5"]},{"id":"lock-recap","n":9,"title":"The lock file pins every version; change pyproject.toml, then run uv lock","kind":"content","session":1,"hash":"b160f9a4","md":"#### [day4#lock-recap] The lock file pins every version; change pyproject.toml, then run uv lock\n\n*Recap from FND-PRG-102*","notes":"Two minutes: FND-PRG-102 taught lock files. Today it matters because CI installs with `--locked`, which fails on a stale lock.","minutes":2,"lo":["LO5"]},{"id":"check-package","n":10,"title":"What does the passing run prove?","kind":"quiz","session":1,"hash":"5728adf5","md":"#### [day4#check-package] What does the passing run prove?\n\n*Checkpoint*\n\n**Question:** The volunteer desk builds a `shiftplan` wheel, then runs `pytest` in the project folder, where `pytest` adds `src/` to the import path. All tests pass.\n\n- A. That the wheel installs and works\n- B. That the source code passes; nothing about the wheel\n- C. That users can install the package with pip\n- D. That the build checked the tests","notes":"Answer: only the source passes. Lab 4.1's check installs the wheel in a fresh environment and runs your tests there.","minutes":3,"lo":["LO5"]},{"id":"lab-4-1","n":11,"title":"Package, document and install the library, with tests in CI (part 1 of 3)","kind":"lab","session":1,"hash":"4d4fe807","md":"#### [day4#lab-4-1] Package, document and install the library, with tests in CI (part 1 of 3)\n\nLab 4.1 · 35 min\n\nDeclare a build backend, build a wheel, install it in a fresh environment and run the tests against the installed package rather than the source folder\n\n[D4_1_build_and_install.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D4_1_build_and_install.html)\n\n- [ ] Start the lab and read pyproject.toml (3 min)\n- [ ] Add the build system and build with uv build (7 min)\n- [ ] Look inside the wheel (5 min)\n- [ ] Install it in a fresh environment (8 min)\n- [ ] Run the tests against the installed package, then the check (12 min)\n- [ ] ✱ Stretch: Build with python -m build as well and compare the two wheels","notes":"AI-tutor: an assistant may explain a build error. The first `uv build` fetches the build backend from the package index, so check the room's network first.\n\nWatch for `pythonpath = [\"src\"]` left in place and for `dist/` committed. Anyone behind starts fresh with `lab.py start 4.1`.","minutes":null,"lo":[]},{"id":"s2","n":12,"title":"README, docstrings and reference pages","kind":"section","session":2,"hash":"992d0e63","md":"#### [day4#s2] README, docstrings and reference pages\n\n*Session 2*\n\n- Write a README with a quick start a stranger can follow\n- Write docstrings that state what a function promises\n- Generate reference pages from docstrings with pdoc","notes":"","minutes":1,"lo":["LO5"]},{"id":"five-questions","n":13,"title":"A README answers a stranger's first five questions","kind":"content","session":2,"hash":"c2c26a4e","md":"#### [day4#five-questions] A README answers a stranger's first five questions\n\n*README*\n\n- **What** is it, and is it for me?\n- **How** do I install it?\n- **Show me**: the smallest thing that works\n- **How** do I check it works here: the tests\n- **What** does it not do?\n\n- **From last night.** Where you got stuck in a stranger's README is usually one of these five, missing or out of date.","notes":"Go round the room with the evening notes: map each one to a question. Most are \"how do I install\" and \"show me\".","minutes":3,"lo":["LO5"]},{"id":"quick-start","n":14,"title":"A quick start runs exactly as written, and shows what you should see","kind":"content","session":2,"hash":"7b7a17bf","md":"#### [day4#quick-start] A quick start runs exactly as written, and shows what you should see\n\n*Quick start*\n\n```python\n# file: README.md (shiftplan)\nfrom shiftplan import shift_minutes\n\nprint(shift_minutes(\"2h 30m\"))      # 150\n```\n\n- Copy, paste, run: no edits, no files the reader does not have\n- The output comes from running it, not from memory","notes":"Day 1's volunteer shift example as a quick start. Lab 4.2's check runs every Python block of your README in a copy of your folder.","minutes":3,"lo":["LO5"]},{"id":"known-limits","n":15,"title":"Known limits tell users who the code may fail","kind":"content","session":2,"hash":"08f6afbe","md":"#### [day4#known-limits] Known limits tell users who the code may fail\n\n*Responsible documentation*\n\n- Which inputs, writing systems, calendars or formats it does not handle\n- What happens then: refused with a message, or silently wrong\n- Written for the people affected, not only for developers","notes":"The responsible-use thread again: documenting known limits. The specification's rules are the source; for the kit store, labels in a third script are not matched, and the README says so.","minutes":3,"lo":["LO5"]},{"id":"docstring-promise","n":16,"title":"A docstring states what the function promises","kind":"content","session":2,"hash":"3ec9f24a","md":"#### [day4#docstring-promise] A docstring states what the function promises\n\n*Docstrings*\n\n```python\n# file: shiftplan/shifts.py\ndef shift_minutes(text: str) -> int:\n    \"\"\"Length of a volunteer shift written \"2h 30m\", \"2h\" or \"45m\", in minutes.\n\n    Hours and minutes, either one or both, in that order (S1); minutes 0 to 59 (S2);\n    at most 12 hours (S3). Anything else raises ValueError (S4).\n    \"\"\"\n```\n\nWhat goes in, what comes out, what raises, which rules: enough to use it without reading the body.","notes":"Type hints say the types; the docstring says the meaning. Ask: which line of this docstring would a test check?","minutes":4,"lo":["LO5"]},{"id":"pdoc","n":17,"title":"Reference pages are generated from the docstrings, never written by hand","kind":"content","session":2,"hash":"fd4cbf7e","md":"#### [day4#pdoc] Reference pages are generated from the docstrings, never written by hand\n\n*Reference pages*\n\n- `uv run pdoc shiftplan -o docs/reference`: one page per module, with signatures\n- Change a docstring, regenerate, and the pages agree with the code again\n- Generated files are built, not committed","notes":"Sphinx is the other common generator in the entry's tool list; pdoc needs no configuration, which suits a small library.","minutes":3,"lo":["LO5"]},{"id":"docs-drift","n":18,"title":"Documentation that nobody runs drifts away from the code","kind":"content","session":2,"hash":"c071e299","md":"#### [day4#docs-drift] Documentation that nobody runs drifts away from the code\n\n*What goes wrong*\n\n> **The trap.** The README's example used last year's function name; nobody noticed until a stranger tried it.\n\n> **The remedy.** Run the examples: a check that executes the README, or doctest for docstring examples.","notes":"The lab's stretch runs a docstring example with doctest.","minutes":2,"lo":["LO5"]},{"id":"peer-test","n":19,"title":"A README is finished when a peer follows it without asking you","kind":"content","session":2,"hash":"5fc13f9c","md":"#### [day4#peer-test] A README is finished when a peer follows it without asking you\n\n*The real test*\n\n- Hand it over and stay silent\n- Note every hesitation: each is a missing sentence\n- Fix the README, not the peer","notes":"This is the evidence for outcome LO5: \"a README a peer follows unaided\". In the lab, pair participants from different tables.","minutes":3,"lo":["LO5"]},{"id":"check-readme","n":20,"title":"Which README section is missing?","kind":"quiz","session":2,"hash":"7cd7dfc3","md":"#### [day4#check-readme] Which README section is missing?\n\n*Checkpoint*\n\n**Question:** The kit store's label matcher README has: what it does, install, a quick start that runs, and how to run the tests. It matches Arabic and Latin labels only.\n\n- A. A longer description\n- B. A list of every function\n- C. How the matcher was written\n- D. Known limits: labels in other scripts are not matched","notes":"Answer: known limits. Then into Lab 4.2.","minutes":3,"lo":["LO5"]},{"id":"lab-4-2","n":21,"title":"Package, document and install the library, with tests in CI (part 2 of 3)","kind":"lab","session":2,"hash":"c3bdb5f9","md":"#### [day4#lab-4-2] Package, document and install the library, with tests in CI (part 2 of 3)\n\nLab 4.2 · 35 min\n\nWrite a README a stranger can follow and reference pages generated from the docstrings with pdoc\n\n[D4_2_readme_and_reference.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D4_2_readme_and_reference.html)\n\n- [ ] Start the lab and read the current README (3 min)\n- [ ] Write the README: what, install, quick start, tests, known limits (12 min)\n- [ ] Check that every public function has a docstring (6 min)\n- [ ] Generate the reference pages with pdoc and open them (6 min)\n- [ ] A peer follows your quick start unaided; run the check (8 min)\n- [ ] ✱ Stretch: Add an example to one docstring and run it as a test with doctest","notes":"AI-off for the first draft of the README; AI-tutor afterwards, for feedback on it. The quick start's output must come from running it.\n\nPair participants across tables for the last step. Watch for quick starts that depend on the author's shell or folder, and for output written from memory.","minutes":null,"lo":[]},{"id":"s3","n":22,"title":"Tests in CI on each pull request","kind":"section","session":3,"hash":"dbed7ca8","md":"#### [day4#s3] Tests in CI on each pull request\n\n*Session 3*\n\n- Write a CI workflow that installs the locked environment and runs the tests\n- Read a failing run and find the change that broke it\n- Explain why CI starts from a clean checkout","notes":"","minutes":1,"lo":["LO6","LO3"]},{"id":"why-ci","n":23,"title":"CI runs the same checks on every change, on a machine that has nothing of yours","kind":"content","session":3,"hash":"9b8136fd","md":"#### [day4#why-ci] CI runs the same checks on every change, on a machine that has nothing of yours\n\n*Continuous integration*\n\n- Every push and every pull request, without anyone remembering to\n- A fresh checkout: no `.venv`, no uncommitted file, no local setting\n- The result sits on the pull request, for the reviewer and the merger\n\n- **\"It works on my machine\".** CI is the second machine, every time.","notes":"Link to Day 3: the reviewer ran the suite by hand. CI makes that automatic and visible to everyone.","minutes":3,"lo":["LO6"]},{"id":"workflow-anatomy","n":24,"title":"A workflow says when to run, on what machine, and which steps","kind":"content","session":3,"hash":"0f57bdd4","md":"#### [day4#workflow-anatomy] A workflow says when to run, on what machine, and which steps\n\n*A workflow file*\n\n```yaml\n# file: .github/workflows/tests.yml (shiftplan)\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.4.0\n      - run: uv sync --locked\n      - run: uv run pytest -q\n```","notes":"Triggers, one job, its steps. GitHub Actions reads `.github/workflows`; Forgejo Actions reads `.forgejo/workflows` and falls back to `.github/workflows`; GitLab CI uses its own `.gitlab-ci.yml` with the same ideas.","minutes":4,"lo":["LO6"]},{"id":"uses-and-run","n":25,"title":"A step either uses an action or runs a command; pin both","kind":"content","session":3,"hash":"d3c53a09","md":"#### [day4#uses-and-run] A step either uses an action or runs a command; pin both\n\n*Steps*\n\n- **uses.** Someone else's packaged step, named with a version: `actions/checkout@v7`. An unpinned action can change under you.\n- **run.** Your commands, the same you type locally. If it fails here, it fails there.","notes":"A moving tag such as `v7` follows the action's releases; an exact release such as `v10.4.0` is safer, and a full commit id is the strictest pin. The course pins setup-uv to an exact release.","minutes":3,"lo":["LO6"]},{"id":"locked","n":26,"title":"CI installs exactly what the lock file says, and stops if it is stale","kind":"content","session":3,"hash":"d2f565b7","md":"#### [day4#locked] CI installs exactly what the lock file says, and stops if it is stale\n\n*The environment*\n\n- `uv sync --locked`: the versions in `uv.lock`, or an error if `pyproject.toml` changed without `uv lock`\n- So a test that passes in CI passed with the versions everyone uses","notes":"The common first red run: someone changed `pyproject.toml` and forgot to commit the new lock. The error message says so.","minutes":3,"lo":["LO6"]},{"id":"red-log","n":27,"title":"Read a failing run from the bottom up","kind":"content","session":3,"hash":"12b832b4","md":"#### [day4#red-log] Read a failing run from the bottom up\n\n*Reading a red run*\n\n1. **1 · The summary** which tests failed\n2. **2 · Their names** which rule broke\n3. **3 · The diff** which line of the change\n\nTests named after rules turn a red run into a pointer. Then fix the code, not the test.","notes":"Day 2's naming pays off here. In the kit store, a red run listing `K1-bottom-of-L` points straight at the M to L boundary.","minutes":3,"lo":["LO6"]},{"id":"required-checks","n":28,"title":"A required check blocks the merge until it is green","kind":"content","session":3,"hash":"6020e421","md":"#### [day4#required-checks] A required check blocks the merge until it is green\n\n*Blocking*\n\n- The repository's settings make the workflow a required status check on the main branch\n- A red run cannot be merged, by anyone\n- With review, that gives two separate guards: a person and the tests","notes":"Branch protection is a setting of the hosting service; participants set it on their capstone repository. It also enforces the review rule: no merge without an approval from someone other than the author.","minutes":3,"lo":["LO6"]},{"id":"local-runner","n":29,"title":"The lab runs the workflow with a local runner, on a fresh clone","kind":"content","session":3,"hash":"05df3612","md":"#### [day4#local-runner] The lab runs the workflow with a local runner, on a fresh clone\n\n*In the lab*\n\n- Same file, same steps, same clean start; no account needed\n- The capstone runs it on a hosted service, on your own repository","notes":"`labs/kit/ci_local.py` is a stand-in: it treats the checkout and setup-uv actions as given and runs the `run` lines. It has no containers or secrets.","minutes":2,"lo":["LO6"]},{"id":"check-ci","n":30,"title":"Why did CI fail when the tests pass on the laptop?","kind":"quiz","session":3,"hash":"3bdd74b7","md":"#### [day4#check-ci] Why did CI fail when the tests pass on the laptop?\n\n*Checkpoint*\n\n**Question:** The kit store's tests pass locally. CI fails at `uv sync --locked` with a message that the lock file needs to be updated.\n\n- A. pyproject.toml changed and the new uv.lock was not committed\n- B. One of the tests fails only on Linux\n- C. The flag --locked is wrong and should be removed from the workflow\n- D. The checkout action could not find the code","notes":"Answer: the uncommitted lock. Then into Lab 4.3.","minutes":3,"lo":["LO6"]},{"id":"lab-4-3","n":31,"title":"Package, document and install the library, with tests in CI (part 3 of 3)","kind":"lab","session":3,"hash":"3a02bace","md":"#### [day4#lab-4-3] Package, document and install the library, with tests in CI (part 3 of 3)\n\nLab 4.3 · 35 min\n\nWrite a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix\n\n[D4_3_ci.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D4_3_ci.html)\n\n- [ ] Start the lab and read the workflow skeleton (3 min)\n- [ ] Write .github/workflows/tests.yml (9 min)\n- [ ] Run it with the local runner on main (5 min)\n- [ ] Run it on the seeded-regression branch and read the red log (6 min)\n- [ ] Fix the regression on that branch and run it again (7 min)\n- [ ] Run the check (5 min)\n- [ ] ✱ Stretch: Add a step that fails when coverage falls below the level you have now","notes":"AI-tutor: an assistant may explain a workflow key; the workflow is the participant's.\n\nThe seeded-regression branch is a colleague's \"simplification\"; do not say what it breaks. Watch for participants editing tests to make the branch green, and for running the runner before committing. The check runs the runner three times and takes about a minute.","minutes":null,"lo":[]},{"id":"s4","n":32,"title":"Semantic versioning, change log and release","kind":"section","session":4,"hash":"b3e13321","md":"#### [day4#s4] Semantic versioning, change log and release\n\n*Session 4*\n\n- Choose the next version with semantic versioning\n- Write a change log entry for users\n- Tag a release that CI has checked","notes":"","minutes":1,"lo":["LO6","LO5"]},{"id":"semver","n":33,"title":"A version number is a promise about what still works","kind":"content","session":4,"hash":"ff510ba5","md":"#### [day4#semver] A version number is a promise about what still works\n\n*Semantic versioning*\n\n- **MAJOR.** Something that worked before may break: a removed function, a new required argument.\n- **MINOR.** Something new; everything that worked still works.\n- **PATCH.** A fix; nothing new, nothing broken.","notes":"shiftplan 2.1.0 to 3.0.0 if `shift_minutes` starts requiring a time zone; to 2.2.0 if it gains a new format; to 2.1.1 if it stops accepting 70 minutes as the rule always said.","minutes":4,"lo":["LO6"]},{"id":"zero-and-one","n":34,"title":"Versions 0.x promise nothing; 1.0.0 starts the promise","kind":"content","session":4,"hash":"1b487c84","md":"#### [day4#zero-and-one] Versions 0.x promise nothing; 1.0.0 starts the promise\n\n*Before 1.0.0*\n\n- Under 1.0.0 anything may change in any release\n- 1.0.0 says: the public functions now keep their behaviour until 2.0.0\n- Choose it when users rely on the code, not when it is \"finished\"","notes":"Semantic Versioning 2.0.0, items 4 and 5. Ask the room whether a library used every night by an organiser is still a 0.x library.","minutes":3,"lo":["LO6"]},{"id":"changelog","n":35,"title":"A change log tells users what changed for them, version by version","kind":"content","session":4,"hash":"042f3546","md":"#### [day4#changelog] A change log tells users what changed for them, version by version\n\n*Change log*\n\n- One dated entry per version, newest first\n- Grouped: Added, Changed, Deprecated, Removed, Fixed, Security\n- In the user's words, not a list of commits\n\n- **shiftplan 2.1.1.** **Fixed:** a shift written with more than 59 minutes, such as \"1h 70m\", is refused, as rule S2 says.","notes":"The format is Keep a Changelog. A commit list says what developers did; a change log says what users get.","minutes":4,"lo":["LO6"]},{"id":"one-version","n":36,"title":"The version in pyproject.toml, in the code and in the tag must agree","kind":"content","session":4,"hash":"07337cb5","md":"#### [day4#one-version] The version in pyproject.toml, in the code and in the tag must agree\n\n*Consistency*\n\n- `pyproject.toml` names the wheel; `__version__` is what users print\n- Change both in one commit, then `uv lock`, which records the project's version too","notes":"Some projects read the version from one place only; a small library can keep two and let a check compare them, as the lab's check does.","minutes":3,"lo":["LO6"]},{"id":"tag","n":37,"title":"Tag the release on a commit that CI has passed","kind":"content","session":4,"hash":"955828d7","md":"#### [day4#tag] Tag the release on a commit that CI has passed\n\n*Releasing*\n\n```bash\n# file: terminal\ngit tag -a v2.1.1 -m \"shiftplan 2.1.1\"\n```\n\n- An annotated tag records who tagged, when, and a message\n- On a hosted service, the tag becomes the release users download","notes":"Tag after the green run, never before. Tags are pushed separately (`git push origin v2.1.1`) on the capstone repository.","minutes":3,"lo":["LO6"]},{"id":"capstone-brief","n":38,"title":"The capstone: a tested, reviewed and documented release, with CI on every change","kind":"content","session":4,"hash":"cbe9947b","md":"#### [day4#capstone-brief] The capstone: a tested, reviewed and documented release, with CI on every change\n\n*Capstone*\n\n- The course library or a small utility of your choice\n- A public repository with CI on a hosted service\n- At least one change merged through a reviewed pull request\n- A README, reference pages, a change log, a tagged release\n\n- **AI-full.** Generated code is allowed. It must pass review, and you must explain any line of it in the defence.","notes":"The rubric (35% of the course) has six parts: tests 25, CI 20, review 15, documentation with the known limits 20, package and release 15, responsible fixtures 5. Submission: the link to the public repository with the tag and its CI history.","minutes":4,"lo":["LO6"]},{"id":"defence","n":39,"title":"In the defence you write a failing test for a reported defect, then fix it","kind":"content","session":4,"hash":"0d778852","md":"#### [day4#defence] In the defence you write a failing test for a reported defect, then fix it\n\n*The defence*\n\n- Five minutes, on your own code; then three minutes of questions\n- The same habit as Day 2: red first, then the fix","notes":"The assessor reports a defect in the participant's release; the participant writes the failing test and the fix live. The defects are the assessor's and are not published. The questions cover any generated code in the repository.","minutes":2,"lo":["LO6"]},{"id":"check-version","n":40,"title":"Which version comes after shiftplan 2.1.0?","kind":"quiz","session":4,"hash":"645b8c2d","md":"#### [day4#check-version] Which version comes after shiftplan 2.1.0?\n\n*Checkpoint*\n\n**Question:** The release fixes one defect and makes `shift_day` a required argument of `can_volunteer`, which had a default before.\n\n- A. 2.1.1\n- B. 2.2.0\n- C. 3.0.0\n- D. 2.1.2, one step per change","notes":"Answer: 3.0.0. Then into Lab 4.4, where the same reasoning applies to regtidy.","minutes":3,"lo":["LO6"]},{"id":"lab-4-4","n":41,"title":"Addition: a tagged release","kind":"lab","session":4,"hash":"054ade71","md":"#### [day4#lab-4-4] Addition: a tagged release\n\nLab 4.4 · 30 min\n\nAddition to the entry's labs: choose the next version by semantic versioning, write the change log, tag the release once the local CI passes, and plan the capstone\n\n[D4_4_release.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D4_4_release.html)\n\n- [ ] Start the lab and list the changes since 0.3.0 (5 min)\n- [ ] Choose the version number and say why (4 min)\n- [ ] Write CHANGELOG.md (7 min)\n- [ ] Set the version, run the local CI and tag the release (8 min)\n- [ ] Write your capstone plan (6 min)\n- [ ] ✱ Stretch: Write the release note that a colleague at the registration desk would read","notes":"This lab is an addition to the entry's lab lines. AI-tutor for feedback on the change log; the capstone plan is the participant's own.\n\nWatch for the version changed in one place only, a lightweight tag, and a change log copied from `git log`. Collect the capstone plans before the end of the day.","minutes":null,"lo":[]},{"id":"wrap-up","n":42,"title":"Three things to keep","kind":"content","session":4,"hash":"f03bf4ca","md":"#### [day4#wrap-up] Three things to keep\n\n*Day 4 · wrap-up*\n\n- **Test what users install.** A fresh environment, the wheel, and the tests alone.\n- **Docs that run.** A quick start a stranger follows and limits stated plainly.\n- **Green before the tag.** CI on every change, and a version that keeps its promise.","notes":"Ask which of the four days' habits each participant will take into their own work first.","minutes":1,"lo":[]},{"id":"next","n":43,"title":"Capstone day: your release and its defence","kind":"content","session":4,"hash":"6515a111","md":"#### [day4#next] Capstone day: your release and its defence\n\n*Next*\n\nBefore then (about two hours, guided): create your public repository, push your library with its workflow, and open your first pull request for a peer to review.","notes":"The capstone repository work is part of the guided self-study minutes. Remind participants that the supervised test-design check is done without assistance.","minutes":2,"lo":[]}],"activities":[{"id":"review-day3-q1","slide":"review-day3","type":"single","prompt":"A test of roster_for_week() fails every Sunday: the function reads today's date to find \"this week\".","options":[{"key":"A","text":"Skip the test on Sundays"},{"key":"B","text":"Rerun the test when it fails"},{"key":"C","text":"Pass the week's first day in as an argument, and test with a fixed day"},{"key":"D","text":"Compute the expected roster inside the test from the same clock the code reads"}],"correct":[2],"explanation":"With the day as an argument, the test chooses it, and the answer no longer depends on when the test runs.","misconceptions":["The test still fails on Sundays; it is only hidden","A retry runs on the same Sunday and fails the same way","","The real clock still decides the answer; only the test's expectation moved"],"lo":["LO3"]},{"id":"check-package-q1","slide":"check-package","type":"single","prompt":"The volunteer desk builds a shiftplan wheel, then runs pytest in the project folder, where pytest adds src/ to the import path. All tests pass.","options":[{"key":"A","text":"That the wheel installs and works"},{"key":"B","text":"That the source code passes; nothing about the wheel"},{"key":"C","text":"That users can install the package with pip"},{"key":"D","text":"That the build checked the tests"}],"correct":[1],"explanation":"With src/ on the path, the tests import the folder; the wheel needs its own fresh environment.","misconceptions":["The tests imported the source folder, so the wheel was never used","","The run did not install anything, anywhere","Building does not run the tests, and the tests did not read the wheel"],"lo":["LO5"]},{"id":"check-readme-q1","slide":"check-readme","type":"single","prompt":"The kit store's label matcher README has: what it does, install, a quick start that runs, and how to run the tests. It matches Arabic and Latin labels only.","options":[{"key":"A","text":"A longer description"},{"key":"B","text":"A list of every function"},{"key":"C","text":"How the matcher was written"},{"key":"D","text":"Known limits: labels in other scripts are not matched"}],"correct":[3],"explanation":"Users whose labels the matcher cannot handle need to know before they rely on it.","misconceptions":["The README already says what it does; more description does not tell users where it fails","Reference pages are generated from docstrings, not written into the README","The history of the code does not help a user decide whether it fits",""],"lo":["LO5"]},{"id":"check-ci-q1","slide":"check-ci","type":"single","prompt":"The kit store's tests pass locally. CI fails at uv sync --locked with a message that the lock file needs to be updated.","options":[{"key":"A","text":"pyproject.toml changed and the new uv.lock was not committed"},{"key":"B","text":"One of the tests fails only on Linux"},{"key":"C","text":"The flag --locked is wrong and should be removed from the workflow"},{"key":"D","text":"The checkout action could not find the code"}],"correct":[0],"explanation":"--locked refuses a lock file that does not match pyproject.toml; run uv lock and commit it.","misconceptions":["","A failing test would fail at the test step, after the environment was installed","Removing --locked would hide the mismatch, not fix it","The checkout step succeeded; the failure is in the install step"],"lo":["LO6"]},{"id":"check-version-q1","slide":"check-version","type":"single","prompt":"The release fixes one defect and makes shift_day a required argument of can_volunteer, which had a default before.","options":[{"key":"A","text":"2.1.1"},{"key":"B","text":"2.2.0"},{"key":"C","text":"3.0.0"},{"key":"D","text":"2.1.2, one step per change"}],"correct":[2],"explanation":"A new required argument breaks callers that left it out: a major change, whatever else the release holds.","misconceptions":["A patch promises nothing breaks; callers without the argument now fail","A minor version promises existing calls keep working; they do not","","The number of changes does not set the version; what breaks does"],"lo":["LO6"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day4.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

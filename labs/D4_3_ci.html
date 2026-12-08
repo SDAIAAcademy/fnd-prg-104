@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.3 · Package, document and install the library, with tests in CI (part 3 of 3) · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_3_ci.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.3</span>
+<h1>Package, document and install the library, with tests in CI (part 3 of 3)</h1>
+<p>Write a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix</p>
+<div class="meta"><span>35 minutes</span><span>Day 4</span><span>Session 3: Tests in CI on each pull request</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A CI workflow that installs the locked environment and runs the tests with coverage on every push and pull request; run with the local runner, it fails on a branch carrying a regression and passes once that branch is fixed.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the packaged, documented library, the workflow skeleton <code>.github/workflows/tests.yml</code>, and the branch <code>seeded-regression</code> by Participant B</li>
+    <li>The local runner, <code>labs/kit/ci_local.py</code>: it runs the workflow on a fresh clone of a commit, as a CI service would. No hosted service or account is needed for this lab</li>
+    <li>AI policy: <b>tutor</b>. An assistant may explain a workflow key; the workflow is yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the workflow skeleton <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 4.3       # in the course folder
+cd ../regtidy-labs/4.3/regtidy</code></pre>
+    <p>When does the workflow run? What does each step need from the one before it?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write .github/workflows/tests.yml <span class="min">9 min</span></h3>
+    <p>Replace each TODO with a step: install uv with <code>astral-sh/setup-uv</code> pinned to a version, install the environment with <code>uv sync --locked</code>, run the tests with branch coverage, report the coverage. Commit it on <code>main</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run it with the local runner on main <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy       # in the course folder</code></pre>
+    <p>It reads the workflow as committed on <code>main</code>, clones the commit into a temporary folder, with no <code>.venv</code> and no uncommitted file, and runs your steps. An uncommitted change is not run or tested: commit first. A job that runs no command fails: it checked nothing.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run it on the seeded-regression branch and read the red log <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/ci_local.py ../regtidy-labs/4.3/regtidy --ref seeded-regression</code></pre>
+    <p>Which tests failed, which rules do their names point to, and which line of the branch's change broke them? <code>git diff main...seeded-regression</code> shows the change.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the regression on that branch and run it again <span class="min">7 min</span></h3>
+    <p><code>git switch seeded-regression</code>, fix the code (not the tests), commit, and <code>git switch main</code>. Run the local runner on the branch again: it still uses the workflow committed on <code>main</code>, as a CI service checks a pull request into main.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py check 4.3       # in the course folder</code></pre>
+    <p>The check runs the local runner three times (main, the regression's commit, the fixed branch), so it takes longer than the others: under a minute on the build machine.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a step that fails when coverage falls below the level you have now: <code>uv run coverage report --fail-under=...</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why does the workflow use <code>--locked</code>, and what would happen without it?</li>
+    <li>Which test names told you where to look, before you opened the diff?</li>
+    <li>What does a hosted service add that the local runner does not?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_3/.github/workflows/tests.yml</code>: <code>actions/checkout@v7</code>, <code>astral-sh/setup-uv@v10.4.0</code>, <code>uv sync --locked</code>, <code>uv run coverage run --branch -m pytest -q</code>, <code>uv run coverage report -m</code>. The seeded regression replaces the category bands with a table whose upper ages are inclusive, so 18, 40 and 50 land one category too low; five tests fail, named after rules A1 and A3. The fix restores the comparisons of rule A3.</p>
+    <p>The local runner reads the workflow committed on <code>main</code> and the code from a fresh clone of the commit asked for (the branch was cut before the workflow existed); it treats the two <code>uses</code> steps as provided and runs each line of a <code>run</code> step. It is not a hosted service: whether the same file runs green on GitHub Actions or Forgejo Actions is shown in the capstone, on the participant's own repository. GitHub reads <code>.github/workflows</code>; Forgejo Actions reads <code>.forgejo/workflows</code> and falls back to <code>.github/workflows</code>.</p>
+    <p>Traps: editing the tests to make the branch pass; running the runner before committing; an unpinned action.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_2_readme_and_reference.html" rel="prev">← Previous lab</a><a href="D4_4_release.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"4.3","title":"Package, document and install the library, with tests in CI (part 3 of 3)","summary":"Write a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix","minutes":35,"day":4,"unit":"Day 4","session":3,"deck":"../slides/day4.html#lab-4-3","prev":"D4_2_readme_and_reference.html","next":"D4_4_release.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

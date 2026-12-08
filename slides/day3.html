@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Isolating and reviewing · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Testing, Code Review and Documentation" data-track="foundations" data-day="Day 3">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Testing, Code Review and Documentation</div>
+  <h1>Isolating and reviewing</h1>
+  <p class="lead mt">Day 3: Test doubles for files, the clock and the network, then reviews that find real issues</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>FND-PRG-104</span></div>
+  <aside class="notes"><p>Collect the lists from the evening task: every place in <code>regtidy</code> that touches a file, the clock or the network. Keep them for Lab 3.1, which starts from that list.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Isolating and reviewing</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Test doubles for files and the clock</b><small>A test that touches a real file or reads today's date can fail for reasons that are not defects</small></div></div><div class="item"><div><b>Session 2 · Test doubles for the network</b><small>Unit tests replace the network with a stub; integration tests talk to a fake of the real service</small></div></div><div class="item"><div><b>Session 3 · Checklists and small pull requests</b><small>A review checks correctness, tests, readability and security, one small change at a time, and every comment carries a fix</small></div></div><div class="item"><div><b>Session 4 · Code drafted with an assistant</b><small>Code drafted with an assistant meets the same checklist and needs a reader who can explain every line</small></div></div></div>
+  <aside class="notes"><p>Morning: tests that do not depend on the world outside the code. Afternoon: reading other people's changes, including one drafted with an assistant.</p></aside>
+</section>
+
+<section class="slide" id="review-day2" data-lo="LO2 LO3" data-minutes="3" data-n="3">
+  <div class="kicker">Review of Day 2</div>
+  <h2>Which case is missing from the volunteer desk's tests?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="review-day2-q1">
+    <p class="lead">Rule S5: a volunteer must be 16 or older on the day of the shift. The tests cover 15, 30 and 70.</p>
+    <div class="opts">
+      <div class="opt" data-why="Another case inside a partition adds nothing the 30 does not show" data-k="A">40</div>
+      <div class="opt" data-ok data-k="B">16</div>
+      <div class="opt" data-why="0 is inside the refused partition that 15 already covers" data-k="C">0</div>
+      <div class="opt" data-why="A parametrised version of the same three cases still lacks the boundary" data-k="D">The same three cases, parametrised</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The edge lies between 15 and 16; 15 tests one side, and only 16 tests the other.</div>
+  </div>
+  <aside class="notes"><p>Answer: 16. Bridge: rule S5 says "on the day of the shift". Which day is that in a test that runs next year? That is Session 1.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Test doubles for files and the clock</h1>
+  <ul class="bullets outcomes"><li>Write file tests in a temporary folder</li><li>Take the clock out of a function by passing the day in</li><li>Name the kinds of test double: stub, fake, mock</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="outside-world" data-lo="LO3" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Why tests fail for no reason</div>
+  <h2>A test that touches the world outside the code can fail when nothing is wrong</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Files</h4><p class="small mb0">A file left by the last run, a folder that is not there on the build machine, two runs writing the same path.</p></div>
+    <div class="card c-cyan"><h4>The clock</h4><p class="small mb0">An age, a deadline or "this week" that changes answer on the day the test runs.</p></div>
+    <div class="card c-purple"><h4>The network</h4><p class="small mb0">A service that is slow, down, rate-limited, or answers with someone else's data.</p></div>
+  </div>
+  <aside class="notes"><p>A test that sometimes fails is worse than none: people learn to rerun it, then to ignore it. Ask the room for the list from last night: which kind came up most?</p></aside>
+</section>
+
+<section class="slide" id="tmp-path" data-lo="LO3" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">Files</div>
+  <h2>Each test writes its own small file in its own temporary folder</h2>
+  <pre class="code" data-file="test_stock_file.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_stock_file_with_a_byte_order_mark</span>(<span class="hljs-params">tmp_path</span>):
+    path = tmp_path / <span class="hljs-string">&quot;stock.csv&quot;</span>
+    path.write_text(<span class="hljs-string">&quot;item,count\nbottle,12\n&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8-sig&quot;</span>)
+    <span class="hljs-keyword">assert</span> read_stock(path) == {<span class="hljs-string">&quot;bottle&quot;</span>: <span class="hljs-number">12</span>}</code></pre>
+  <ul class="bullets mt">
+    <li><code>tmp_path</code> is new for every test and kept out of your project</li>
+    <li>The file holds exactly the rows the case needs, so a reader sees the input</li>
+  </ul>
+  <aside class="notes"><p>The kit store's stock file is the parallel example. pytest keeps the last few runs' temporary folders for inspection and removes older ones. Never write test files into <code>data/</code> or the working folder.</p></aside>
+</section>
+
+<section class="slide" id="clock-as-argument" data-lo="LO3" data-minutes="4" data-n="7" data-session="1">
+  <div class="kicker">The clock</div>
+  <h2>Take the clock out: pass the day in</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Hidden clock</h4><pre class="code s"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">can_volunteer</span>(<span class="hljs-params">birth</span>):
+    <span class="hljs-keyword">return</span> age_on(birth, date.today()) &gt;= <span class="hljs-number">16</span></code></pre><p class="small mb0">The answer changes on someone's birthday, with no change of code.</p></div>
+    <div class="card c-teal"><h4>Day passed in</h4><pre class="code s"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">can_volunteer</span>(<span class="hljs-params">birth, shift_day</span>):
+    <span class="hljs-keyword">return</span> age_on(birth, shift_day) &gt;= <span class="hljs-number">16</span></code></pre><p class="small mb0">The test chooses the day, and so does the caller.</p></div>
+  </div>
+  <p class="lead mt">The rule said "on the day of the shift" all along; the code now says it too.</p>
+  <aside class="notes"><p>Making the argument required, with no default, finds every caller: each one fails until it passes the day. A test that uses a day years away from today catches a version that quietly reads the clock again.</p></aside>
+</section>
+
+<section class="slide" id="doubles" data-lo="LO3" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">Test doubles</div>
+  <h2>A test double stands in for something the test should not depend on</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Stub</h4><p class="small mb0">Gives fixed answers. A function that returns one page of stock counts.</p></div>
+    <div class="card c-cyan"><h4>Fake</h4><p class="small mb0">A working, simpler version: an HTTP server on your own computer that follows the real contract.</p></div>
+    <div class="card c-purple"><h4>Mock</h4><p class="small mb0">Records how it was called, so the test can check the calls. Use sparingly.</p></div>
+  </div>
+  <aside class="notes"><p>Names vary between books; what matters is what the double does. A stand-in that records its calls (like the list of requests in Lab 3.2) is a stub with a memory; that is usually enough.</p></aside>
+</section>
+
+<section class="slide" id="monkeypatch" data-lo="LO3" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">monkeypatch</div>
+  <h2>monkeypatch changes a setting for one test and puts it back</h2>
+  <pre class="code" data-file="test_mailer.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_the_mailer_uses_the_key_from_the_environment</span>(<span class="hljs-params">monkeypatch</span>):
+    monkeypatch.setenv(<span class="hljs-string">&quot;KITSTORE_MAIL_KEY&quot;</span>, <span class="hljs-string">&quot;fprg104_demo_mail&quot;</span>)
+    <span class="hljs-keyword">assert</span> mail_headers()[<span class="hljs-string">&quot;X-Key&quot;</span>] == <span class="hljs-string">&quot;fprg104_demo_mail&quot;</span></code></pre>
+  <ul class="bullets mt">
+    <li>Environment variables, attributes, dictionary entries: set or removed for one test</li>
+    <li>Undone after the test, even when it fails</li>
+    <li>The value is invented and plainly a test value: never a real key</li>
+  </ul>
+  <aside class="notes"><p>Prefer passing a value in (like the shift day) over patching; patch what you cannot pass, such as an environment variable read deep inside a library.</p></aside>
+</section>
+
+<section class="slide" id="check-clock" data-lo="LO3" data-minutes="3" data-n="10" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test catches a version that reads today's date?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-clock-q1">
+    <p class="lead"><code>can_volunteer(birth, shift_day)</code> should use the shift day. A later edit makes it use <code>date.today()</code> again.</p>
+    <div class="opts">
+      <div class="opt" data-why="Whoever is 16 next week is almost always 16 today as well, so both versions agree" data-k="A">A shift next week, for a volunteer who is 30 years old</div>
+      <div class="opt" data-why="Checking the type of the answer does not depend on which day was used" data-k="B">A test that the answer is a bool</div>
+      <div class="opt" data-why="Running the same test twice on one day gives the same answer both times" data-k="C">The same test run twice in a row</div>
+      <div class="opt" data-ok data-k="D">A shift in 2040, a volunteer born in 2020</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> On a shift day years away the two versions disagree: 20 on the shift day, so allowed; a child today, so refused.</div>
+  </div>
+  <aside class="notes"><p>Answer: the far shift day. Lab 3.1's check uses exactly this kind of broken copy on <code>age_category</code>.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-label="Lab 3.1" data-n="11" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 35 min</div><h2>Isolate file, clock and network dependencies (part 1 of 2)</h2><p class="lead small">Test the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock</p><a class="nb" href="../labs/D3_1_files_and_clock.html">D3_1_files_and_clock.html</a></div><ul class="checklist"><li>Find every place the code touches a file or the clock <span class="min">5 min</span></li><li>Test read_registrations with and without a byte-order mark <span class="min">7 min</span></li><li>Test clean_file in a temporary folder, rejected rows included <span class="min">8 min</span></li><li>Make the race day a required argument and update the callers <span class="min">8 min</span></li><li>Run the suite and the check <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Write the clock test with monkeypatch instead of an argument, and say which design you would keep</li></ul></div>
+  <aside class="notes"><p>AI-off for the first file test and the first clock test; AI-tutor afterwards.</p><p>Watch for test files written into <code>data/</code>, and for a default <code>event_day=None</code> kept "for convenience". When the default goes, several tests fail at once: that is the point, so let participants read the failures before helping. Anyone behind starts fresh with <code>lab.py start 3.1</code>; no lab needs another's result.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="12">
+  <div class="kicker">Session 2</div>
+  <h1>Test doubles for the network</h1>
+  <ul class="bullets outcomes"><li>Unit-test code that calls a web service with a stub</li><li>Integration-test it against a fake service that keeps the real contract</li><li>Test retries and errors without waiting</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="network-two-levels" data-lo="LO1 LO3" data-minutes="3" data-n="13" data-session="2">
+  <div class="kicker">The network</div>
+  <h2>Unit tests replace the network; integration tests talk to a fake of the service</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Unit: a stand-in opener</h4><p class="small mb0">No socket at all. Fast, exact, and each answer is chosen by the test, errors included.</p></div>
+    <div class="card c-cyan"><h4>Integration: a fake service</h4><p class="small mb0">Real HTTP on 127.0.0.1. Shows that requests, headers and pages fit together.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Never in a test.</b> The real service: it is slow, it can be down, and it holds real data.</div>
+  <aside class="notes"><p>Link to Day 1's test levels. The kit store's stock service is today's parallel example; the lab uses the timing contractor's results service through a fake in the kit.</p></aside>
+</section>
+
+<section class="slide" id="stand-in-opener" data-lo="LO3" data-minutes="4" data-n="14" data-session="2">
+  <div class="kicker">Passing the network in</div>
+  <h2>A function that takes its opener can be tested without a network</h2>
+  <pre class="code s" data-file="stock.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">stock_level</span>(<span class="hljs-params">item, base_url, opener=urllib.request.urlopen, sleep=time.sleep</span>):
+    <span class="hljs-keyword">for</span> attempt <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>):
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-keyword">with</span> opener(<span class="hljs-string">f&quot;<span class="hljs-subst">{base_url}</span>/stock/<span class="hljs-subst">{item}</span>&quot;</span>, timeout=<span class="hljs-number">5</span>) <span class="hljs-keyword">as</span> answer:
+                <span class="hljs-keyword">return</span> json.loads(answer.read())[<span class="hljs-string">&quot;count&quot;</span>]
+        <span class="hljs-keyword">except</span> urllib.error.HTTPError <span class="hljs-keyword">as</span> problem:
+            <span class="hljs-keyword">if</span> problem.code == <span class="hljs-number">503</span> <span class="hljs-keyword">and</span> attempt == <span class="hljs-number">1</span>:
+                sleep(<span class="hljs-number">1</span>)
+                <span class="hljs-keyword">continue</span>
+            <span class="hljs-keyword">raise</span></code></pre>
+  <p class="lead mt">The test passes an opener that returns <code>io.BytesIO</code> with the body, or raises the error it wants to see.</p>
+  <aside class="notes"><p>Two seams: <code>opener</code> for the network and <code>sleep</code> for the pause. The defaults keep callers unchanged. This is the kit store's code, not the lab's: the lab's function has its own rules R1 to R5.</p></aside>
+</section>
+
+<section class="slide" id="fake-contract" data-lo="LO3" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">A fake service</div>
+  <h2>A fake is only useful if it keeps the real service's contract</h2>
+  <ul class="bullets">
+    <li>Same paths, same JSON shape, same status codes as the contract says</li>
+    <li>Can be told to fail: the first answer a 503, or a token it expects</li>
+    <li>Counts requests, so a test can check how many were made</li>
+    <li>When the real contract changes, the fake changes first, and the tests show what breaks</li>
+  </ul>
+  <aside class="notes"><p>Open <code>tests/fakes/vendor_t.py</code> in the kit and show <code>serve()</code> and its options; do not run the lab's own cases. The fake uses the standard library only and listens on a free port.</p></aside>
+</section>
+
+<section class="slide" id="no-waiting" data-lo="LO3" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">A real run</div>
+  <h2>A stand-in pause turns a one-second retry into no wait at all</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">1.00s call     test_stock.py::test_retry_waiting_for_real
+2 passed in 1.25s</code></pre>
+  <p class="lead mt">The same retry, tested twice: once with the real <code>time.sleep</code>, once with <code>sleep=pauses.append</code>. Only the first appears in the slowest durations; the second also checks that the pause was one second.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py 3</code>, run with <code>--durations=2</code>; the times are from the build machine and depend on the machine. Fifty such tests with real pauses would add almost a minute.</p></aside>
+</section>
+
+<section class="slide" id="secrets-in-tests" data-lo="LO3 LO4" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Tokens</div>
+  <h2>A token lives in the environment, never in code, tests or logs</h2>
+  <ul class="bullets">
+    <li>Code reads it from an environment variable; no default value</li>
+    <li>Tests set an invented value with <code>monkeypatch.setenv</code>, with a prefix that is plainly a test's</li>
+    <li>Nothing prints it: not the code, not a failing test's message</li>
+  </ul>
+  <aside class="notes"><p>The course's test values start <code>fprg104_demo_</code>, so nobody mistakes them for a real key. FND-PRG-102 covered secret scanning and rotation; here we only make sure tests never need a real token.</p></aside>
+</section>
+
+<section class="slide" id="under-a-minute" data-lo="LO3" data-minutes="2" data-n="18" data-session="2">
+  <div class="kicker">The suite</div>
+  <h2>The whole suite runs on a clean checkout in under a minute</h2>
+  <ul class="bullets">
+    <li>Fast enough to run before every commit and on every pull request</li>
+    <li>No network, no real pauses, no files outside temporary folders</li>
+  </ul>
+  <aside class="notes"><p>This is the evidence asked for outcome LO3. Lab 3.2's check times the suite on the participant's machine and reports the number; the bar is one minute.</p></aside>
+</section>
+
+<section class="slide" id="over-mocking" data-lo="LO3" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">What goes wrong</div>
+  <h2>A test that replaces everything tests only its own doubles</h2>
+  <div class="callout warn"><b>The trap.</b> Stub the opener, the JSON reader and the parser, and the test checks that the stubs agree with each other.</div>
+  <div class="callout tip mt"><b>The remedy.</b> Replace only the edge (the network, the clock, the pause); run the real code in between, and keep one integration test against the fake.</div>
+  <aside class="notes"><p>Ask: if the stock service renamed <code>count</code> to <code>quantity</code>, which tests would notice? The unit tests with hand-written bodies would not; the fake would, once its contract is updated.</p></aside>
+</section>
+
+<section class="slide" id="check-network" data-lo="LO3" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test shows that a 404 is not retried?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-network-q1">
+    <p class="lead"><code>stock_level</code> must retry a 503 once and raise at once on any other error.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">A stub that answers 404; assert the error, one request and no pause</div>
+      <div class="opt" data-why="A real service cannot be made to answer 404 on demand, and the test would depend on it" data-k="B">A call to the real stock service, asking for an item that does not exist</div>
+      <div class="opt" data-why="A 503 tests the retry, not the absence of one" data-k="C">A stub that answers 503 twice</div>
+      <div class="opt" data-why="Checking only the error type passes even when the 404 was retried first" data-k="D">A stub that answers 404; assert only that an error is raised</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> "Not retried" is about what happened before the error: the number of requests and pauses.</div>
+  </div>
+  <aside class="notes"><p>Answer: the stub with the request count and the pause list. The lab's check uses a broken copy that retries every error.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-label="Lab 3.2" data-n="21" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 35 min</div><h2>Isolate file, clock and network dependencies (part 2 of 2)</h2><p class="lead small">Unit-test fetch_results with a stub, integration-test it against the fake service, and add the R4 retry</p><a class="nb" href="../labs/D3_2_network.html">D3_2_network.html</a></div><ul class="checklist"><li>Read section R of the specification <span class="min">3 min</span></li><li>Write a stub that serves two pages and test R1 and R2 <span class="min">8 min</span></li><li>Test R3 with the token set by monkeypatch <span class="min">5 min</span></li><li>Write an integration test against the fake results service <span class="min">8 min</span></li><li>Test R4, then add the retry with an injected pause <span class="min">8 min</span></li><li>Run the check <span class="min">3 min</span></li><li class="stretch">✱ Stretch: Test that a second 503 raises ResultsUnavailable after exactly two requests</li></ul></div>
+  <aside class="notes"><p>AI-off for the stub and the first test; AI-tutor afterwards.</p><p>Common problems: a stub that returns a dict instead of a file-like object; a test that calls the default address; <code>from tests.fakes.vendor_t import serve</code> failing because the test was run from another folder (run pytest from the lab's <code>regtidy</code> folder). The retry is the one change to library code in this lab.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="22">
+  <div class="kicker">Session 3</div>
+  <h1>Checklists and small pull requests</h1>
+  <ul class="bullets outcomes"><li>Review a diff against a checklist</li><li>Write a comment that names the problem, the evidence and a suggested fix</li><li>Spot personal data and secrets in code and fixtures</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="what-review-checks" data-lo="LO4" data-minutes="3" data-n="23" data-session="3">
+  <div class="kicker">Code review</div>
+  <h2>A review checks four things, in every change</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Correctness</h4><p class="small mb0">Does it follow the rules, at the edges and with empty or mixed-script input?</p></div>
+    <div class="card c-cyan"><h4>Tests</h4><p class="small mb0">Is there a test for each new behaviour, and can it fail?</p></div>
+    <div class="card c-purple"><h4>Readability</h4><p class="small mb0">Can the next person tell what each part does and why it is there?</p></div>
+    <div class="card c-coral"><h4>Security and personal data</h4><p class="small mb0">No secrets, no real people's data, nothing printed that should not be.</p></div>
+  </div>
+  <aside class="notes"><p>The course's checklist, <code>labs/kit/review_checklist.md</code>, has the questions under each heading. FND-PRG-102 taught branches and pull requests; this course teaches what a review looks for.</p></aside>
+</section>
+
+<section class="slide" id="small-prs" data-lo="LO4" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Small changes</div>
+  <h2>A small pull request gets a real review; a large one gets a skim</h2>
+  <ul class="bullets">
+    <li>One purpose per pull request, described in a few lines</li>
+    <li>Small enough to read in one sitting</li>
+    <li>If it is not, ask for it to be split: that is a fair review comment</li>
+  </ul>
+  <aside class="notes"><p>Day 2's "one fix, one test, one commit" is the same idea. Ask the room how long they would spend on a change of 40 lines, and on one of 800.</p></aside>
+</section>
+
+<section class="slide" id="reading-order" data-lo="LO4" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">How to read</div>
+  <h2>Read the description, then the tests, then the code</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Description</b>What it claims to do</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Tests</b>What it proves, and what it would miss</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Code</b>File by file, against the rules</div>
+  </div>
+  <div class="callout tip mt frag"><b>Then run it.</b> Switch to the branch, run the whole suite, and try one case the author did not.</div>
+  <aside class="notes"><p>Press once per step. Reading the tests first tells you what the author believed the code must do; any rule without a test is your first question.</p></aside>
+</section>
+
+<section class="slide" id="good-comment" data-lo="LO4" data-minutes="4" data-n="26" data-session="3">
+  <div class="kicker">Writing comments</div>
+  <h2>A useful comment says where, what is wrong and why, and how to fix it</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Not actionable</h4><p class="small mb0">"This looks wrong."</p></div>
+    <div class="card c-teal"><h4>Actionable</h4><p class="small mb0"><code>shirts.py:9</code>, correctness: 100 cm returns M, but rule K1 says L. Suggest <code>chest_cm &lt; 100</code>, and a test for 99 and 100.</p></div>
+  </div>
+  <p class="lead mt">The author can check every part of the second one without asking you.</p>
+  <aside class="notes"><p>The kit store's shirt sizes from Day 2 again. Same order in the labs' table: where, category, issue with evidence, suggested fix.</p></aside>
+</section>
+
+<section class="slide" id="data-in-fixtures" data-lo="LO4" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">Responsible review</div>
+  <h2>Look at the data in a change, not only at the code</h2>
+  <ul class="bullets">
+    <li>Everything in a change stays in the repository's history, data files included</li>
+    <li>For each file of test data, ask where it came from and what each value is for</li>
+    <li>The checklist's last section is for data: read every file of the change against it</li>
+  </ul>
+  <aside class="notes"><p>This is the course's responsible-use thread: review for secrets and personal data in fixtures. Day 2's "Responsible fixtures" slide gave the standard; here the point is that the reviewer opens the data files of a change, not only its code. Ask what the participants' own teams do with test data. Do not turn this into a list of what to find in the two pull requests.</p></aside>
+</section>
+
+<section class="slide" id="giving-receiving" data-lo="LO4" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Tone</div>
+  <h2>Review the code, not the person</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Giving</b>: evidence first, a question when unsure, say what is good</li>
+      <li><b>Receiving</b>: answer every comment, with a change or a reason</li>
+    </ul>
+    <div class="card c-navy"><h4>Instead of</h4><p class="small mb0">"You forgot the edge again." Write: "Rule K1 puts 100 in L; the test table has no case at 100."</p></div>
+  </div>
+  <aside class="notes"><p>Ask the room for a comment they once received that helped, and one that did not. Most of the difference is evidence and tone.</p></aside>
+</section>
+
+<section class="slide" id="three-roles" data-lo="LO4" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">Who does what</div>
+  <h2>The author does not approve or merge their own change</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Author</h4><p class="small mb0">Writes the change and answers the comments.</p></div>
+    <div class="card c-cyan"><h4>Reviewer</h4><p class="small mb0">Reads it against the checklist and decides.</p></div>
+    <div class="card c-purple"><h4>Merger</h4><p class="small mb0">Merges once the reviewer approves; a third person where the team is large enough.</p></div>
+  </div>
+  <aside class="notes"><p>Segregation of duties: no one person writes, approves and ships the same change. In the course's reference reviews, the author, the reviewer and the merger are three different participants.</p></aside>
+</section>
+
+<section class="slide" id="check-comment" data-lo="LO4" data-minutes="2" data-n="30" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which comment can the author act on without asking?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-comment-q1">
+    <p class="lead">A reviewer of the ticket desk's discount code has found a rounding defect.</p>
+    <div class="opts">
+      <div class="opt" data-why="Names no place, no rule and no fix" data-k="A">"The rounding here seems off to me."</div>
+      <div class="opt" data-why="Names the place but not what is wrong or what to do" data-k="B">"<code>discount.py:14</code>: please check."</div>
+      <div class="opt" data-ok data-k="C">"<code>discount.py:14</code>: 15% of 39.99 gives 5.99; the ticket rule rounds to 6.00. Suggest <code>round()</code> and a test at 39.99."</div>
+      <div class="opt" data-why="About the person, not the code, and gives no evidence" data-k="D">"You always get rounding wrong."</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Place, evidence, rule and fix: the author can check and act on each part.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third. The ticket desk's discount is the example from Day 1's levels.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-label="Lab 3.3" data-n="31" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 35 min</div><h2>Review a peer's and an assistant's pull requests (part 1 of 2)</h2><p class="lead small">Review the colleague's pull request A against the course checklist for correctness, tests, readability and security, and write comments that each carry a suggested fix</p><a class="nb" href="../labs/D3_3_review_colleague.html">D3_3_review_colleague.html</a></div><ul class="checklist"><li>Start the lab and read the pull request description <span class="min">3 min</span></li><li>Read the diff, file by file <span class="min">8 min</span></li><li>Run its tests and try one case the author did not <span class="min">7 min</span></li><li>Write the comments in review/pr-a.md, each with a suggested fix <span class="min">12 min</span></li><li>Run the check <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Rewrite your sharpest comment so that the author would want to act on it</li></ul></div>
+  <aside class="notes"><p>AI-off for the first reading of the diff; AI-tutor afterwards to explain a piece of code. The comments are the participant's.</p><p>Do not say what the seeded issues are. Prompt with the checklist's headings instead. Watch for "looks good, tests pass", for comments with no fix, and for comments that name the author. Debrief after the lab with the room's best comment per category.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="32">
+  <div class="kicker">Session 4</div>
+  <h1>Code drafted with an assistant</h1>
+  <ul class="bullets outcomes"><li>Review a diff drafted with an assistant against the same checklist</li><li>Check each claim of a generated change against the code and the rules</li><li>Decide to approve, comment or request changes, and say why</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="same-standard" data-lo="LO4" data-minutes="3" data-n="33" data-session="4">
+  <div class="kicker">Assistant-drafted code</div>
+  <h2>Code drafted with an assistant meets the same checklist, and has a human author</h2>
+  <ul class="bullets">
+    <li>The person who opens the pull request owns every line in it</li>
+    <li>The reviewer reviews the change, not the tool</li>
+    <li>Someone must be able to explain each line; if no one can, it does not merge</li>
+  </ul>
+  <aside class="notes"><p>The capstone is AI-full: generated code is allowed there, and must pass review and be explained in the defence. This session is the rehearsal.</p></aside>
+</section>
+
+<section class="slide" id="typical-failures" data-lo="LO4" data-minutes="4" data-n="34" data-session="4">
+  <div class="kicker">How to read it</div>
+  <h2>A draft nobody read line by line needs the whole checklist, every time</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Generated code is fluent: it looks finished before anyone has checked it</li>
+      <li>So skip no heading of the checklist because the code reads well</li>
+      <li>Trace one input through each changed function: a good one, an edge, and a failure</li>
+    </ul>
+    <div class="card c-navy"><h4>The kit store</h4><p class="small mb0">A draft of <code>stock_level</code> reads cleanly. Tracing a 404 for an unknown item through it is what shows whether the caller sees the error.</p></div>
+  </div>
+  <aside class="notes"><p>Nothing here is unique to assistants: the same review finds the same issues in a colleague's draft. Keep the debrief for after the lab; before it, give the method, not a list of what the pull request contains. If asked "what should we look for?", point at the checklist's headings.</p></aside>
+</section>
+
+<section class="slide" id="claims-vs-code" data-lo="LO4" data-minutes="4" data-n="35" data-session="4">
+  <div class="kicker">Fluent descriptions</div>
+  <h2>Check each claim of the description against the code</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>"More robust": against which failure, and what happens then?</li>
+      <li>"Tested": which test fails if the change is wrong?</li>
+      <li>"Works out of the box": by assuming what?</li>
+    </ul>
+    <div class="card c-navy"><h4>A habit</h4><p class="small mb0">List the claims first. Tick each one only when you have seen the line that makes it true.</p></div>
+  </div>
+  <aside class="notes"><p>Assistant drafts often come with well-formatted, confident descriptions. Fluency is not evidence. Ask the room which word in a description makes them most suspicious.</p></aside>
+</section>
+
+<section class="slide" id="whole-suite" data-lo="LO4" data-minutes="2" data-n="36" data-session="4">
+  <div class="kicker">Run it</div>
+  <h2>Run the whole suite on the branch, not only the new tests</h2>
+  <ul class="bullets">
+    <li>A change can pass its own tests and break the ones already there</li>
+    <li>On Day 4, CI does this on every pull request</li>
+  </ul>
+  <aside class="notes"><p>Until CI is in place (Lab 4.3), the reviewer runs the suite by hand. Say so in the review when you did.</p></aside>
+</section>
+
+<section class="slide" id="decision" data-lo="LO4" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">Deciding</div>
+  <h2>End every review with a decision and its reason</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Approve</h4><p class="small mb0">Ready to merge; small remarks only.</p></div>
+    <div class="card c-amber"><h4>Comment</h4><p class="small mb0">Questions to answer before you decide.</p></div>
+    <div class="card c-coral"><h4>Request changes</h4><p class="small mb0">Must not merge as it is; say which comment decides it.</p></div>
+  </div>
+  <aside class="notes"><p>A merger reads the decision first. One sentence that names the deciding issue saves everyone a re-read.</p></aside>
+</section>
+
+<section class="slide" id="check-assistant" data-lo="LO4" data-minutes="3" data-n="38" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What should the reviewer do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-assistant-q1">
+    <p class="lead">An assistant-drafted change to the kit store's <code>stock_level</code> has a clear description and one new test, which passes. Two older tests fail on the branch.</p>
+    <div class="opts">
+      <div class="opt" data-why="The new test passing says nothing about the two that broke" data-k="A">Approve, since the new test passes</div>
+      <div class="opt" data-why="The reviewer reviews the change; the author still owns it and must answer" data-k="B">Reject it because an assistant wrote it</div>
+      <div class="opt" data-why="Deleting failing tests hides the evidence the change broke a rule" data-k="C">Approve once the two older tests are deleted, since they no longer fit the change</div>
+      <div class="opt" data-ok data-k="D">Request changes, citing the two failing tests and the rules they check</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The older tests guard rules the change must keep; their failures decide the review, whoever drafted the code.</div>
+  </div>
+  <aside class="notes"><p>Answer: request changes, with the evidence. Then into Lab 3.4.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-label="Lab 3.4" data-n="39" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 35 min</div><h2>Review a peer's and an assistant's pull requests (part 2 of 2)</h2><p class="lead small">Review pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security</p><a class="nb" href="../labs/D3_4_review_assistant.html">D3_4_review_assistant.html</a></div><ul class="checklist"><li>Start the lab and read the pull request description <span class="min">3 min</span></li><li>Read the diff and ask what each line is for <span class="min">8 min</span></li><li>Run its tests and read them as a reviewer <span class="min">6 min</span></li><li>Write the comments in review/pr-b.md, each with a suggested fix <span class="min">12 min</span></li><li>Run the check <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Decide to approve, comment or request changes, and write the paragraph a merger reads first</li></ul></div>
+  <aside class="notes"><p>AI-off for the first reading; AI-tutor afterwards. The pull request was written by the course in the style of an assistant draft; no model was run to make it, and none is needed.</p><p>Watch for approvals based on the description, and for comments about "the AI" rather than the code. Debrief: the issues found, and which claim of the description the code did not support. After the lab, say that a corrected version of pull request A is merged for Day 4 (another author, reviewed and merged by a third person) and pull request B is not.</p></aside>
+</section>
+
+<section class="slide" id="exposed" data-lo="LO4" data-minutes="2" data-n="40" data-session="4">
+  <div class="kicker">After the review</div>
+  <h2>A secret that reached a commit is exposed, even if the branch is deleted</h2>
+  <ul class="bullets">
+    <li>Have it replaced by its owner; removing it from the code is not enough</li>
+    <li>Then remove it from the code, and ask whether the history needs cleaning</li>
+  </ul>
+  <aside class="notes"><p>Debrief slide, after Lab 3.4: show it once the reviews are in. Rotation was taught in FND-PRG-102; here the reviewer's job is to notice and to say so in the comment, and the stretch of Lab 3.4 asks what must happen to anything already exposed.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="41" data-session="4">
+  <div class="kicker">Day 3 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Replace only the edges</h4><p class="small mb0">Pass the day, the opener and the pause in; run the real code in between.</p></div>
+    <div class="card c-coral"><h4>Comments carry evidence and a fix</h4><p class="small mb0">Where, what is wrong and why, and what to do.</p></div>
+    <div class="card c-purple"><h4>One standard for all code</h4><p class="small mb0">Drafted by a colleague or with an assistant, it meets the same checklist.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which issue in today's pull requests they would have missed a week ago. Unfinished labs can be finished at home.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="2" data-n="42" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 4: documenting, packaging and CI</h2>
+  <p class="lead">Before then (about 30 minutes): follow the README of a Python library you have not used, and note where you got stuck. Bring the note.</p>
+  <aside class="notes"><p>The note opens Session 2 of Day 4: what makes a README a stranger can follow. Remind participants to choose their capstone library or utility by the end of Day 4.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"Isolating and reviewing","prev":"day2.html","next":"day4.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Test doubles for files and the clock","slide":"s1","outcomes":["Write file tests in a temporary folder","Take the clock out of a function by passing the day in","Name the kinds of test double: stub, fake, mock"],"minutes":60,"lab":{"id":"3.1","title":"Isolate file, clock and network dependencies (part 1 of 2)","minutes":35,"href":"../labs/D3_1_files_and_clock.html"}},{"n":2,"label":"Session 2","title":"Test doubles for the network","slide":"s2","outcomes":["Unit-test code that calls a web service with a stub","Integration-test it against a fake service that keeps the real contract","Test retries and errors without waiting"],"minutes":60,"lab":{"id":"3.2","title":"Isolate file, clock and network dependencies (part 2 of 2)","minutes":35,"href":"../labs/D3_2_network.html"}},{"n":3,"label":"Session 3","title":"Checklists and small pull requests","slide":"s3","outcomes":["Review a diff against a checklist","Write a comment that names the problem, the evidence and a suggested fix","Spot personal data and secrets in code and fixtures"],"minutes":60,"lab":{"id":"3.3","title":"Review a peer's and an assistant's pull requests (part 1 of 2)","minutes":35,"href":"../labs/D3_3_review_colleague.html"}},{"n":4,"label":"Session 4","title":"Code drafted with an assistant","slide":"s4","outcomes":["Review a diff drafted with an assistant against the same checklist","Check each claim of a generated change against the code and the rules","Decide to approve, comment or request changes, and say why"],"minutes":60,"lab":{"id":"3.4","title":"Review a peer's and an assistant's pull requests (part 2 of 2)","minutes":35,"href":"../labs/D3_4_review_assistant.html"}}],"slides":[{"id":"title","n":1,"title":"Isolating and reviewing","kind":"title","session":0,"hash":"d118c46d","md":"#### [day3#title] Isolating and reviewing\n\n*SDAIA Academy · Software Testing, Code Review and Documentation*\n\nDay 3: Test doubles for files, the clock and the network, then reviews that find real issues\n\nData & AI Foundations Track · 4 teaching days + capstone day · 4 sessions · 4 labs · FND-PRG-104","notes":"Collect the lists from the evening task: every place in `regtidy` that touches a file, the clock or the network. Keep them for Lab 3.1, which starts from that list.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"Isolating and reviewing","kind":"content","session":0,"hash":"b9ad5763","md":"#### [day3#agenda] Isolating and reviewing\n\n*Today*\n\n- **Session 1 · Test doubles for files and the clock**: A test that touches a real file or reads today's date can fail for reasons that are not defects\n- **Session 2 · Test doubles for the network**: Unit tests replace the network with a stub; integration tests talk to a fake of the real service\n- **Session 3 · Checklists and small pull requests**: A review checks correctness, tests, readability and security, one small change at a time, and every comment carries a fix\n- **Session 4 · Code drafted with an assistant**: Code drafted with an assistant meets the same checklist and needs a reader who can explain every line","notes":"Morning: tests that do not depend on the world outside the code. Afternoon: reading other people's changes, including one drafted with an assistant.","minutes":1,"lo":[]},{"id":"review-day2","n":3,"title":"Which case is missing from the volunteer desk's tests?","kind":"quiz","session":0,"hash":"2878a732","md":"#### [day3#review-day2] Which case is missing from the volunteer desk's tests?\n\n*Review of Day 2*\n\n**Question:** Rule S5: a volunteer must be 16 or older on the day of the shift. The tests cover 15, 30 and 70.\n\n- A. 40\n- B. 16\n- C. 0\n- D. The same three cases, parametrised","notes":"Answer: 16. Bridge: rule S5 says \"on the day of the shift\". Which day is that in a test that runs next year? That is Session 1.","minutes":3,"lo":["LO2","LO3"]},{"id":"s1","n":4,"title":"Test doubles for files and the clock","kind":"section","session":1,"hash":"085136a0","md":"#### [day3#s1] Test doubles for files and the clock\n\n*Session 1*\n\n- Write file tests in a temporary folder\n- Take the clock out of a function by passing the day in\n- Name the kinds of test double: stub, fake, mock","notes":"","minutes":1,"lo":["LO3"]},{"id":"outside-world","n":5,"title":"A test that touches the world outside the code can fail when nothing is wrong","kind":"content","session":1,"hash":"fce11f24","md":"#### [day3#outside-world] A test that touches the world outside the code can fail when nothing is wrong\n\n*Why tests fail for no reason*\n\n- **Files.** A file left by the last run, a folder that is not there on the build machine, two runs writing the same path.\n- **The clock.** An age, a deadline or \"this week\" that changes answer on the day the test runs.\n- **The network.** A service that is slow, down, rate-limited, or answers with someone else's data.","notes":"A test that sometimes fails is worse than none: people learn to rerun it, then to ignore it. Ask the room for the list from last night: which kind came up most?","minutes":3,"lo":["LO3"]},{"id":"tmp-path","n":6,"title":"Each test writes its own small file in its own temporary folder","kind":"content","session":1,"hash":"e10e9901","md":"#### [day3#tmp-path] Each test writes its own small file in its own temporary folder\n\n*Files*\n\n```python\n# file: test_stock_file.py\ndef test_stock_file_with_a_byte_order_mark(tmp_path):\n    path = tmp_path / \"stock.csv\"\n    path.write_text(\"item,count\\nbottle,12\\n\", encoding=\"utf-8-sig\")\n    assert read_stock(path) == {\"bottle\": 12}\n```\n\n- `tmp_path` is new for every test and kept out of your project\n- The file holds exactly the rows the case needs, so a reader sees the input","notes":"The kit store's stock file is the parallel example. pytest keeps the last few runs' temporary folders for inspection and removes older ones. Never write test files into `data/` or the working folder.","minutes":3,"lo":["LO3"]},{"id":"clock-as-argument","n":7,"title":"Take the clock out: pass the day in","kind":"content","session":1,"hash":"793bae9f","md":"#### [day3#clock-as-argument] Take the clock out: pass the day in\n\n*The clock*\n\n- **Hidden clock.**\n  ```python\n  def can_volunteer(birth):\n      return age_on(birth, date.today()) >= 16\n  ```\n  The answer changes on someone's birthday, with no change of code.\n- **Day passed in.**\n  ```python\n  def can_volunteer(birth, shift_day):\n      return age_on(birth, shift_day) >= 16\n  ```\n  The test chooses the day, and so does the caller.\n\nThe rule said \"on the day of the shift\" all along; the code now says it too.","notes":"Making the argument required, with no default, finds every caller: each one fails until it passes the day. A test that uses a day years away from today catches a version that quietly reads the clock again.","minutes":4,"lo":["LO3"]},{"id":"doubles","n":8,"title":"A test double stands in for something the test should not depend on","kind":"content","session":1,"hash":"2b923412","md":"#### [day3#doubles] A test double stands in for something the test should not depend on\n\n*Test doubles*\n\n- **Stub.** Gives fixed answers. A function that returns one page of stock counts.\n- **Fake.** A working, simpler version: an HTTP server on your own computer that follows the real contract.\n- **Mock.** Records how it was called, so the test can check the calls. Use sparingly.","notes":"Names vary between books; what matters is what the double does. A stand-in that records its calls (like the list of requests in Lab 3.2) is a stub with a memory; that is usually enough.","minutes":3,"lo":["LO3"]},{"id":"monkeypatch","n":9,"title":"monkeypatch changes a setting for one test and puts it back","kind":"content","session":1,"hash":"0a2c73d4","md":"#### [day3#monkeypatch] monkeypatch changes a setting for one test and puts it back\n\n*monkeypatch*\n\n```python\n# file: test_mailer.py\ndef test_the_mailer_uses_the_key_from_the_environment(monkeypatch):\n    monkeypatch.setenv(\"KITSTORE_MAIL_KEY\", \"fprg104_demo_mail\")\n    assert mail_headers()[\"X-Key\"] == \"fprg104_demo_mail\"\n```\n\n- Environment variables, attributes, dictionary entries: set or removed for one test\n- Undone after the test, even when it fails\n- The value is invented and plainly a test value: never a real key","notes":"Prefer passing a value in (like the shift day) over patching; patch what you cannot pass, such as an environment variable read deep inside a library.","minutes":3,"lo":["LO3"]},{"id":"check-clock","n":10,"title":"Which test catches a version that reads today's date?","kind":"quiz","session":1,"hash":"c3690931","md":"#### [day3#check-clock] Which test catches a version that reads today's date?\n\n*Checkpoint*\n\n**Question:** `can_volunteer(birth, shift_day)` should use the shift day. A later edit makes it use `date.today()` again.\n\n- A. A shift next week, for a volunteer who is 30 years old\n- B. A test that the answer is a bool\n- C. The same test run twice in a row\n- D. A shift in 2040, a volunteer born in 2020","notes":"Answer: the far shift day. Lab 3.1's check uses exactly this kind of broken copy on `age_category`.","minutes":3,"lo":["LO3"]},{"id":"lab-3-1","n":11,"title":"Isolate file, clock and network dependencies (part 1 of 2)","kind":"lab","session":1,"hash":"b300f42c","md":"#### [day3#lab-3-1] Isolate file, clock and network dependencies (part 1 of 2)\n\nLab 3.1 · 35 min\n\nTest the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock\n\n[D3_1_files_and_clock.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D3_1_files_and_clock.html)\n\n- [ ] Find every place the code touches a file or the clock (5 min)\n- [ ] Test read_registrations with and without a byte-order mark (7 min)\n- [ ] Test clean_file in a temporary folder, rejected rows included (8 min)\n- [ ] Make the race day a required argument and update the callers (8 min)\n- [ ] Run the suite and the check (7 min)\n- [ ] ✱ Stretch: Write the clock test with monkeypatch instead of an argument, and say which design you would keep","notes":"AI-off for the first file test and the first clock test; AI-tutor afterwards.\n\nWatch for test files written into `data/`, and for a default `event_day=None` kept \"for convenience\". When the default goes, several tests fail at once: that is the point, so let participants read the failures before helping. Anyone behind starts fresh with `lab.py start 3.1`; no lab needs another's result.","minutes":null,"lo":[]},{"id":"s2","n":12,"title":"Test doubles for the network","kind":"section","session":2,"hash":"68e9f075","md":"#### [day3#s2] Test doubles for the network\n\n*Session 2*\n\n- Unit-test code that calls a web service with a stub\n- Integration-test it against a fake service that keeps the real contract\n- Test retries and errors without waiting","notes":"","minutes":1,"lo":["LO3"]},{"id":"network-two-levels","n":13,"title":"Unit tests replace the network; integration tests talk to a fake of the service","kind":"content","session":2,"hash":"0739fcee","md":"#### [day3#network-two-levels] Unit tests replace the network; integration tests talk to a fake of the service\n\n*The network*\n\n- **Unit: a stand-in opener.** No socket at all. Fast, exact, and each answer is chosen by the test, errors included.\n- **Integration: a fake service.** Real HTTP on 127.0.0.1. Shows that requests, headers and pages fit together.\n\n> **Never in a test.** The real service: it is slow, it can be down, and it holds real data.","notes":"Link to Day 1's test levels. The kit store's stock service is today's parallel example; the lab uses the timing contractor's results service through a fake in the kit.","minutes":3,"lo":["LO1","LO3"]},{"id":"stand-in-opener","n":14,"title":"A function that takes its opener can be tested without a network","kind":"content","session":2,"hash":"d20e514f","md":"#### [day3#stand-in-opener] A function that takes its opener can be tested without a network\n\n*Passing the network in*\n\n```python\n# file: stock.py\ndef stock_level(item, base_url, opener=urllib.request.urlopen, sleep=time.sleep):\n    for attempt in (1, 2):\n        try:\n            with opener(f\"{base_url}/stock/{item}\", timeout=5) as answer:\n                return json.loads(answer.read())[\"count\"]\n        except urllib.error.HTTPError as problem:\n            if problem.code == 503 and attempt == 1:\n                sleep(1)\n                continue\n            raise\n```\n\nThe test passes an opener that returns `io.BytesIO` with the body, or raises the error it wants to see.","notes":"Two seams: `opener` for the network and `sleep` for the pause. The defaults keep callers unchanged. This is the kit store's code, not the lab's: the lab's function has its own rules R1 to R5.","minutes":4,"lo":["LO3"]},{"id":"fake-contract","n":15,"title":"A fake is only useful if it keeps the real service's contract","kind":"content","session":2,"hash":"1724a26a","md":"#### [day3#fake-contract] A fake is only useful if it keeps the real service's contract\n\n*A fake service*\n\n- Same paths, same JSON shape, same status codes as the contract says\n- Can be told to fail: the first answer a 503, or a token it expects\n- Counts requests, so a test can check how many were made\n- When the real contract changes, the fake changes first, and the tests show what breaks","notes":"Open `tests/fakes/vendor_t.py` in the kit and show `serve()` and its options; do not run the lab's own cases. The fake uses the standard library only and listens on a free port.","minutes":3,"lo":["LO3"]},{"id":"no-waiting","n":16,"title":"A stand-in pause turns a one-second retry into no wait at all","kind":"content","session":2,"hash":"36ba729a","md":"#### [day3#no-waiting] A stand-in pause turns a one-second retry into no wait at all\n\n*A real run*\n\n```text\n# file: terminal\n1.00s call     test_stock.py::test_retry_waiting_for_real\n2 passed in 1.25s\n```\n\nThe same retry, tested twice: once with the real `time.sleep`, once with `sleep=pauses.append`. Only the first appears in the slowest durations; the second also checks that the pause was one second.","notes":"Real output of `labs/_tools/slide_examples.py 3`, run with `--durations=2`; the times are from the build machine and depend on the machine. Fifty such tests with real pauses would add almost a minute.","minutes":3,"lo":["LO3"]},{"id":"secrets-in-tests","n":17,"title":"A token lives in the environment, never in code, tests or logs","kind":"content","session":2,"hash":"e4cb4c29","md":"#### [day3#secrets-in-tests] A token lives in the environment, never in code, tests or logs\n\n*Tokens*\n\n- Code reads it from an environment variable; no default value\n- Tests set an invented value with `monkeypatch.setenv`, with a prefix that is plainly a test's\n- Nothing prints it: not the code, not a failing test's message","notes":"The course's test values start `fprg104_demo_`, so nobody mistakes them for a real key. FND-PRG-102 covered secret scanning and rotation; here we only make sure tests never need a real token.","minutes":3,"lo":["LO3","LO4"]},{"id":"under-a-minute","n":18,"title":"The whole suite runs on a clean checkout in under a minute","kind":"content","session":2,"hash":"794746b3","md":"#### [day3#under-a-minute] The whole suite runs on a clean checkout in under a minute\n\n*The suite*\n\n- Fast enough to run before every commit and on every pull request\n- No network, no real pauses, no files outside temporary folders","notes":"This is the evidence asked for outcome LO3. Lab 3.2's check times the suite on the participant's machine and reports the number; the bar is one minute.","minutes":2,"lo":["LO3"]},{"id":"over-mocking","n":19,"title":"A test that replaces everything tests only its own doubles","kind":"content","session":2,"hash":"f6c8a184","md":"#### [day3#over-mocking] A test that replaces everything tests only its own doubles\n\n*What goes wrong*\n\n> **The trap.** Stub the opener, the JSON reader and the parser, and the test checks that the stubs agree with each other.\n\n> **The remedy.** Replace only the edge (the network, the clock, the pause); run the real code in between, and keep one integration test against the fake.","notes":"Ask: if the stock service renamed `count` to `quantity`, which tests would notice? The unit tests with hand-written bodies would not; the fake would, once its contract is updated.","minutes":3,"lo":["LO3"]},{"id":"check-network","n":20,"title":"Which test shows that a 404 is not retried?","kind":"quiz","session":2,"hash":"1eb44007","md":"#### [day3#check-network] Which test shows that a 404 is not retried?\n\n*Checkpoint*\n\n**Question:** `stock_level` must retry a 503 once and raise at once on any other error.\n\n- A. A stub that answers 404; assert the error, one request and no pause\n- B. A call to the real stock service, asking for an item that does not exist\n- C. A stub that answers 503 twice\n- D. A stub that answers 404; assert only that an error is raised","notes":"Answer: the stub with the request count and the pause list. The lab's check uses a broken copy that retries every error.","minutes":3,"lo":["LO3"]},{"id":"lab-3-2","n":21,"title":"Isolate file, clock and network dependencies (part 2 of 2)","kind":"lab","session":2,"hash":"abf9ea25","md":"#### [day3#lab-3-2] Isolate file, clock and network dependencies (part 2 of 2)\n\nLab 3.2 · 35 min\n\nUnit-test fetch_results with a stub, integration-test it against the fake service, and add the R4 retry\n\n[D3_2_network.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D3_2_network.html)\n\n- [ ] Read section R of the specification (3 min)\n- [ ] Write a stub that serves two pages and test R1 and R2 (8 min)\n- [ ] Test R3 with the token set by monkeypatch (5 min)\n- [ ] Write an integration test against the fake results service (8 min)\n- [ ] Test R4, then add the retry with an injected pause (8 min)\n- [ ] Run the check (3 min)\n- [ ] ✱ Stretch: Test that a second 503 raises ResultsUnavailable after exactly two requests","notes":"AI-off for the stub and the first test; AI-tutor afterwards.\n\nCommon problems: a stub that returns a dict instead of a file-like object; a test that calls the default address; `from tests.fakes.vendor_t import serve` failing because the test was run from another folder (run pytest from the lab's `regtidy` folder). The retry is the one change to library code in this lab.","minutes":null,"lo":[]},{"id":"s3","n":22,"title":"Checklists and small pull requests","kind":"section","session":3,"hash":"82cf3abe","md":"#### [day3#s3] Checklists and small pull requests\n\n*Session 3*\n\n- Review a diff against a checklist\n- Write a comment that names the problem, the evidence and a suggested fix\n- Spot personal data and secrets in code and fixtures","notes":"","minutes":1,"lo":["LO4"]},{"id":"what-review-checks","n":23,"title":"A review checks four things, in every change","kind":"content","session":3,"hash":"e18ae052","md":"#### [day3#what-review-checks] A review checks four things, in every change\n\n*Code review*\n\n- **Correctness.** Does it follow the rules, at the edges and with empty or mixed-script input?\n- **Tests.** Is there a test for each new behaviour, and can it fail?\n- **Readability.** Can the next person tell what each part does and why it is there?\n- **Security and personal data.** No secrets, no real people's data, nothing printed that should not be.","notes":"The course's checklist, `labs/kit/review_checklist.md`, has the questions under each heading. FND-PRG-102 taught branches and pull requests; this course teaches what a review looks for.","minutes":3,"lo":["LO4"]},{"id":"small-prs","n":24,"title":"A small pull request gets a real review; a large one gets a skim","kind":"content","session":3,"hash":"20303801","md":"#### [day3#small-prs] A small pull request gets a real review; a large one gets a skim\n\n*Small changes*\n\n- One purpose per pull request, described in a few lines\n- Small enough to read in one sitting\n- If it is not, ask for it to be split: that is a fair review comment","notes":"Day 2's \"one fix, one test, one commit\" is the same idea. Ask the room how long they would spend on a change of 40 lines, and on one of 800.","minutes":3,"lo":["LO4"]},{"id":"reading-order","n":25,"title":"Read the description, then the tests, then the code","kind":"content","session":3,"hash":"fbdd2b3d","md":"#### [day3#reading-order] Read the description, then the tests, then the code\n\n*How to read*\n\n1. **1 · Description** What it claims to do\n2. **2 · Tests** What it proves, and what it would miss\n3. **3 · Code** File by file, against the rules\n\n> **Then run it.** Switch to the branch, run the whole suite, and try one case the author did not.","notes":"Press once per step. Reading the tests first tells you what the author believed the code must do; any rule without a test is your first question.","minutes":3,"lo":["LO4"]},{"id":"good-comment","n":26,"title":"A useful comment says where, what is wrong and why, and how to fix it","kind":"content","session":3,"hash":"241b3928","md":"#### [day3#good-comment] A useful comment says where, what is wrong and why, and how to fix it\n\n*Writing comments*\n\n- **Not actionable.** \"This looks wrong.\"\n- **Actionable.** `shirts.py:9`, correctness: 100 cm returns M, but rule K1 says L. Suggest `chest_cm \u003c 100`, and a test for 99 and 100.\n\nThe author can check every part of the second one without asking you.","notes":"The kit store's shirt sizes from Day 2 again. Same order in the labs' table: where, category, issue with evidence, suggested fix.","minutes":4,"lo":["LO4"]},{"id":"data-in-fixtures","n":27,"title":"Look at the data in a change, not only at the code","kind":"content","session":3,"hash":"cba4df16","md":"#### [day3#data-in-fixtures] Look at the data in a change, not only at the code\n\n*Responsible review*\n\n- Everything in a change stays in the repository's history, data files included\n- For each file of test data, ask where it came from and what each value is for\n- The checklist's last section is for data: read every file of the change against it","notes":"This is the course's responsible-use thread: review for secrets and personal data in fixtures. Day 2's \"Responsible fixtures\" slide gave the standard; here the point is that the reviewer opens the data files of a change, not only its code. Ask what the participants' own teams do with test data. Do not turn this into a list of what to find in the two pull requests.","minutes":3,"lo":["LO4"]},{"id":"giving-receiving","n":28,"title":"Review the code, not the person","kind":"content","session":3,"hash":"07a2c96e","md":"#### [day3#giving-receiving] Review the code, not the person\n\n*Tone*\n\n- **Giving**: evidence first, a question when unsure, say what is good\n- **Receiving**: answer every comment, with a change or a reason\n\n- **Instead of.** \"You forgot the edge again.\" Write: \"Rule K1 puts 100 in L; the test table has no case at 100.\"","notes":"Ask the room for a comment they once received that helped, and one that did not. Most of the difference is evidence and tone.","minutes":3,"lo":["LO4"]},{"id":"three-roles","n":29,"title":"The author does not approve or merge their own change","kind":"content","session":3,"hash":"5854746e","md":"#### [day3#three-roles] The author does not approve or merge their own change\n\n*Who does what*\n\n- **Author.** Writes the change and answers the comments.\n- **Reviewer.** Reads it against the checklist and decides.\n- **Merger.** Merges once the reviewer approves; a third person where the team is large enough.","notes":"Segregation of duties: no one person writes, approves and ships the same change. In the course's reference reviews, the author, the reviewer and the merger are three different participants.","minutes":3,"lo":["LO4"]},{"id":"check-comment","n":30,"title":"Which comment can the author act on without asking?","kind":"quiz","session":3,"hash":"21b8a0d1","md":"#### [day3#check-comment] Which comment can the author act on without asking?\n\n*Checkpoint*\n\n**Question:** A reviewer of the ticket desk's discount code has found a rounding defect.\n\n- A. \"The rounding here seems off to me.\"\n- B. \"`discount.py:14`: please check.\"\n- C. \"`discount.py:14`: 15% of 39.99 gives 5.99; the ticket rule rounds to 6.00. Suggest `round()` and a test at 39.99.\"\n- D. \"You always get rounding wrong.\"","notes":"Answer: the third. The ticket desk's discount is the example from Day 1's levels.","minutes":2,"lo":["LO4"]},{"id":"lab-3-3","n":31,"title":"Review a peer's and an assistant's pull requests (part 1 of 2)","kind":"lab","session":3,"hash":"d9f127f1","md":"#### [day3#lab-3-3] Review a peer's and an assistant's pull requests (part 1 of 2)\n\nLab 3.3 · 35 min\n\nReview the colleague's pull request A against the course checklist for correctness, tests, readability and security, and write comments that each carry a suggested fix\n\n[D3_3_review_colleague.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D3_3_review_colleague.html)\n\n- [ ] Start the lab and read the pull request description (3 min)\n- [ ] Read the diff, file by file (8 min)\n- [ ] Run its tests and try one case the author did not (7 min)\n- [ ] Write the comments in review/pr-a.md, each with a suggested fix (12 min)\n- [ ] Run the check (5 min)\n- [ ] ✱ Stretch: Rewrite your sharpest comment so that the author would want to act on it","notes":"AI-off for the first reading of the diff; AI-tutor afterwards to explain a piece of code. The comments are the participant's.\n\nDo not say what the seeded issues are. Prompt with the checklist's headings instead. Watch for \"looks good, tests pass\", for comments with no fix, and for comments that name the author. Debrief after the lab with the room's best comment per category.","minutes":null,"lo":[]},{"id":"s4","n":32,"title":"Code drafted with an assistant","kind":"section","session":4,"hash":"8b83485e","md":"#### [day3#s4] Code drafted with an assistant\n\n*Session 4*\n\n- Review a diff drafted with an assistant against the same checklist\n- Check each claim of a generated change against the code and the rules\n- Decide to approve, comment or request changes, and say why","notes":"","minutes":1,"lo":["LO4"]},{"id":"same-standard","n":33,"title":"Code drafted with an assistant meets the same checklist, and has a human author","kind":"content","session":4,"hash":"a762d211","md":"#### [day3#same-standard] Code drafted with an assistant meets the same checklist, and has a human author\n\n*Assistant-drafted code*\n\n- The person who opens the pull request owns every line in it\n- The reviewer reviews the change, not the tool\n- Someone must be able to explain each line; if no one can, it does not merge","notes":"The capstone is AI-full: generated code is allowed there, and must pass review and be explained in the defence. This session is the rehearsal.","minutes":3,"lo":["LO4"]},{"id":"typical-failures","n":34,"title":"A draft nobody read line by line needs the whole checklist, every time","kind":"content","session":4,"hash":"aa07b583","md":"#### [day3#typical-failures] A draft nobody read line by line needs the whole checklist, every time\n\n*How to read it*\n\n- Generated code is fluent: it looks finished before anyone has checked it\n- So skip no heading of the checklist because the code reads well\n- Trace one input through each changed function: a good one, an edge, and a failure\n\n- **The kit store.** A draft of `stock_level` reads cleanly. Tracing a 404 for an unknown item through it is what shows whether the caller sees the error.","notes":"Nothing here is unique to assistants: the same review finds the same issues in a colleague's draft. Keep the debrief for after the lab; before it, give the method, not a list of what the pull request contains. If asked \"what should we look for?\", point at the checklist's headings.","minutes":4,"lo":["LO4"]},{"id":"claims-vs-code","n":35,"title":"Check each claim of the description against the code","kind":"content","session":4,"hash":"143e6dd0","md":"#### [day3#claims-vs-code] Check each claim of the description against the code\n\n*Fluent descriptions*\n\n- \"More robust\": against which failure, and what happens then?\n- \"Tested\": which test fails if the change is wrong?\n- \"Works out of the box\": by assuming what?\n\n- **A habit.** List the claims first. Tick each one only when you have seen the line that makes it true.","notes":"Assistant drafts often come with well-formatted, confident descriptions. Fluency is not evidence. Ask the room which word in a description makes them most suspicious.","minutes":4,"lo":["LO4"]},{"id":"whole-suite","n":36,"title":"Run the whole suite on the branch, not only the new tests","kind":"content","session":4,"hash":"719ad1e2","md":"#### [day3#whole-suite] Run the whole suite on the branch, not only the new tests\n\n*Run it*\n\n- A change can pass its own tests and break the ones already there\n- On Day 4, CI does this on every pull request","notes":"Until CI is in place (Lab 4.3), the reviewer runs the suite by hand. Say so in the review when you did.","minutes":2,"lo":["LO4"]},{"id":"decision","n":37,"title":"End every review with a decision and its reason","kind":"content","session":4,"hash":"6343042a","md":"#### [day3#decision] End every review with a decision and its reason\n\n*Deciding*\n\n- **Approve.** Ready to merge; small remarks only.\n- **Comment.** Questions to answer before you decide.\n- **Request changes.** Must not merge as it is; say which comment decides it.","notes":"A merger reads the decision first. One sentence that names the deciding issue saves everyone a re-read.","minutes":3,"lo":["LO4"]},{"id":"check-assistant","n":38,"title":"What should the reviewer do?","kind":"quiz","session":4,"hash":"8ebcbb92","md":"#### [day3#check-assistant] What should the reviewer do?\n\n*Checkpoint*\n\n**Question:** An assistant-drafted change to the kit store's `stock_level` has a clear description and one new test, which passes. Two older tests fail on the branch.\n\n- A. Approve, since the new test passes\n- B. Reject it because an assistant wrote it\n- C. Approve once the two older tests are deleted, since they no longer fit the change\n- D. Request changes, citing the two failing tests and the rules they check","notes":"Answer: request changes, with the evidence. Then into Lab 3.4.","minutes":3,"lo":["LO4"]},{"id":"lab-3-4","n":39,"title":"Review a peer's and an assistant's pull requests (part 2 of 2)","kind":"lab","session":4,"hash":"81474fbe","md":"#### [day3#lab-3-4] Review a peer's and an assistant's pull requests (part 2 of 2)\n\nLab 3.4 · 35 min\n\nReview pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security\n\n[D3_4_review_assistant.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D3_4_review_assistant.html)\n\n- [ ] Start the lab and read the pull request description (3 min)\n- [ ] Read the diff and ask what each line is for (8 min)\n- [ ] Run its tests and read them as a reviewer (6 min)\n- [ ] Write the comments in review/pr-b.md, each with a suggested fix (12 min)\n- [ ] Run the check (6 min)\n- [ ] ✱ Stretch: Decide to approve, comment or request changes, and write the paragraph a merger reads first","notes":"AI-off for the first reading; AI-tutor afterwards. The pull request was written by the course in the style of an assistant draft; no model was run to make it, and none is needed.\n\nWatch for approvals based on the description, and for comments about \"the AI\" rather than the code. Debrief: the issues found, and which claim of the description the code did not support. After the lab, say that a corrected version of pull request A is merged for Day 4 (another author, reviewed and merged by a third person) and pull request B is not.","minutes":null,"lo":[]},{"id":"exposed","n":40,"title":"A secret that reached a commit is exposed, even if the branch is deleted","kind":"content","session":4,"hash":"72fd760e","md":"#### [day3#exposed] A secret that reached a commit is exposed, even if the branch is deleted\n\n*After the review*\n\n- Have it replaced by its owner; removing it from the code is not enough\n- Then remove it from the code, and ask whether the history needs cleaning","notes":"Debrief slide, after Lab 3.4: show it once the reviews are in. Rotation was taught in FND-PRG-102; here the reviewer's job is to notice and to say so in the comment, and the stretch of Lab 3.4 asks what must happen to anything already exposed.","minutes":2,"lo":["LO4"]},{"id":"wrap-up","n":41,"title":"Three things to keep","kind":"content","session":4,"hash":"092d5f91","md":"#### [day3#wrap-up] Three things to keep\n\n*Day 3 · wrap-up*\n\n- **Replace only the edges.** Pass the day, the opener and the pause in; run the real code in between.\n- **Comments carry evidence and a fix.** Where, what is wrong and why, and what to do.\n- **One standard for all code.** Drafted by a colleague or with an assistant, it meets the same checklist.","notes":"Ask which issue in today's pull requests they would have missed a week ago. Unfinished labs can be finished at home.","minutes":1,"lo":[]},{"id":"next","n":42,"title":"Day 4: documenting, packaging and CI","kind":"content","session":4,"hash":"0c7971e3","md":"#### [day3#next] Day 4: documenting, packaging and CI\n\n*Next*\n\nBefore then (about 30 minutes): follow the README of a Python library you have not used, and note where you got stuck. Bring the note.","notes":"The note opens Session 2 of Day 4: what makes a README a stranger can follow. Remind participants to choose their capstone library or utility by the end of Day 4.","minutes":2,"lo":[]}],"activities":[{"id":"review-day2-q1","slide":"review-day2","type":"single","prompt":"Rule S5: a volunteer must be 16 or older on the day of the shift. The tests cover 15, 30 and 70.","options":[{"key":"A","text":"40"},{"key":"B","text":"16"},{"key":"C","text":"0"},{"key":"D","text":"The same three cases, parametrised"}],"correct":[1],"explanation":"The edge lies between 15 and 16; 15 tests one side, and only 16 tests the other.","misconceptions":["Another case inside a partition adds nothing the 30 does not show","","0 is inside the refused partition that 15 already covers","A parametrised version of the same three cases still lacks the boundary"],"lo":["LO2"]},{"id":"check-clock-q1","slide":"check-clock","type":"single","prompt":"can_volunteer(birth, shift_day) should use the shift day. A later edit makes it use date.today() again.","options":[{"key":"A","text":"A shift next week, for a volunteer who is 30 years old"},{"key":"B","text":"A test that the answer is a bool"},{"key":"C","text":"The same test run twice in a row"},{"key":"D","text":"A shift in 2040, a volunteer born in 2020"}],"correct":[3],"explanation":"On a shift day years away the two versions disagree: 20 on the shift day, so allowed; a child today, so refused.","misconceptions":["Whoever is 16 next week is almost always 16 today as well, so both versions agree","Checking the type of the answer does not depend on which day was used","Running the same test twice on one day gives the same answer both times",""],"lo":["LO3"]},{"id":"check-network-q1","slide":"check-network","type":"single","prompt":"stock_level must retry a 503 once and raise at once on any other error.","options":[{"key":"A","text":"A stub that answers 404; assert the error, one request and no pause"},{"key":"B","text":"A call to the real stock service, asking for an item that does not exist"},{"key":"C","text":"A stub that answers 503 twice"},{"key":"D","text":"A stub that answers 404; assert only that an error is raised"}],"correct":[0],"explanation":"\"Not retried\" is about what happened before the error: the number of requests and pauses.","misconceptions":["","A real service cannot be made to answer 404 on demand, and the test would depend on it","A 503 tests the retry, not the absence of one","Checking only the error type passes even when the 404 was retried first"],"lo":["LO3"]},{"id":"check-comment-q1","slide":"check-comment","type":"single","prompt":"A reviewer of the ticket desk's discount code has found a rounding defect.","options":[{"key":"A","text":"\"The rounding here seems off to me.\""},{"key":"B","text":"\"discount.py:14: please check.\""},{"key":"C","text":"\"discount.py:14: 15% of 39.99 gives 5.99; the ticket rule rounds to 6.00. Suggest round() and a test at 39.99.\""},{"key":"D","text":"\"You always get rounding wrong.\""}],"correct":[2],"explanation":"Place, evidence, rule and fix: the author can check and act on each part.","misconceptions":["Names no place, no rule and no fix","Names the place but not what is wrong or what to do","","About the person, not the code, and gives no evidence"],"lo":["LO4"]},{"id":"check-assistant-q1","slide":"check-assistant","type":"single","prompt":"An assistant-drafted change to the kit store's stock_level has a clear description and one new test, which passes. Two older tests fail on the branch.","options":[{"key":"A","text":"Approve, since the new test passes"},{"key":"B","text":"Reject it because an assistant wrote it"},{"key":"C","text":"Approve once the two older tests are deleted, since they no longer fit the change"},{"key":"D","text":"Request changes, citing the two failing tests and the rules they check"}],"correct":[3],"explanation":"The older tests guard rules the change must keep; their failures decide the review, whoever drafted the code.","misconceptions":["The new test passing says nothing about the two that broke","The reviewer reviews the change; the author still owns it and must answer","Deleting failing tests hides the evidence the change broke a rule",""],"lo":["LO4"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

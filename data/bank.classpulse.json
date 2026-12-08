@@ -1,0 +1,2169 @@
+{
+  "format": "classpulse-bank",
+  "version": 1,
+  "course": {
+    "name": "Software Testing, Code Review and Documentation",
+    "los": [
+      {
+        "code": "LO1",
+        "description": "Distinguish unit, integration and end-to-end tests, and explain what each can and cannot show, given a data pipeline with five reported defects"
+      },
+      {
+        "code": "LO2",
+        "description": "Design test cases from a specification using equivalence partitions, boundary values and error cases, given a specification for normalising dates and Arabic and English names"
+      },
+      {
+        "code": "LO3",
+        "description": "Implement unit and integration tests with fixtures and test doubles for files, time and network calls, given the untested library and a fake web service"
+      },
+      {
+        "code": "LO4",
+        "description": "Review a pull request for correctness, tests, readability and security, and write actionable comments, given two pull requests with seeded issues, one written by a colleague and one by an assistant"
+      },
+      {
+        "code": "LO5",
+        "description": "Prepare a README and reference documentation, and package the library for installation, given the tested library and a standard project metadata file"
+      },
+      {
+        "code": "LO6",
+        "description": "Deliver a tested, reviewed and documented release with automated checks on every change, given a repository with continuous integration (CI)"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "check-first-test-q1",
+      "type": "single",
+      "prompt": "Rule S1: a shift is written with hours and minutes, either one or both, in that order. Which assert tests it?",
+      "options": [
+        "result = shift_minutes(\"2h\"), then assert shift_minutes(\"2h\") == result",
+        "assert shift_minutes(\"2h\") == 120",
+        "assert shift_minutes(\"2h\") is not None",
+        "assert isinstance(shift_minutes(\"2h\"), int)"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Two hours is 120 minutes by the rule, worked out by hand. Only that test fails when the code reads hours wrongly.",
+      "misconceptions": [
+        "Takes the expected value from the code itself, so the test agrees with whatever the code does",
+        "",
+        "Asserts only that something came back; a wrong number passes too",
+        "Checks the type, not the rule: 90 would pass as well as 120"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 11
+    },
+    {
+      "id": "check-error-test-q1",
+      "type": "single",
+      "prompt": "The kit store's rule says a box holds 1 to 40 bags. test_fifty_per_box_is_refused calls boxes_needed(90, 50) inside pytest.raises(ValueError) and fails with \"DID NOT RAISE ValueError\".",
+      "options": [
+        "Delete the pytest.raises block so the test passes",
+        "Change the test to call boxes_needed(90, 40)",
+        "Add more asserts to the same test until one of them passes",
+        "Make the function refuse more than 40 with ValueError"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The test stands for the rule. The code accepted an input the rule refuses, so the code changes and the test stays.",
+      "misconceptions": [
+        "Bends the test to the code: the rule still says zero is refused",
+        "Dodges the rule: the test no longer asks about a box of 50, which the rule refuses",
+        "Adds a second reason to fail without finding the first",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 22
+    },
+    {
+      "id": "check-levels-q1",
+      "type": "single",
+      "prompt": "The volunteer desk exports its rota for a messaging tool. Every function returns the right rows, but the tool shows the Arabic team names as strange symbols, because the export is written in a legacy encoding.",
+      "options": [
+        "Integration: write the file and read it back as the tool would",
+        "Unit: test the function that builds the rows, with Arabic names in them",
+        "End-to-end: run the whole export and open it in the tool",
+        "None: the encoding is the tool's problem"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The defect lives at the boundary between our file and its reader, so the cheapest test that sees it writes the file and reads it back.",
+      "misconceptions": [
+        "",
+        "Looks for the defect inside a function, but every function returns the right rows",
+        "Would catch it, but at the highest cost and without pointing to the encoding",
+        "Treats a defect as a matter of taste; the tool's users cannot read the names"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 32
+    },
+    {
+      "id": "check-coverage-q1",
+      "type": "single",
+      "prompt": "The volunteer desk's shift_minutes reaches 100% line and branch coverage after five tests, and all five pass.",
+      "options": [
+        "The function is correct",
+        "Every rule of the specification has a test",
+        "Every line and branch ran in at least one test",
+        "The boundaries of every rule of the specification are tested"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Coverage records execution. Whether the results were checked, and at the right values, is a question about the tests.",
+      "misconceptions": [
+        "Confuses running a line with checking its result",
+        "Coverage measures the code that ran, not which rules have a case",
+        "",
+        "Coverage says nothing about the values chosen; boundaries can still be missing"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 40
+    },
+    {
+      "id": "review-day1-q1",
+      "type": "single",
+      "prompt": "boxes_needed has 100% line and branch coverage from one test with 90 bags. A colleague says the function is now safe to change.",
+      "options": [
+        "The colleague is right: every line is tested",
+        "Only an end-to-end test can show the defect",
+        "A test with an exact multiple, such as 100 bags, is still missing",
+        "100% coverage proves the rounding rule holds for every number of bags"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The defect sits at a boundary: 100 bags gives 5 boxes. Coverage was full before that case existed.",
+      "misconceptions": [
+        "Coverage counts lines that ran, not results that were checked at the right values",
+        "An end-to-end test would be slower and still need the right input to see the defect",
+        "",
+        "The number does not say which inputs were tried; it is not a proof"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 3
+    },
+    {
+      "id": "check-partitions-q1",
+      "type": "single",
+      "prompt": "Rule K1: 92 to 99 cm is M, 100 to 107 cm is L.",
+      "options": [
+        "99 and 100",
+        "95 and 104",
+        "100 alone",
+        "69 and 121"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The boundary lies between 99 and 100; a pair on both sides catches the edge moving either way.",
+      "misconceptions": [
+        "",
+        "Both values sit inside partitions; an off-by-one at 100 passes both",
+        "Tests only one side, so it cannot tell which side a moved edge went",
+        "Tests the edges of the whole rule, not the edge between M and L"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 11
+    },
+    {
+      "id": "check-text-q1",
+      "type": "single",
+      "prompt": "The kit store's label_key must give one key for every way of writing a stock label. Tests already cover قارورة against قاروره, and Water Bottle against water bottle.",
+      "options": [
+        "WATER BOTTLE against water bottle, which differ only in letter case",
+        "مظلة against مظله",
+        "قبعة against قبعه",
+        "A label with a tatweel against the same label without it"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The tatweel is a different kind of variant from letter case and final letters, so it is the one partition with no case yet.",
+      "misconceptions": [
+        "Repeats the partition of Latin letter case, already covered",
+        "Repeats the partition of the final letter, already covered",
+        "Another final-letter case: the same partition again",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 21
+    },
+    {
+      "id": "check-fixtures-q1",
+      "type": "single",
+      "prompt": "A test of the kit store's write_packing_list(rows, path) must write a file and read it back.",
+      "options": [
+        "data/packing_list.csv in the repository",
+        "tmp_path / \"packing_list.csv\"",
+        "A fixed path in the system's temporary folder",
+        "The tester's own Documents folder"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "tmp_path is a new folder for this test alone, so nothing leaks in from or out to another run.",
+      "misconceptions": [
+        "Writes into the repository, so runs can collide and leave files that later runs trust",
+        "",
+        "Shared by every run on the machine, so two runs can see each other's file",
+        "Ties the test to one person's machine, and fails everywhere else"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 31
+    },
+    {
+      "id": "check-regression-q1",
+      "type": "single",
+      "prompt": "The store reports that labels with a tatweel are not found. You write a test with a tatweel label, run it before changing code, and it passes.",
+      "options": [
+        "The fix can be skipped, since the test shows that the defect is already gone",
+        "Delete the test, since it cannot fail",
+        "The test does not reproduce the report yet: compare inputs",
+        "Add a second assert to the same test"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A regression test must fail for the reported reason first; a pass means the input or the path differs from the report.",
+      "misconceptions": [
+        "A pass before the fix means the report was not reproduced, so there is nothing yet to fix",
+        "Deleting it throws away the case and the question it raises",
+        "",
+        "A second assert does not change the input that failed to reproduce the report"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 42
+    },
+    {
+      "id": "review-day2-q1",
+      "type": "single",
+      "prompt": "Rule S5: a volunteer must be 16 or older on the day of the shift. The tests cover 15, 30 and 70.",
+      "options": [
+        "40",
+        "16",
+        "0",
+        "The same three cases, parametrised"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The edge lies between 15 and 16; 15 tests one side, and only 16 tests the other.",
+      "misconceptions": [
+        "Another case inside a partition adds nothing the 30 does not show",
+        "",
+        "0 is inside the refused partition that 15 already covers",
+        "A parametrised version of the same three cases still lacks the boundary"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 3
+    },
+    {
+      "id": "check-clock-q1",
+      "type": "single",
+      "prompt": "can_volunteer(birth, shift_day) should use the shift day. A later edit makes it use date.today() again.",
+      "options": [
+        "A shift next week, for a volunteer who is 30 years old",
+        "A test that the answer is a bool",
+        "The same test run twice in a row",
+        "A shift in 2040, a volunteer born in 2020"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "On a shift day years away the two versions disagree: 20 on the shift day, so allowed; a child today, so refused.",
+      "misconceptions": [
+        "Whoever is 16 next week is almost always 16 today as well, so both versions agree",
+        "Checking the type of the answer does not depend on which day was used",
+        "Running the same test twice on one day gives the same answer both times",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 10
+    },
+    {
+      "id": "check-network-q1",
+      "type": "single",
+      "prompt": "stock_level must retry a 503 once and raise at once on any other error.",
+      "options": [
+        "A stub that answers 404; assert the error, one request and no pause",
+        "A call to the real stock service, asking for an item that does not exist",
+        "A stub that answers 503 twice",
+        "A stub that answers 404; assert only that an error is raised"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "\"Not retried\" is about what happened before the error: the number of requests and pauses.",
+      "misconceptions": [
+        "",
+        "A real service cannot be made to answer 404 on demand, and the test would depend on it",
+        "A 503 tests the retry, not the absence of one",
+        "Checking only the error type passes even when the 404 was retried first"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 20
+    },
+    {
+      "id": "check-comment-q1",
+      "type": "single",
+      "prompt": "A reviewer of the ticket desk's discount code has found a rounding defect.",
+      "options": [
+        "\"The rounding here seems off to me.\"",
+        "\"discount.py:14: please check.\"",
+        "\"discount.py:14: 15% of 39.99 gives 5.99; the ticket rule rounds to 6.00. Suggest round() and a test at 39.99.\"",
+        "\"You always get rounding wrong.\""
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Place, evidence, rule and fix: the author can check and act on each part.",
+      "misconceptions": [
+        "Names no place, no rule and no fix",
+        "Names the place but not what is wrong or what to do",
+        "",
+        "About the person, not the code, and gives no evidence"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 30
+    },
+    {
+      "id": "check-assistant-q1",
+      "type": "single",
+      "prompt": "An assistant-drafted change to the kit store's stock_level has a clear description and one new test, which passes. Two older tests fail on the branch.",
+      "options": [
+        "Approve, since the new test passes",
+        "Reject it because an assistant wrote it",
+        "Approve once the two older tests are deleted, since they no longer fit the change",
+        "Request changes, citing the two failing tests and the rules they check"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The older tests guard rules the change must keep; their failures decide the review, whoever drafted the code.",
+      "misconceptions": [
+        "The new test passing says nothing about the two that broke",
+        "The reviewer reviews the change; the author still owns it and must answer",
+        "Deleting failing tests hides the evidence the change broke a rule",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 38
+    },
+    {
+      "id": "review-day3-q1",
+      "type": "single",
+      "prompt": "A test of roster_for_week() fails every Sunday: the function reads today's date to find \"this week\".",
+      "options": [
+        "Skip the test on Sundays",
+        "Rerun the test when it fails",
+        "Pass the week's first day in as an argument, and test with a fixed day",
+        "Compute the expected roster inside the test from the same clock the code reads"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "With the day as an argument, the test chooses it, and the answer no longer depends on when the test runs.",
+      "misconceptions": [
+        "The test still fails on Sundays; it is only hidden",
+        "A retry runs on the same Sunday and fails the same way",
+        "",
+        "The real clock still decides the answer; only the test's expectation moved"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 3
+    },
+    {
+      "id": "check-package-q1",
+      "type": "single",
+      "prompt": "The volunteer desk builds a shiftplan wheel, then runs pytest in the project folder, where pytest adds src/ to the import path. All tests pass.",
+      "options": [
+        "That the wheel installs and works",
+        "That the source code passes; nothing about the wheel",
+        "That users can install the package with pip",
+        "That the build checked the tests"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "With src/ on the path, the tests import the folder; the wheel needs its own fresh environment.",
+      "misconceptions": [
+        "The tests imported the source folder, so the wheel was never used",
+        "",
+        "The run did not install anything, anywhere",
+        "Building does not run the tests, and the tests did not read the wheel"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 10
+    },
+    {
+      "id": "check-readme-q1",
+      "type": "single",
+      "prompt": "The kit store's label matcher README has: what it does, install, a quick start that runs, and how to run the tests. It matches Arabic and Latin labels only.",
+      "options": [
+        "A longer description",
+        "A list of every function",
+        "How the matcher was written",
+        "Known limits: labels in other scripts are not matched"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Users whose labels the matcher cannot handle need to know before they rely on it.",
+      "misconceptions": [
+        "The README already says what it does; more description does not tell users where it fails",
+        "Reference pages are generated from docstrings, not written into the README",
+        "The history of the code does not help a user decide whether it fits",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 20
+    },
+    {
+      "id": "check-ci-q1",
+      "type": "single",
+      "prompt": "The kit store's tests pass locally. CI fails at uv sync --locked with a message that the lock file needs to be updated.",
+      "options": [
+        "pyproject.toml changed and the new uv.lock was not committed",
+        "One of the tests fails only on Linux",
+        "The flag --locked is wrong and should be removed from the workflow",
+        "The checkout action could not find the code"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "--locked refuses a lock file that does not match pyproject.toml; run uv lock and commit it.",
+      "misconceptions": [
+        "",
+        "A failing test would fail at the test step, after the environment was installed",
+        "Removing --locked would hide the mismatch, not fix it",
+        "The checkout step succeeded; the failure is in the install step"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 30
+    },
+    {
+      "id": "check-version-q1",
+      "type": "single",
+      "prompt": "The release fixes one defect and makes shift_day a required argument of can_volunteer, which had a default before.",
+      "options": [
+        "2.1.1",
+        "2.2.0",
+        "3.0.0",
+        "2.1.2, one step per change"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A new required argument breaks callers that left it out: a major change, whatever else the release holds.",
+      "misconceptions": [
+        "A patch promises nothing breaks; callers without the argument now fail",
+        "A minor version promises existing calls keep working; they do not",
+        "",
+        "The number of changes does not set the version; what breaks does"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000,
+      "slide": 40
+    },
+    {
+      "id": "d1-expected-from-code",
+      "type": "single",
+      "prompt": "A volunteer tests the kit store's pack_weight function by writing expected = pack_weight(items) and then assert pack_weight(items) == expected. What does this test show?",
+      "options": [
+        "That pack_weight gives the same answer twice in a row",
+        "That pack_weight follows the store's weighing rule for every item",
+        "That pack_weight is correct for the items chosen",
+        "That pack_weight cannot raise an error"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The expected value came from the code under test, so the test only checks that the code agrees with itself.",
+      "misconceptions": [
+        "",
+        "Assumes the code's output follows the rule, which is the thing to be tested",
+        "Treats a value produced by the code as a value worked out by hand",
+        "Confuses a repeated call with a test of the error rules"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-empty-suite",
+      "type": "single",
+      "prompt": "A new repository's CI step runs pytest. The log ends with 'no tests ran' and pytest's exit code is 5. What should the team conclude?",
+      "options": [
+        "The suite passed, since nothing failed",
+        "pytest crashed while importing one of the project's plugins",
+        "No test was collected, so nothing was checked",
+        "Some tests were skipped on purpose"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Exit code 5 means no tests were collected; an empty suite checks nothing and must not count as a pass.",
+      "misconceptions": [
+        "Reads the absence of failures as success",
+        "Confuses exit code 5 with an internal error or a usage error",
+        "",
+        "Confuses collecting no tests with skipping collected ones"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-one-reason",
+      "type": "single",
+      "prompt": "A test of the volunteer desk's shift_minutes holds six asserts, one per rule, and fails at the second. What do you not know from this failure?",
+      "options": [
+        "Which rule of the specification the second assert was checking",
+        "Whether the rules checked by the last four asserts hold",
+        "That at least one rule is broken",
+        "Which input the second assert used"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "pytest stops a test at its first failing assert, so the four rules after it were never checked in that run.",
+      "misconceptions": [
+        "The failing line shows its assert and the rule it stands for",
+        "",
+        "A failure always shows that something is broken",
+        "The failure report prints the input of the failing assert"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-change-code-not-test",
+      "type": "single",
+      "prompt": "The ticket desk's rule says a discount code has 8 characters. A test that expects ValueError for a 9-character code fails with 'DID NOT RAISE'. The rule is right. What is the next step?",
+      "options": [
+        "Change the test so that it expects no error for 9 characters",
+        "Remove the test until the rule is discussed again",
+        "Add a second assert to the same test",
+        "Change the code so that it refuses codes longer than 8"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3",
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The test stands for a rule that is right, so the code is what has to change; the test stays as a guard.",
+      "misconceptions": [
+        "Bends the test to the code although the rule is right",
+        "Throws away the only evidence of the defect",
+        "Adds a second reason to fail without fixing the first",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-level-unit",
+      "type": "single",
+      "prompt": "The ticket desk reports that a 15% discount on 39.99 shows 5.99 instead of 6.00 (5.9985 rounded to the nearest cent). The discount function cuts off instead of rounding. What is the cheapest test level that catches this?",
+      "options": [
+        "A unit test of the discount function",
+        "An integration test with the payment file",
+        "An end-to-end test of the whole booking",
+        "A manual check of the printed receipts"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The defect lives inside one function, so a unit test with the input 39.99 and the expected 6.00 catches it fastest and points straight at it.",
+      "misconceptions": [
+        "",
+        "Looks for a boundary that the defect does not involve",
+        "Would catch it, at the highest cost and without pointing to the rounding",
+        "Relies on a person noticing, which is not a test that can be rerun"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-level-wiring",
+      "type": "single",
+      "prompt": "Every function of the kit store's nightly packing job passes its tests, and the job reads and writes its files correctly. The scheduler starts the job with last week's folder. Which level of test is the cheapest that catches this?",
+      "options": [
+        "A unit test of the packing function",
+        "An integration test of reading the order file from the right folder",
+        "An end-to-end test that runs the job as the scheduler does",
+        "A unit test of the folder-name function"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Each part is right; only the wiring that starts the job is wrong, so only a test of the whole job as it is started sees it.",
+      "misconceptions": [
+        "Tests a part that already works",
+        "Tests a boundary that already works",
+        "",
+        "Tests a function that returns the right name when called correctly"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-line-vs-branch",
+      "type": "tf",
+      "prompt": "100% line coverage of a function means that every branch of its if statements has run.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A line can run while one branch out of it never does: an if whose body always runs gives 100% lines and a missing branch.",
+      "misconceptions": [
+        "Confuses running every line with taking every path between lines",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d1-coverage-hides",
+      "type": "single",
+      "prompt": "The volunteer desk's meals_needed(volunteers) returns volunteers // 10 + 1 boxes. One test with 25 volunteers expects 3 and passes, and the function has 100% coverage. What is the most useful next test?",
+      "options": [
+        "A second test with 25 volunteers",
+        "A test with 30 volunteers, an exact multiple of 10",
+        "A test that meals_needed returns an int",
+        "A test with 1,000 volunteers to check speed"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1",
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "At an exact multiple the formula gives one box too many (4 for 30); full coverage could not show it, a boundary case does.",
+      "misconceptions": [
+        "Repeats a case that already passes",
+        "",
+        "Checks the type, not the rule; 4 is an int too",
+        "Tests speed, which is not the risk in this formula"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-partitions-count",
+      "type": "single",
+      "prompt": "The volunteer desk's rule: a shift of 15 to 59 minutes is SHORT, 60 to 240 is STANDARD, 241 to 480 is LONG; anything else is refused. How many equivalence partitions does the rule make?",
+      "options": [
+        "Three",
+        "Four",
+        "Five",
+        "Six"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Three accepted ranges and two refused ones, below 15 and above 480: five partitions.",
+      "misconceptions": [
+        "Forgets the refused inputs, which the code must also handle",
+        "Counts only one refused partition, though inputs can fall off either end",
+        "",
+        "Counts a boundary as a partition of its own"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-boundary-pair",
+      "type": "single",
+      "prompt": "Under the same rule, which pair of cases tests the edge between STANDARD and LONG?",
+      "options": [
+        "120 and 360",
+        "240 and 241",
+        "241 alone",
+        "60, 240 and 480"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The edge lies between 240 and 241; one case on each side shows whether it moved either way.",
+      "misconceptions": [
+        "Both cases sit inside partitions, far from the edge",
+        "",
+        "Tests one side only, so an edge moved the other way goes unseen",
+        "Tests other edges, not this one"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-trace",
+      "type": "single",
+      "prompt": "A reviewer reads test_shift_240_is_standard and wants to know whether it is right. What lets the reviewer check it without asking the author?",
+      "options": [
+        "A note in the test of which rule and which boundary it tests",
+        "A higher coverage figure for the module",
+        "A longer test name",
+        "The test's run time"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Tracing the case to its rule lets anyone compare the expected value with the rule's text.",
+      "misconceptions": [
+        "",
+        "Coverage says lines ran, not which rule a case stands for",
+        "A longer name can still leave the rule unsaid",
+        "Speed says nothing about whether the expected value is right"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-three-nothings",
+      "type": "single",
+      "prompt": "The kit store's label matcher has tests for None and for an empty string. Which input is still a separate partition of 'no label'?",
+      "options": [
+        "A label of one Latin letter",
+        "A label in capitals",
+        "A string of three spaces",
+        "A label with a tatweel"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A string of spaces looks empty and is not; code that tests for '' alone lets it through.",
+      "misconceptions": [
+        "Is a short label, not an empty one",
+        "Is a letter-case variant, a different partition",
+        "",
+        "Is an Arabic writing variant, not an empty value"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-alef-key",
+      "type": "single",
+      "prompt": "A matching key must give one key for every way of writing a word. Tests cover أ against ا and إ against ا. Which case is still missing from the alef partition?",
+      "options": [
+        "آ against ا",
+        "ة against ه",
+        "ى against ي",
+        "ـ removed from a word"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The alef with a madda is the remaining alef form; the other options belong to other partitions.",
+      "misconceptions": [
+        "",
+        "Belongs to the final-letter partition, not the alef one",
+        "Belongs to the final-letter partition, not the alef one",
+        "Is the tatweel, a different variant"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-silent",
+      "type": "tf",
+      "prompt": "A cleaning function never raises an error on Arabic names, so the team concludes it handles them correctly.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Text defects often fail silently: a wrong key or a dropped mark raises nothing and still harms the runner.",
+      "misconceptions": [
+        "Takes the absence of errors as evidence of correct output",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-parametrize",
+      "type": "single",
+      "prompt": "A colleague tests twelve shirt sizes with a for loop inside one test. The third case fails. What does the run not show?",
+      "options": [
+        "Which line failed",
+        "Whether cases four to twelve pass",
+        "That at least one size is wrong",
+        "The value the third case returned"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An assert failure ends the test, so the cases after it never run; parametrize gives each case its own result.",
+      "misconceptions": [
+        "The failure report gives the line",
+        "",
+        "Any failure shows that something is wrong",
+        "pytest prints both sides of the failing assert"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-tmp-path",
+      "type": "single",
+      "prompt": "A fixture writes its sample file to a fixed path in the system's temporary folder. Two test runs start at the same moment on a shared build machine. What is the risk?",
+      "options": [
+        "None: the system's temporary folder is cleaned on restart",
+        "The runs read and overwrite each other's file",
+        "pytest refuses to run fixtures that write files",
+        "The test becomes an end-to-end test"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A fixed path is shared; tmp_path gives each test its own folder.",
+      "misconceptions": [
+        "Confuses being temporary with being private to one run",
+        "",
+        "pytest allows fixtures to write files; tmp_path exists for that",
+        "Where a file is written does not change the test's level"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-red-first",
+      "type": "single",
+      "prompt": "After fixing a reported defect, a developer writes a regression test, and it passes on the first run. What is still unknown?",
+      "options": [
+        "Whether the test would have failed without the fix",
+        "Whether pytest is installed",
+        "Whether the fix compiles",
+        "Whether the new test file is collected by pytest at all"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A regression test proves the fix only if it fails without it; undo the fix briefly and watch it go red.",
+      "misconceptions": [
+        "",
+        "A passing run shows pytest ran",
+        "A passing run shows the code imports and runs",
+        "A passing run shows the test was collected"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d2-not-a-bug",
+      "type": "single",
+      "prompt": "A runner reports that the birth date 2001-3-14 was refused. Rule D1 asks for a two-digit month in that form. What should happen?",
+      "options": [
+        "Change the code to accept one-digit months",
+        "Add a test that the date is refused, and answer the runner with the rule",
+        "Ignore the report, since the code is right",
+        "Delete rule D1 from the specification"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The code follows the rule, so the case becomes a test documenting the rule and the reporter gets an answer; changing the rule is its owner's decision.",
+      "misconceptions": [
+        "Changes behaviour against the rule without its owner",
+        "",
+        "Loses the case and leaves the runner without an answer",
+        "Changes a rule nobody asked to change"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-clock-flake",
+      "type": "single",
+      "prompt": "The volunteer desk's test of can_volunteer(birth) passed for months and fails today, with no change to the code or the test. What is the most likely cause?",
+      "options": [
+        "pytest was upgraded overnight",
+        "The test file's encoding changed",
+        "Tests run in a random order",
+        "The function reads today's date"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A function that reads the clock gives another answer when the day changes, such as a volunteer's birthday; pass the day in instead.",
+      "misconceptions": [
+        "An upgrade would change many tests, and nothing was upgraded",
+        "An encoding change would stop the file from importing, not change one answer",
+        "pytest runs tests in file order unless a plugin changes it",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-fake",
+      "type": "single",
+      "prompt": "A small HTTP server on 127.0.0.1 answers like the stock service's contract, counts requests, and can be told to answer 503 first. What kind of test double is it?",
+      "options": [
+        "A mock",
+        "A stub",
+        "A fixture",
+        "A fake"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A fake is a working, simpler version of the real thing that keeps its contract.",
+      "misconceptions": [
+        "A mock is judged by the calls it records, not by serving a contract",
+        "A stub returns fixed answers inside the process; it does not run a service",
+        "A fixture is how pytest provides an object to a test, not a kind of double",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-day-argument",
+      "type": "tf",
+      "prompt": "Passing the day into a function, instead of reading the clock inside it, lets a test choose the day without patching anything.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The day becomes an ordinary argument: the test passes any day it likes, and so does every caller.",
+      "misconceptions": [
+        "",
+        "Assumes the clock must always be patched to control it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-no-wait",
+      "type": "single",
+      "prompt": "A test of the kit store's retry takes one second because the code really pauses before retrying. What is the best change?",
+      "options": [
+        "Mark the test as slow and skip it in the default run",
+        "Lower the pause in the code to 0.01 s",
+        "Run the tests in parallel",
+        "Pass in a stand-in sleep that records the pause"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The pause becomes an argument; the test passes a stand-in, waits for nothing, and can check the pause was one second.",
+      "misconceptions": [
+        "A skipped test checks nothing",
+        "Changes the behaviour the rule asks for, to suit a test",
+        "Hides the wait without removing it, and slows every machine with few cores",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-fake-only",
+      "type": "single",
+      "prompt": "Which question can the integration test against the fake service answer, and a unit test with a stand-in opener cannot?",
+      "options": [
+        "Whether real HTTP requests, headers and pages fit together",
+        "Whether a 404 raises the right error",
+        "Whether the pause before a retry is one second",
+        "Whether each page's JSON is read into the right result fields"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1",
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only a test over real HTTP exercises the request building, the headers and the paging together.",
+      "misconceptions": [
+        "",
+        "A stand-in that raises the 404 answers this faster",
+        "A stand-in sleep answers this without any network",
+        "A stand-in that returns the JSON body answers this"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-test-token",
+      "type": "single",
+      "prompt": "A test of the kit store's mailer needs the mail key, which the code reads from an environment variable. Where should the test's value come from?",
+      "options": [
+        "The team's real key, stored as a CI secret",
+        "A constant in the test file, copied from the real configuration file",
+        "monkeypatch.setenv with an invented value such as fprg104_demo_mail",
+        "The developer's own key, set in their shell"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3",
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An invented value set for the one test is enough to check the code reads the variable, and exposes nothing.",
+      "misconceptions": [
+        "Tests should not need a real key at all",
+        "Puts a real secret in the repository",
+        "",
+        "Makes the test depend on one person's machine and secret"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-split",
+      "type": "tf",
+      "prompt": "A reviewer may send back a pull request that is too large to read in one sitting, asking for it to be split.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A change too large to read gets a skim, not a review; asking for smaller pull requests is a fair comment.",
+      "misconceptions": [
+        "",
+        "Assumes a reviewer must accept whatever size is sent"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-fixture-data",
+      "type": "single",
+      "prompt": "A pull request adds a fixture of 200 rows described as 'last month's sign-ups, names shortened'. The test reads only the event column. What is the main review comment?",
+      "options": [
+        "Readability: the file is long",
+        "Personal data: use a few invented rows with only the columns the test reads",
+        "Tests: add more assertions on the names",
+        "Correctness: shortened names may not match"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Real people's data, even shortened, does not belong in a repository; a test needs only synthetic rows and the columns it reads.",
+      "misconceptions": [
+        "Length is the smallest problem with this file",
+        "",
+        "Asserting on real names makes the personal data problem worse",
+        "Treats the data as fit for use and misses why it should not be there"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-roles",
+      "type": "single",
+      "prompt": "In a team of three, a developer opened a pull request and approved it themselves. What should happen next?",
+      "options": [
+        "Merge it, since it is approved",
+        "Another team member reviews it, and someone other than the author merges",
+        "The author merges and asks for a review afterwards",
+        "The author approves it a second time after rereading it"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The author does not approve or merge their own change: a reviewer decides and someone other than the author merges.",
+      "misconceptions": [
+        "Counts the author's own approval as a review",
+        "",
+        "A review after the merge cannot stop a defect from shipping",
+        "A second look by the same person is not a second reader"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-broad-except",
+      "type": "single",
+      "prompt": "An assistant-drafted change wraps the kit store's stock_level in except Exception: return 0. What is the strongest comment?",
+      "options": [
+        "Readability: add a comment explaining the except",
+        "Tests: add a test that 0 is returned on error",
+        "Correctness: an outage now reads as 'out of stock'; catch the specific error and raise",
+        "Security: log the exception with its full details"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Swallowing every error turns a failure into a wrong answer; the fix is to catch only what the rule names and let the rest raise.",
+      "misconceptions": [
+        "Explains the problem without fixing it",
+        "Locks the wrong behaviour in with a test",
+        "",
+        "Logging does not stop the wrong answer, and full details can leak data"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-owner",
+      "type": "single",
+      "prompt": "A participant opened a pull request whose code they drafted with an assistant. Who answers the review comments?",
+      "options": [
+        "The reviewer, who found the issues",
+        "Nobody: generated code is accepted or rejected as a whole",
+        "The participant who opened it",
+        "The assistant, through a new prompt"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The person who opens the pull request is its author and owns every line, however it was drafted.",
+      "misconceptions": [
+        "The reviewer asks; the author answers",
+        "Generated code is reviewed line by line like any other",
+        "",
+        "A tool can help draft an answer, but the author is accountable for it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d3-claims",
+      "type": "single",
+      "prompt": "A pull request description says the change is 'thoroughly tested'. What should the reviewer do with that claim?",
+      "options": [
+        "Find the test that would fail if the change were wrong",
+        "Accept it, since the author knows the change better than the reviewer",
+        "Ask the author to remove the word",
+        "Count the new tests"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A claim is checked against the code: a test that would fail on a wrong change is the evidence.",
+      "misconceptions": [
+        "",
+        "Fluency or confidence in a description is not evidence",
+        "Changes the wording, not the evidence",
+        "A number of tests says nothing about whether they can fail"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-installed",
+      "type": "single",
+      "prompt": "The volunteer desk builds a shiftplan wheel and wants to know whether what users install works. Which run shows it?",
+      "options": [
+        "pytest in the project folder, after the build",
+        "uv build a second time, to check the build is repeatable",
+        "Opening the wheel to check its file list",
+        "pytest in a folder holding only the tests, with a fresh environment where only the wheel and pytest are installed"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only a fresh environment with the tests alone forces the import to come from the installed wheel.",
+      "misconceptions": [
+        "The project folder's source can be imported instead of the wheel",
+        "A repeatable build says nothing about whether the result works",
+        "A file list shows what is there, not that it works",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-wheel-content",
+      "type": "tf",
+      "prompt": "A wheel built from the standard metadata holds the package's tests, so users can run them after installing.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A wheel holds the package's modules and its metadata; tests, data and the lock file stay in the repository.",
+      "misconceptions": [
+        "Confuses the wheel with the source repository",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-build-backend",
+      "type": "single",
+      "prompt": "Which table of pyproject.toml tells a build tool how to turn the source into a wheel?",
+      "options": [
+        "[project]",
+        "[dependency-groups]",
+        "[tool.pytest.ini_options]",
+        "[build-system]"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "[build-system] names the build backend and the versions of it the build may use.",
+      "misconceptions": [
+        "Holds the metadata: name, version, dependencies",
+        "Holds what developers need, such as pytest",
+        "Configures one tool, pytest, and nothing about building",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-quick-start",
+      "type": "single",
+      "prompt": "A README's quick start reads: 'from shiftplan import load_week; load_week(\"my_roster.csv\")'. A peer tries it and gets FileNotFoundError. What should change?",
+      "options": [
+        "Nothing: the peer should create their own roster file",
+        "Add a sentence telling readers to adapt the path to a roster file of their own",
+        "Remove the quick start, since examples go out of date",
+        "Use a file the repository ships, and show the output it gives"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A quick start must run exactly as written on a fresh clone, and show what the reader should see.",
+      "misconceptions": [
+        "Blames the reader for a gap in the README",
+        "Still leaves the reader without a file to try",
+        "Removes the part strangers need most",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-docstring",
+      "type": "single",
+      "prompt": "Which docstring of the kit store's shirt_size(chest_cm) tells a caller what it promises?",
+      "options": [
+        "\"Returns the size.\"",
+        "\"Shirt size for a chest in whole cm: S 70-91, M 92-99, L 100-107, XL 108-120; ValueError outside 70-120 (K1, K2).\"",
+        "\"Written in 2025 by the kit team; see the code for details.\"",
+        "\"Uses if statements to compare the chest with the size limits.\""
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A promise states what goes in, what comes out, what raises, and the rules; the body is not needed to use it.",
+      "misconceptions": [
+        "Says nothing about inputs, outputs or errors",
+        "",
+        "History and a pointer to the code are not a promise",
+        "Describes how the code works, not what it promises"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-limits",
+      "type": "tf",
+      "prompt": "The README's known limits section is the place to say which inputs the code refuses or handles wrongly.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Known limits tell users, especially those affected, where the code may fail them.",
+      "misconceptions": [
+        "",
+        "Assumes limits belong only in an issue tracker, out of users' sight"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-locked",
+      "type": "single",
+      "prompt": "A CI run fails at 'uv sync --locked'. The tests pass on the developer's laptop. What is the most likely cause?",
+      "options": [
+        "A test fails only on the operating system of the CI machine, not on the laptop",
+        "The checkout action fetched the wrong branch",
+        "pyproject.toml was changed and the updated uv.lock was not committed",
+        "pytest is missing from the CI machine"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "--locked refuses a lock file that no longer matches pyproject.toml; run uv lock and commit the result.",
+      "misconceptions": [
+        "Tests run after this step, so none has run yet",
+        "A wrong branch would still have a matching lock file",
+        "",
+        "pytest comes from the lock file, which this step installs"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-ci-clean",
+      "type": "single",
+      "prompt": "Why does CI start each run from a fresh checkout instead of the developer's folder?",
+      "options": [
+        "So that it shows the committed code works without anything only one machine has",
+        "Because a fresh checkout is faster than copying a folder",
+        "Because CI services cannot read a folder that contains a .venv or other local files",
+        "So that the developer's tests are skipped"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Uncommitted files, a local .venv and local settings can make code pass on one machine only; a fresh checkout has none of them.",
+      "misconceptions": [
+        "",
+        "Speed is not the reason; a fresh install is often slower",
+        "Treats a design choice as a technical limit",
+        "CI runs the tests; it does not skip them"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-required-check",
+      "type": "single",
+      "prompt": "A team wants no pull request merged while its tests fail. What does that?",
+      "options": [
+        "A reminder in the README",
+        "A rule that reviewers run the tests by hand",
+        "A workflow that runs on every pull request and posts its result on the pull request",
+        "A workflow on pull requests, made a required status check of the main branch"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The workflow produces the result; making it a required check is what blocks the merge.",
+      "misconceptions": [
+        "A reminder relies on people remembering",
+        "Hand runs are skipped under time pressure",
+        "Without being required, a red run can still be merged",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-semver",
+      "type": "single",
+      "prompt": "The kit store's label library 3.4.2 gains a new optional argument; every existing call keeps working. What is the next version?",
+      "options": [
+        "4.0.0",
+        "3.5.0",
+        "3.4.3",
+        "3.4.2.1"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A new feature that breaks nothing is a minor version: 3.5.0.",
+      "misconceptions": [
+        "A major version signals that something breaks",
+        "",
+        "A patch is for fixes only, not new features",
+        "Semantic versions have three numbers"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-changelog",
+      "type": "single",
+      "prompt": "Which line belongs in a change log entry under Fixed?",
+      "options": [
+        "Refactored the _parse helper into two smaller helpers for readability",
+        "Merged branch 'fix-70'",
+        "A shift written '1h 70m' is now refused, as rule S2 says",
+        "Bumped version"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A change log tells users what changed for them; this line names the behaviour and the rule.",
+      "misconceptions": [
+        "An internal change users do not see",
+        "A commit message, not a change for users",
+        "",
+        "The version is the entry's heading, not a change"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    },
+    {
+      "id": "d4-tag-order",
+      "type": "single",
+      "prompt": "When should the release tag be created?",
+      "options": [
+        "Before the CI run, so CI can test the tag",
+        "On any commit, since tags can be moved later",
+        "Before writing the change log, so the log can name the tag",
+        "After the commit that sets the version has passed CI"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A tag marks the release users get; it belongs on a commit that is known to pass.",
+      "misconceptions": [
+        "Tags a commit that may still fail",
+        "Moving a published tag breaks users who fetched it",
+        "The change log is part of the release commit, before the tag",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796735346000,
+      "updatedAt": 1796735346000
+    }
+  ]
+}

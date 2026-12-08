@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 · Designing tests · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day2.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Testing, Code Review and Documentation" data-track="foundations" data-day="Day 2">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Testing, Code Review and Documentation</div>
+  <h1>Designing tests</h1>
+  <p class="lead mt">Day 2: Partitions, boundaries, awkward text, tables of cases and bug reports turned into tests</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>FND-PRG-104</span></div>
+  <aside class="notes"><p>Collect the three inputs each participant expected the code to get wrong (the evening task). Keep the list on the board: by the end of Session 2 most will have a test.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Designing tests</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Partitions and boundary values</b><small>One case per partition and one at each side of every boundary find most defects with few tests</small></div></div><div class="item"><div><b>Session 2 · Empty, missing and mixed-script text</b><small>Text that is empty, missing, in two scripts or full of marks is where cleaning code fails some users silently</small></div></div><div class="item"><div><b>Session 3 · Fixtures and parametrised tests</b><small>A table of cases becomes one parametrised test; shared set-up becomes a fixture</small></div></div><div class="item"><div><b>Session 4 · Regression tests from bug reports</b><small>Every bug report becomes a test that fails first, and the test stays after the fix</small></div></div></div>
+  <aside class="notes"><p>Yesterday: tests that can fail, levels, coverage. Today: choosing the cases themselves, from the specification, so that few tests find most defects.</p></aside>
+</section>
+
+<section class="slide" id="review-day1" data-lo="LO1 LO3" data-minutes="3" data-n="3">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which statement about the kit store's tests is true?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="review-day1-q1">
+    <p class="lead"><code>boxes_needed</code> has 100% line and branch coverage from one test with 90 bags. A colleague says the function is now safe to change.</p>
+    <div class="opts">
+      <div class="opt" data-why="Coverage counts lines that ran, not results that were checked at the right values" data-k="A">The colleague is right: every line is tested</div>
+      <div class="opt" data-why="An end-to-end test would be slower and still need the right input to see the defect" data-k="B">Only an end-to-end test can show the defect</div>
+      <div class="opt" data-ok data-k="C">A test with an exact multiple, such as 100 bags, is still missing</div>
+      <div class="opt" data-why="The number does not say which inputs were tried; it is not a proof" data-k="D">100% coverage proves the rounding rule holds for every number of bags</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The defect sits at a boundary: 100 bags gives 5 boxes. Coverage was full before that case existed.</div>
+  </div>
+  <aside class="notes"><p>Answer: the exact multiple. This is the bridge into today: choosing the input on purpose, at the edges of each rule.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Partitions and boundary values</h1>
+  <ul class="bullets outcomes"><li>Split the inputs of a rule into equivalence partitions</li><li>Pick boundary values on both sides of each edge</li><li>Trace every case to the rule it tests</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="one-case-per-class" data-lo="LO2" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Partitions</div>
+  <h2>Inputs the rule treats alike form one partition: one case speaks for all of it</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>The kit store's rule K1 and K2</h4><p class="small mb0">Chest 70 to 91 cm: S. 92 to 99: M. 100 to 107: L. 108 to 120: XL. Below 70 or above 120: no shirt, ValueError.</p></div>
+    <ul class="bullets">
+      <li>Six partitions: two refused, four sizes</li>
+      <li>Any value inside a partition should behave like any other</li>
+      <li>So one case per partition, not one per centimetre</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kit store's shirt sizes are the parallel example for the whole session; the lab uses the race's age categories, which have their own rules and boundaries.</p><p>Ask: how many partitions? Refused partitions count: the code must do something defined there too.</p></aside>
+</section>
+
+<section class="slide" id="partition-line" data-lo="LO2" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">Drawing them</div>
+  <h2>Draw the partitions on a line before writing a single test</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>below 70</b>refused</div>
+    <div class="step c-teal"><b>70 to 91</b>S</div>
+    <div class="step c-cyan"><b>92 to 99</b>M</div>
+    <div class="step c-purple"><b>100 to 107</b>L</div>
+    <div class="step c-amber"><b>108 to 120</b>XL</div>
+    <div class="step c-coral"><b>above 120</b>refused</div>
+  </div>
+  <p class="lead mt">Every edge between two boxes is a boundary, and every boundary is where code most often goes wrong.</p>
+  <aside class="notes"><p>Draw this on the board with the room. Ask whether the line has any gaps or overlaps: a gap or an overlap in the rule is a question for the rule's owner, not a test to guess.</p></aside>
+</section>
+
+<section class="slide" id="boundaries-both-sides" data-lo="LO2" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">Boundary values</div>
+  <h2>Test each boundary from both sides</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>69 and 70</b>: refused, then S</li>
+      <li><b>91 and 92</b>: S, then M</li>
+      <li><b>99 and 100</b>: M, then L</li>
+      <li><b>107 and 108</b>: L, then XL</li>
+      <li><b>120 and 121</b>: XL, then refused</li>
+    </ul>
+    <div class="callout tip"><b>Why both sides.</b> An off-by-one error (<code>&lt;=</code> written for <code>&lt;</code>) moves one value across the edge. Only the pair shows which side it went.</div>
+  </div>
+  <aside class="notes"><p>Ten boundary values plus one inside each size covers the rule with fourteen cases. Compare with testing every centimetre from 60 to 130: seventy cases, no better at finding the off-by-one.</p></aside>
+</section>
+
+<section class="slide" id="table-finds-defect" data-lo="LO2 LO3" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">A real run</div>
+  <h2>The boundary case finds what the middle cases cannot</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">test_size[K1-top-of-M] PASSED
+test_size[K1-bottom-of-L] FAILED
+test_size[K1-top-of-L] PASSED
+&gt;       assert shirt_size(chest) == size
+E       AssertionError: assert &#x27;M&#x27; == &#x27;L&#x27;
+1 failed, 9 passed in 0.31s</code></pre>
+  <p class="lead mt">100 cm is L by rule K1; the code wrote <code>chest_cm &lt;= 100</code> for M. Every value inside a size passed.</p>
+  <aside class="notes"><p>Real output from <code>labs/_tools/slide_examples.py 2</code>, where the defect was planted on purpose. The timing is from the author's laptop.</p></aside>
+</section>
+
+<section class="slide" id="trace-to-rule" data-lo="LO2" data-minutes="2" data-n="9" data-session="1">
+  <div class="kicker">Tracing</div>
+  <h2>Every case names the rule it tests</h2>
+  <pre class="code" data-file="test_shirts.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_bottom_of_l_is_l</span>():   <span class="hljs-comment"># K1, the M to L boundary</span>
+    <span class="hljs-keyword">assert</span> shirt_size(<span class="hljs-number">100</span>) == <span class="hljs-string">&quot;L&quot;</span></code></pre>
+  <ul class="bullets mt">
+    <li>A reader can check the case against the rule without asking you</li>
+    <li>A rule with no case is easy to see; so is a case with no rule</li>
+  </ul>
+  <aside class="notes"><p>Cases traced to the rules are the evidence of outcome LO2. The lab's check counts the tests that name a rule; aim for all of them.</p></aside>
+</section>
+
+<section class="slide" id="refusals-are-partitions" data-lo="LO2" data-minutes="2" data-n="10" data-session="1">
+  <div class="kicker">Error cases</div>
+  <h2>The refused partitions need cases too</h2>
+  <ul class="bullets">
+    <li>69 and 121 must raise, and say what was wrong</li>
+    <li>So must the values no partition names: a negative size, a missing one</li>
+    <li>An error case tests the edge of the whole rule, not of one size</li>
+  </ul>
+  <aside class="notes"><p>Link back to Day 1, Session 2: <code>pytest.raises</code>. In the lab, the age rule refuses runners under 12 (rule A4), which is the lowest edge.</p></aside>
+</section>
+
+<section class="slide" id="check-partitions" data-lo="LO2" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which set of cases tests the M to L boundary of rule K1?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-partitions-q1">
+    <p class="lead">Rule K1: 92 to 99 cm is M, 100 to 107 cm is L.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">99 and 100</div>
+      <div class="opt" data-why="Both values sit inside partitions; an off-by-one at 100 passes both" data-k="B">95 and 104</div>
+      <div class="opt" data-why="Tests only one side, so it cannot tell which side a moved edge went" data-k="C">100 alone</div>
+      <div class="opt" data-why="Tests the edges of the whole rule, not the edge between M and L" data-k="D">69 and 121</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The boundary lies between 99 and 100; a pair on both sides catches the edge moving either way.</div>
+  </div>
+  <aside class="notes"><p>Answer: 99 and 100. If the room chose 100 alone, ask what a defect that makes 99 an L would look like.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-1" data-auto="lab" data-lab="2.1" data-label="Lab 2.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.1 · 35 min</div><h2>Hunt seeded defects with partition and boundary cases (part 1 of 2)</h2><p class="lead small">From rules A1 to A4, draw the partitions and boundaries of the age categories on race day, write a case for each, and find the seeded defect they expose</p><a class="nb" href="../labs/D2_1_partitions.html">D2_1_partitions.html</a></div><ul class="checklist"><li>Start the lab and read section A of the specification <span class="min">4 min</span></li><li>Draw the partition table with its boundaries <span class="min">8 min</span></li><li>Write one test per partition and per boundary <span class="min">12 min</span></li><li>Run them and trace each failure to its rule in defects.md <span class="min">6 min</span></li><li>Run the check <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Add the cases of rule A2, a runner born on 29 February, on both sides of the birthday</li></ul></div>
+  <aside class="notes"><p>AI-off for the partition table and the first cases; AI-tutor afterwards for more case ideas. Participants draw the line for rules A3 and A4 first, on paper.</p><p>A seeded defect sits at one of the boundaries; do not say which. The check also tries three other broken boundaries. Debrief after the lab: which partition, which side, which rule.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Empty, missing and mixed-script text</h1>
+  <ul class="bullets outcomes"><li>Design cases for empty and missing values</li><li>Design cases for Arabic and English text: digits, diacritics, alef forms, mixed script</li><li>Record a defect against the rule it breaks</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="silent-failures" data-lo="LO2" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Responsible testing</div>
+  <h2>Text that is empty, missing or in another script fails some users silently</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A name in Arabic that the matcher cannot match registers the same runner twice</li>
+      <li>A missing birth date read as an empty string lands in no category</li>
+      <li>Nothing crashes, so nobody notices: the affected runners do</li>
+    </ul>
+    <div class="card c-coral"><h4>Who is affected</h4><p class="small mb0">The failures cluster on people whose names or dates are written differently from the developer's own. Testing them is part of treating users fairly.</p></div>
+  </div>
+  <aside class="notes"><p>This is the course's responsible-use thread: tests for Arabic text and missing values that would otherwise fail some users silently. Ask the room for a form that has failed them on a name or a date.</p></aside>
+</section>
+
+<section class="slide" id="empty-vs-missing" data-lo="LO2" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Three kinds of nothing</div>
+  <h2>None, an empty string and a string of spaces are three different inputs</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4><code>None</code></h4><p class="small mb0">The cell was absent: a short row, a missing key.</p></div>
+    <div class="card c-cyan"><h4><code>""</code></h4><p class="small mb0">The cell was there and empty.</p></div>
+    <div class="card c-purple"><h4><code>"   "</code></h4><p class="small mb0">The cell looks empty and is not.</p></div>
+  </div>
+  <p class="lead mt">The specification says what each becomes. A case for each shows whether the code agrees.</p>
+  <aside class="notes"><p>In the kit store's label matcher all three mean "no label". In the lab's rules, look for which rule names them (D5 and N1), and what each function returns or raises.</p></aside>
+</section>
+
+<section class="slide" id="arabic-variants" data-lo="LO2" data-minutes="4" data-n="16" data-session="2">
+  <div class="kicker">Arabic text</div>
+  <h2>One word can be written several ways that a reader sees as the same</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Diacritics</b>: short vowels and the shadda, often left out</li>
+      <li><b>Tatweel</b> (<code>ـ</code>): a stretching stroke with no meaning</li>
+      <li><b>Alef forms</b>: <code>أ إ آ ا</code> often typed as the bare alef</li>
+      <li><b>Final letters</b>: <code>ة</code> and <code>ه</code>, <code>ى</code> and <code>ي</code></li>
+      <li><b>Digits</b>: <code>٠١٢٣</code> and <code>0123</code></li>
+    </ul>
+    <div class="card c-navy"><h4>The kit store's labels</h4><p class="small mb0"><code>قارورة</code> and <code>قاروره</code> must find the same stock item; so must <code>Water Bottle</code> and <code>water  bottle</code>.</p></div>
+  </div>
+  <aside class="notes"><p>Each variant is a partition of the input text. The lab's rule N6 names which variants the matching key unifies; a case per variant shows any the code forgot.</p><p>Copy test strings from the specification if your keyboard cannot type them, or write them with escapes such as <code>"ـ"</code> for the tatweel.</p></aside>
+</section>
+
+<section class="slide" id="mixed-script" data-lo="LO2" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Mixed script</div>
+  <h2>A name can hold Arabic and Latin words at once</h2>
+  <ul class="bullets">
+    <li>Rules written for one script must say what happens to the other: capitals apply to Latin words only</li>
+    <li>Editors draw right-to-left text in the right order, so a string can look different from its bytes</li>
+    <li>When in doubt, print <code>[hex(ord(c)) for c in text]</code> and read the code points</li>
+  </ul>
+  <aside class="notes"><p>Demonstrate in a Python prompt with a two-word kit label, one Arabic and one Latin word, and show the code points. The lab has a mixed-script case on purpose.</p></aside>
+</section>
+
+<section class="slide" id="dates-have-edges" data-lo="LO2" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">Dates</div>
+  <h2>Dates have edges of their own</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Month ends</h4><p class="small mb0">The last day of each month length: 28, 29, 30 and 31, and the day after.</p></div>
+    <div class="card c-cyan"><h4>Leap days</h4><p class="small mb0">29 February in a leap year and in a year that is not.</p></div>
+    <div class="card c-purple"><h4>Formats</h4><p class="small mb0">Which comes first, day or month, and what a one-digit day looks like.</p></div>
+  </div>
+  <aside class="notes"><p>Python's <code>date</code> refuses impossible dates by itself, so a defect in a date parser often shows as a real date refused rather than a false one accepted. Test both directions.</p></aside>
+</section>
+
+<section class="slide" id="pseudo-names" data-lo="LO2" data-minutes="2" data-n="19" data-session="2">
+  <div class="kicker">Fixtures</div>
+  <h2>Test data uses invented names, never real people</h2>
+  <ul class="bullets">
+    <li>This course's names are made of eleven invented words that are not names, such as <code>Vorquel</code> and <code>دوزناق</code></li>
+    <li>They keep every property a test needs: script, alef forms, diacritics, spaces</li>
+    <li>Real people's data is personal data, even inside a test folder</li>
+  </ul>
+  <aside class="notes"><p>The organiser's own rule: fixtures are synthetic, always. The capstone rubric's last criterion scores it.</p></aside>
+</section>
+
+<section class="slide" id="undecided-cases" data-lo="LO2" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Limits</div>
+  <h2>When the rules do not decide a case, ask, and write the answer down</h2>
+  <div class="cols cols-2">
+    <div class="card c-amber"><h4>Undecided</h4><p class="small mb0">Is a kit label of one Latin letter a label? K-rules say nothing: a question for the store lead, not a guess in a test.</p></div>
+    <div class="card c-teal"><h4>Known limit</h4><p class="small mb0">A limit the specification states is tested too: the case shows the message the user gets.</p></div>
+  </div>
+  <aside class="notes"><p>The lab's specification states one known limit: Hijri dates are not read (rule D4). A test of its message keeps the limit honest and documented.</p></aside>
+</section>
+
+<section class="slide" id="check-text" data-lo="LO2" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which case belongs to a partition the others miss?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-text-q1">
+    <p class="lead">The kit store's <code>label_key</code> must give one key for every way of writing a stock label. Tests already cover <code>قارورة</code> against <code>قاروره</code>, and <code>Water Bottle</code> against <code>water bottle</code>.</p>
+    <div class="opts">
+      <div class="opt" data-why="Repeats the partition of Latin letter case, already covered" data-k="A">WATER BOTTLE against water bottle, which differ only in letter case</div>
+      <div class="opt" data-why="Repeats the partition of the final letter, already covered" data-k="B">مظلة against مظله</div>
+      <div class="opt" data-why="Another final-letter case: the same partition again" data-k="C">قبعة against قبعه</div>
+      <div class="opt" data-ok data-k="D">A label with a tatweel against the same label without it</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The tatweel is a different kind of variant from letter case and final letters, so it is the one partition with no case yet.</div>
+  </div>
+  <aside class="notes"><p>Answer: the tatweel. Ask what other partitions are still missing: diacritics, alef forms, Arabic-Indic digits, empty and missing.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-2" data-auto="lab" data-lab="2.2" data-label="Lab 2.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.2 · 35 min</div><h2>Hunt seeded defects with partition and boundary cases (part 2 of 2)</h2><p class="lead small">Design cases for date rules D1 to D5 and name rules N1 to N7, from empty values to Arabic variants and mixed script, and expose the seeded defects</p><a class="nb" href="../labs/D2_2_text_cases.html">D2_2_text_cases.html</a></div><ul class="checklist"><li>Start the lab and read sections D and N <span class="min">4 min</span></li><li>Draw the partition table for dates <span class="min">6 min</span></li><li>Write the date cases, each traced to its rule <span class="min">8 min</span></li><li>Write the name cases in Arabic, English and both <span class="min">10 min</span></li><li>Record the defects in defects.md and run the check <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Find a name the rules do not decide, and write the question you would send to the operations lead</li></ul></div>
+  <aside class="notes"><p>AI-off for the partition table and the first cases. The lab starts from the reference work of Lab 2.1, with its defect fixed.</p><p>Two seeded defects sit in the date and name rules; participants find them by their cases. Watch for cases with no rule label, and for strings typed with the wrong alef. Debrief after the lab with the cases that exposed each defect.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Fixtures and parametrised tests</h1>
+  <ul class="bullets outcomes"><li>Write a parametrised test with readable case ids</li><li>Write a fixture and use it from several tests</li><li>Use a temporary folder for files a test writes</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="table-of-cases" data-lo="LO3" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Parametrised tests</div>
+  <h2>A table of cases becomes one test with one row per case</h2>
+  <pre class="code" data-file="test_shirts.py"><code class="language-python"><span class="hljs-meta">@pytest.mark.parametrize(<span class="hljs-params"><span class="hljs-string">&quot;chest, size&quot;</span>, [
+    pytest.param(<span class="hljs-params"><span class="hljs-number">91</span>, <span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-built_in">id</span>=<span class="hljs-string">&quot;K1-top-of-S&quot;</span></span>),
+    pytest.param(<span class="hljs-params"><span class="hljs-number">92</span>, <span class="hljs-string">&quot;M&quot;</span>, <span class="hljs-built_in">id</span>=<span class="hljs-string">&quot;K1-bottom-of-M&quot;</span></span>),
+    pytest.param(<span class="hljs-params"><span class="hljs-number">100</span>, <span class="hljs-string">&quot;L&quot;</span>, <span class="hljs-built_in">id</span>=<span class="hljs-string">&quot;K1-bottom-of-L&quot;</span></span>),
+]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_size</span>(<span class="hljs-params">chest, size</span>):
+    <span class="hljs-keyword">assert</span> shirt_size(chest) == size</code></pre>
+  <aside class="notes"><p>The partition table drawn in Session 1 maps row for row onto the parameter list. Adding a case is adding a line.</p></aside>
+</section>
+
+<section class="slide" id="readable-ids" data-lo="LO3" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">Case ids</div>
+  <h2>An id turns a failing row into a sentence</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">test_shirts.py::test_size[K1-top-of-M] PASSED
+test_shirts.py::test_size[K1-bottom-of-L] FAILED
+test_shirts.py::test_no_shirt[K2-below] PASSED</code></pre>
+  <p class="lead mt">Without ids pytest builds them from the values (<code>test_size[100-L]</code>), which says what, not why.</p>
+  <aside class="notes"><p>Real output of <code>pytest -v</code> on the shirt example. Ids can come from <code>pytest.param(..., id=...)</code> or from the <code>ids=</code> list of <code>parametrize</code>.</p></aside>
+</section>
+
+<section class="slide" id="loop-hides-failures" data-lo="LO3" data-minutes="3" data-n="26" data-session="3">
+  <div class="kicker">Why not a loop</div>
+  <h2>A loop inside one test stops at the first bad case; parametrize runs them all</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>for case in cases: assert ...</h4><p class="small mb0">One test, one result. The first failure hides every case after it.</p></div>
+    <div class="card c-teal"><h4>@pytest.mark.parametrize</h4><p class="small mb0">One result per case, each with its id, all reported in the same run.</p></div>
+  </div>
+  <aside class="notes"><p>The Day 1 rule again: one reason to fail per test. Parametrize keeps the table compact without merging the reasons.</p></aside>
+</section>
+
+<section class="slide" id="fixtures" data-lo="LO3" data-minutes="4" data-n="27" data-session="3">
+  <div class="kicker">Fixtures</div>
+  <h2>A fixture prepares what several tests need, and a test asks for it by name</h2>
+  <pre class="code" data-file="tests/conftest.py"><code class="language-python"><span class="hljs-meta">@pytest.fixture</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">stock_file</span>(<span class="hljs-params">tmp_path</span>):
+    path = tmp_path / <span class="hljs-string">&quot;stock.csv&quot;</span>
+    path.write_text(<span class="hljs-string">&quot;code,label\nST-01,Water Bottle\n&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+    <span class="hljs-keyword">return</span> path
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_reads_one_item</span>(<span class="hljs-params">stock_file</span>):
+    <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(read_stock(stock_file)) == <span class="hljs-number">1</span></code></pre>
+  <aside class="notes"><p>The kit store's stock file, not the lab's registration file. A fixture can also <code>yield</code> and clean up after the test; with <code>tmp_path</code> there is nothing to clean.</p></aside>
+</section>
+
+<section class="slide" id="tmp-path" data-lo="LO3" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Files in tests</div>
+  <h2>Every test that writes a file writes it in its own temporary folder</h2>
+  <ul class="bullets">
+    <li><code>tmp_path</code> is a new folder for each test, given as a <code>pathlib.Path</code></li>
+    <li>Tests never write into the repository or its <code>data/</code> folder</li>
+    <li>No test depends on a file another test left behind</li>
+  </ul>
+  <aside class="notes"><p>A test that writes to <code>data/clean.csv</code> passes alone and fails when two runs overlap, or leaves a file that makes the next run pass for the wrong reason. Day 3 builds on this.</p></aside>
+</section>
+
+<section class="slide" id="conftest" data-lo="LO3" data-minutes="2" data-n="29" data-session="3">
+  <div class="kicker">Sharing</div>
+  <h2>Fixtures in conftest.py are shared by every test file beside it</h2>
+  <ul class="bullets">
+    <li>No import is needed: pytest finds <code>conftest.py</code> by itself</li>
+    <li>Keep there what two or more files use; keep the rest beside its tests</li>
+  </ul>
+  <aside class="notes"><p>The stretch of the lab moves the fixture into <code>conftest.py</code>. Show where pytest looks: the test's folder and every folder above it up to the root.</p></aside>
+</section>
+
+<section class="slide" id="fixture-hygiene" data-lo="LO3" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">Responsible fixtures</div>
+  <h2>A fixture is published with the code: keep it synthetic, small and secret-free</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Synthetic</h4><p class="small mb0">Invented codes and pseudo-names; never rows copied from a real export.</p></div>
+    <div class="card c-cyan"><h4>Small</h4><p class="small mb0">A few rows you can check by eye, each there for a reason.</p></div>
+    <div class="card c-coral"><h4>Secret-free</h4><p class="small mb0">No key, token or password, not even an expired one.</p></div>
+  </div>
+  <aside class="notes"><p>The capstone rubric's last criterion scores exactly these three. FND-PRG-102 covers what to do when a secret has leaked; here the point is never to put one in.</p></aside>
+</section>
+
+<section class="slide" id="check-fixtures" data-lo="LO3" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where should this test write its output file?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-fixtures-q1">
+    <p class="lead">A test of the kit store's <code>write_packing_list(rows, path)</code> must write a file and read it back.</p>
+    <div class="opts">
+      <div class="opt" data-why="Writes into the repository, so runs can collide and leave files that later runs trust" data-k="A">data/packing_list.csv in the repository</div>
+      <div class="opt" data-ok data-k="B">tmp_path / "packing_list.csv"</div>
+      <div class="opt" data-why="Shared by every run on the machine, so two runs can see each other's file" data-k="C">A fixed path in the system's temporary folder</div>
+      <div class="opt" data-why="Ties the test to one person's machine, and fails everywhere else" data-k="D">The tester's own Documents folder</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <code>tmp_path</code> is a new folder for this test alone, so nothing leaks in from or out to another run.</div>
+  </div>
+  <aside class="notes"><p>Answer: <code>tmp_path</code>. The system temporary folder is tempting because it is temporary; the trouble is that it is shared.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-3" data-auto="lab" data-lab="2.3" data-label="Lab 2.3" data-n="32" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.3 · 35 min</div><h2>Addition: one table of cases, one parametrised test</h2><p class="lead small">Addition to the entry's labs: turn the case tables of labs 2.1 and 2.2 into parametrised tests with readable ids, and share a small registration file through a fixture</p><a class="nb" href="../labs/D2_3_parametrised.html">D2_3_parametrised.html</a></div><ul class="checklist"><li>Start the lab and run the suite <span class="min">3 min</span></li><li>Rewrite the age cases as one parametrised test with ids <span class="min">9 min</span></li><li>Rewrite the date and name cases the same way <span class="min">9 min</span></li><li>Write a fixture that writes a small registration file in a temporary folder <span class="min">9 min</span></li><li>Use it in two tests of clean_file and run the check <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Move the fixture into conftest.py and use it from a second test file</li></ul></div>
+  <aside class="notes"><p>This lab is an addition to the entry's lab lines: it turns the case tables of Labs 2.1 and 2.2 into parametrised tests. It starts from their reference tests, with the seeded defects fixed. AI-tutor.</p><p>The check counts parametrised cases with readable ids and two tests that use a fixture from <code>conftest.py</code>.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>Regression tests from bug reports</h1>
+  <ul class="bullets outcomes"><li>Reduce a bug report to the smallest failing test</li><li>Fix the code until that test passes, without breaking others</li><li>Keep the regression test, named for the behaviour</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="report-to-test" data-lo="LO2 LO3" data-minutes="3" data-n="34" data-session="4">
+  <div class="kicker">Bug reports</div>
+  <h2>Turn a bug report into the smallest test that fails for its reason</h2>
+  <div class="flow">
+    <div class="step c-amber"><b>1 · Reproduce</b>with the reporter's input</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>2 · Shrink</b>to the fewest rows and characters</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>3 · Fail</b>a test, red, for that reason</div>
+    <div class="arrow">→</div><div class="step c-teal"><b>4 · Fix</b>then the whole suite, green</div>
+  </div>
+  <aside class="notes"><p>Shrinking matters: a test built on the reporter's 500-row file fails for many reasons and runs slowly. One row is usually enough.</p></aside>
+</section>
+
+<section class="slide" id="red-for-the-right-reason" data-lo="LO3" data-minutes="3" data-n="35" data-session="4">
+  <div class="kicker">Red first</div>
+  <h2>See the test fail, and read why, before you fix anything</h2>
+  <ul class="bullets">
+    <li>A test that passes before the fix did not reproduce the report</li>
+    <li>A test that fails with a different error tests something else: an import, a typo, a fixture</li>
+    <li>Only a failure for the reported reason proves the fix fixed it</li>
+  </ul>
+  <aside class="notes"><p>Common in the lab: a test that fails with a KeyError from the test's own data, not from the code. Read the line marked <code>E</code> every time.</p></aside>
+</section>
+
+<section class="slide" id="regression-example" data-lo="LO3" data-minutes="4" data-n="36" data-session="4">
+  <div class="kicker">Worked example</div>
+  <h2>The kit store's report: "100 bags got 5 boxes"</h2>
+  <pre class="code" data-file="tests/test_regressions.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_an_exact_multiple_fills_whole_boxes</span>():
+    <span class="hljs-keyword">assert</span> boxes_needed(<span class="hljs-number">100</span>, <span class="hljs-number">25</span>) == <span class="hljs-number">4</span>      <span class="hljs-comment"># failed: assert 5 == 4</span>
+
+<span class="hljs-comment"># the fix in kit.py: round up, do not add one</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">boxes_needed</span>(<span class="hljs-params">bags, per_box</span>):
+    <span class="hljs-keyword">return</span> -(-bags // per_box)</code></pre>
+  <p class="lead mt">Red with <code>assert 5 == 4</code>, the reported reason; green after the fix; and the 90-bag test still passes.</p>
+  <aside class="notes"><p>The failure text is the real run from Day 1's example. Run the whole suite after the fix: a ceiling division also changes nothing for 90 bags (4 boxes), which the old test confirms.</p></aside>
+</section>
+
+<section class="slide" id="name-for-behaviour" data-lo="LO3" data-minutes="2" data-n="37" data-session="4">
+  <div class="kicker">Naming</div>
+  <h2>Name a regression test after the behaviour, not the ticket</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4><code>test_bug_42</code></h4><p class="small mb0">Means nothing once the tracker moves or the number is forgotten.</p></div>
+    <div class="card c-teal"><h4><code>test_an_exact_multiple_fills_whole_boxes</code></h4><p class="small mb0">Says what must stay true; the report can be linked in a comment.</p></div>
+  </div>
+  <aside class="notes"><p>The lab's stretch asks for this renaming. A comment such as <code># BR-1</code> keeps the trace to the report.</p></aside>
+</section>
+
+<section class="slide" id="not-every-report" data-lo="LO2" data-minutes="3" data-n="38" data-session="4">
+  <div class="kicker">Triage</div>
+  <h2>Some reports describe the specification, not a defect</h2>
+  <ul class="bullets">
+    <li>If the code does what the rule says, the test passes and the answer goes to the reporter</li>
+    <li>If the rule itself is wrong, the owner changes it first; then test and code follow</li>
+    <li>Either way the case becomes a test, so the question is never asked twice</li>
+  </ul>
+  <aside class="notes"><p>Example: someone reports that <code>2001-3-14</code> is refused. Rule D1 asks for two-digit months in the ISO form, so the refusal is right; the test documents that.</p></aside>
+</section>
+
+<section class="slide" id="suite-grows" data-lo="LO3" data-minutes="2" data-n="39" data-session="4">
+  <div class="kicker">Over time</div>
+  <h2>The regression tests are the memory of every defect the team has met</h2>
+  <ul class="bullets">
+    <li>They run on every change, so a defect cannot come back unnoticed</li>
+    <li>On Day 4 they run in CI on every pull request</li>
+  </ul>
+  <aside class="notes"><p>Ask: what would have happened to the shirt-size defect in a year, without its test? Someone "simplifies" the comparison and it returns.</p></aside>
+</section>
+
+<section class="slide" id="fix-in-small-steps" data-lo="LO3" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">One at a time</div>
+  <h2>Fix one report at a time, with its own test and its own commit</h2>
+  <ul class="bullets">
+    <li>Three reports, three red tests, three fixes, three green runs</li>
+    <li>A commit per fix lets a reviewer read each one alone, and undo one without the others</li>
+  </ul>
+  <aside class="notes"><p>Small changes are the theme of Day 3's review sessions. In the lab, commit after each report.</p></aside>
+</section>
+
+<section class="slide" id="wrong-reason" data-lo="LO3" data-minutes="3" data-n="41" data-session="4">
+  <div class="kicker">What goes wrong</div>
+  <h2>A regression test written after the fix proves nothing about the fix</h2>
+  <div class="callout warn"><b>The trap.</b> Fix first, then write a test that passes. You never saw it fail, so you do not know it can.</div>
+  <div class="callout tip mt"><b>The remedy.</b> If it happened, undo the fix for a minute and watch the test go red.</div>
+  <aside class="notes"><p>This is Day 1's "break the code on purpose" applied to bug reports. The lab's check does it for you: it runs your regression tests on the code as it was.</p></aside>
+</section>
+
+<section class="slide" id="check-regression" data-lo="LO3" data-minutes="3" data-n="42" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>The new regression test passes before any fix. What does that tell you?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-regression-q1">
+    <p class="lead">The store reports that labels with a tatweel are not found. You write a test with a tatweel label, run it before changing code, and it passes.</p>
+    <div class="opts">
+      <div class="opt" data-why="A pass before the fix means the report was not reproduced, so there is nothing yet to fix" data-k="A">The fix can be skipped, since the test shows that the defect is already gone</div>
+      <div class="opt" data-why="Deleting it throws away the case and the question it raises" data-k="B">Delete the test, since it cannot fail</div>
+      <div class="opt" data-ok data-k="C">The test does not reproduce the report yet: compare inputs</div>
+      <div class="opt" data-why="A second assert does not change the input that failed to reproduce the report" data-k="D">Add a second assert to the same test</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A regression test must fail for the reported reason first; a pass means the input or the path differs from the report.</div>
+  </div>
+  <aside class="notes"><p>Answer: compare inputs. The usual cause: the tatweel was typed in a place the code already handles, or the reporter's label also had a diacritic.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-4" data-auto="lab" data-lab="2.4" data-label="Lab 2.4" data-n="43" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.4 · 30 min</div><h2>Addition: three bug reports, three regression tests</h2><p class="lead small">Addition to the entry's labs: for each of three bug reports, write the smallest test that fails, fix the code, and keep the test</p><a class="nb" href="../labs/D2_4_regressions.html">D2_4_regressions.html</a></div><ul class="checklist"><li>Start the lab and read the three bug reports <span class="min">3 min</span></li><li>Bug 1: the failing test, then the fix <span class="min">8 min</span></li><li>Bug 2: the failing test, then the fix <span class="min">8 min</span></li><li>Bug 3: the failing test, then the fix <span class="min">7 min</span></li><li>Run the check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Rename each test after the behaviour it protects, not the bug number, and say why that ages better</li></ul></div>
+  <aside class="notes"><p>This lab is an addition to the entry's lab lines. AI-tutor: an assistant may explain a traceback, not write the test.</p><p>Three bug reports from the registration desks, each with one cause. Watch for tests that fail for the wrong reason (an error in the test's own file). Debrief after the lab: the three causes and fixes.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="44" data-session="4">
+  <div class="kicker">Day 2 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Partitions and edges</h4><p class="small mb0">One case per partition and one each side of every boundary.</p></div>
+    <div class="card c-coral"><h4>Text fails quietly</h4><p class="small mb0">Empty, missing and Arabic variants get cases of their own.</p></div>
+    <div class="card c-purple"><h4>Red before green</h4><p class="small mb0">A regression test must fail for the reported reason first.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which partition of today's labs surprised them. Unfinished labs can be finished at home.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="2" data-n="45" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 3: isolating and reviewing</h2>
+  <p class="lead">Before then (about 30 minutes): list every place in <code>regtidy</code> that touches a file, the clock or the network, and read the review checklist in <code>labs/kit/review_checklist.md</code>.</p>
+  <aside class="notes"><p>The list is the warm-up for Lab 3.1. The checklist is used on Day 3 afternoon.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"deck":{"id":"day2","kind":"day","day":2,"label":"Day 2","title":"Designing tests","prev":"day1.html","next":"day3.html","md":"day2.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Partitions and boundary values","slide":"s1","outcomes":["Split the inputs of a rule into equivalence partitions","Pick boundary values on both sides of each edge","Trace every case to the rule it tests"],"minutes":60,"lab":{"id":"2.1","title":"Hunt seeded defects with partition and boundary cases (part 1 of 2)","minutes":35,"href":"../labs/D2_1_partitions.html"}},{"n":2,"label":"Session 2","title":"Empty, missing and mixed-script text","slide":"s2","outcomes":["Design cases for empty and missing values","Design cases for Arabic and English text: digits, diacritics, alef forms, mixed script","Record a defect against the rule it breaks"],"minutes":60,"lab":{"id":"2.2","title":"Hunt seeded defects with partition and boundary cases (part 2 of 2)","minutes":35,"href":"../labs/D2_2_text_cases.html"}},{"n":3,"label":"Session 3","title":"Fixtures and parametrised tests","slide":"s3","outcomes":["Write a parametrised test with readable case ids","Write a fixture and use it from several tests","Use a temporary folder for files a test writes"],"minutes":60,"lab":{"id":"2.3","title":"Addition: one table of cases, one parametrised test","minutes":35,"href":"../labs/D2_3_parametrised.html"}},{"n":4,"label":"Session 4","title":"Regression tests from bug reports","slide":"s4","outcomes":["Reduce a bug report to the smallest failing test","Fix the code until that test passes, without breaking others","Keep the regression test, named for the behaviour"],"minutes":60,"lab":{"id":"2.4","title":"Addition: three bug reports, three regression tests","minutes":30,"href":"../labs/D2_4_regressions.html"}}],"slides":[{"id":"title","n":1,"title":"Designing tests","kind":"title","session":0,"hash":"625d7f1e","md":"#### [day2#title] Designing tests\n\n*SDAIA Academy · Software Testing, Code Review and Documentation*\n\nDay 2: Partitions, boundaries, awkward text, tables of cases and bug reports turned into tests\n\nData & AI Foundations Track · 4 teaching days + capstone day · 4 sessions · 4 labs · FND-PRG-104","notes":"Collect the three inputs each participant expected the code to get wrong (the evening task). Keep the list on the board: by the end of Session 2 most will have a test.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"Designing tests","kind":"content","session":0,"hash":"a8adcf84","md":"#### [day2#agenda] Designing tests\n\n*Today*\n\n- **Session 1 · Partitions and boundary values**: One case per partition and one at each side of every boundary find most defects with few tests\n- **Session 2 · Empty, missing and mixed-script text**: Text that is empty, missing, in two scripts or full of marks is where cleaning code fails some users silently\n- **Session 3 · Fixtures and parametrised tests**: A table of cases becomes one parametrised test; shared set-up becomes a fixture\n- **Session 4 · Regression tests from bug reports**: Every bug report becomes a test that fails first, and the test stays after the fix","notes":"Yesterday: tests that can fail, levels, coverage. Today: choosing the cases themselves, from the specification, so that few tests find most defects.","minutes":1,"lo":[]},{"id":"review-day1","n":3,"title":"Which statement about the kit store's tests is true?","kind":"quiz","session":0,"hash":"a826bcda","md":"#### [day2#review-day1] Which statement about the kit store's tests is true?\n\n*Review of Day 1*\n\n**Question:** `boxes_needed` has 100% line and branch coverage from one test with 90 bags. A colleague says the function is now safe to change.\n\n- A. The colleague is right: every line is tested\n- B. Only an end-to-end test can show the defect\n- C. A test with an exact multiple, such as 100 bags, is still missing\n- D. 100% coverage proves the rounding rule holds for every number of bags","notes":"Answer: the exact multiple. This is the bridge into today: choosing the input on purpose, at the edges of each rule.","minutes":3,"lo":["LO1","LO3"]},{"id":"s1","n":4,"title":"Partitions and boundary values","kind":"section","session":1,"hash":"2d792aa4","md":"#### [day2#s1] Partitions and boundary values\n\n*Session 1*\n\n- Split the inputs of a rule into equivalence partitions\n- Pick boundary values on both sides of each edge\n- Trace every case to the rule it tests","notes":"","minutes":1,"lo":["LO2"]},{"id":"one-case-per-class","n":5,"title":"Inputs the rule treats alike form one partition: one case speaks for all of it","kind":"content","session":1,"hash":"85f36b16","md":"#### [day2#one-case-per-class] Inputs the rule treats alike form one partition: one case speaks for all of it\n\n*Partitions*\n\n- **The kit store's rule K1 and K2.** Chest 70 to 91 cm: S. 92 to 99: M. 100 to 107: L. 108 to 120: XL. Below 70 or above 120: no shirt, ValueError.\n\n- Six partitions: two refused, four sizes\n- Any value inside a partition should behave like any other\n- So one case per partition, not one per centimetre","notes":"The kit store's shirt sizes are the parallel example for the whole session; the lab uses the race's age categories, which have their own rules and boundaries.\n\nAsk: how many partitions? Refused partitions count: the code must do something defined there too.","minutes":3,"lo":["LO2"]},{"id":"partition-line","n":6,"title":"Draw the partitions on a line before writing a single test","kind":"content","session":1,"hash":"c177c9c2","md":"#### [day2#partition-line] Draw the partitions on a line before writing a single test\n\n*Drawing them*\n\n**below 70** refused → **70 to 91** S → **92 to 99** M → **100 to 107** L → **108 to 120** XL → **above 120** refused\n\nEvery edge between two boxes is a boundary, and every boundary is where code most often goes wrong.","notes":"Draw this on the board with the room. Ask whether the line has any gaps or overlaps: a gap or an overlap in the rule is a question for the rule's owner, not a test to guess.","minutes":3,"lo":["LO2"]},{"id":"boundaries-both-sides","n":7,"title":"Test each boundary from both sides","kind":"content","session":1,"hash":"9cef9e95","md":"#### [day2#boundaries-both-sides] Test each boundary from both sides\n\n*Boundary values*\n\n- **69 and 70**: refused, then S\n- **91 and 92**: S, then M\n- **99 and 100**: M, then L\n- **107 and 108**: L, then XL\n- **120 and 121**: XL, then refused\n\n> **Why both sides.** An off-by-one error (`\u003c=` written for `\u003c`) moves one value across the edge. Only the pair shows which side it went.","notes":"Ten boundary values plus one inside each size covers the rule with fourteen cases. Compare with testing every centimetre from 60 to 130: seventy cases, no better at finding the off-by-one.","minutes":3,"lo":["LO2"]},{"id":"table-finds-defect","n":8,"title":"The boundary case finds what the middle cases cannot","kind":"content","session":1,"hash":"02192171","md":"#### [day2#table-finds-defect] The boundary case finds what the middle cases cannot\n\n*A real run*\n\n```text\n# file: terminal\ntest_size[K1-top-of-M] PASSED\ntest_size[K1-bottom-of-L] FAILED\ntest_size[K1-top-of-L] PASSED\n>       assert shirt_size(chest) == size\nE       AssertionError: assert 'M' == 'L'\n1 failed, 9 passed in 0.31s\n```\n\n100 cm is L by rule K1; the code wrote `chest_cm \u003c= 100` for M. Every value inside a size passed.","notes":"Real output from `labs/_tools/slide_examples.py 2`, where the defect was planted on purpose. The timing is from the author's laptop.","minutes":3,"lo":["LO2","LO3"]},{"id":"trace-to-rule","n":9,"title":"Every case names the rule it tests","kind":"content","session":1,"hash":"d23a35c2","md":"#### [day2#trace-to-rule] Every case names the rule it tests\n\n*Tracing*\n\n```python\n# file: test_shirts.py\ndef test_bottom_of_l_is_l():   # K1, the M to L boundary\n    assert shirt_size(100) == \"L\"\n```\n\n- A reader can check the case against the rule without asking you\n- A rule with no case is easy to see; so is a case with no rule","notes":"Cases traced to the rules are the evidence of outcome LO2. The lab's check counts the tests that name a rule; aim for all of them.","minutes":2,"lo":["LO2"]},{"id":"refusals-are-partitions","n":10,"title":"The refused partitions need cases too","kind":"content","session":1,"hash":"c0295ea7","md":"#### [day2#refusals-are-partitions] The refused partitions need cases too\n\n*Error cases*\n\n- 69 and 121 must raise, and say what was wrong\n- So must the values no partition names: a negative size, a missing one\n- An error case tests the edge of the whole rule, not of one size","notes":"Link back to Day 1, Session 2: `pytest.raises`. In the lab, the age rule refuses runners under 12 (rule A4), which is the lowest edge.","minutes":2,"lo":["LO2"]},{"id":"check-partitions","n":11,"title":"Which set of cases tests the M to L boundary of rule K1?","kind":"quiz","session":1,"hash":"5dcbe6fc","md":"#### [day2#check-partitions] Which set of cases tests the M to L boundary of rule K1?\n\n*Checkpoint*\n\n**Question:** Rule K1: 92 to 99 cm is M, 100 to 107 cm is L.\n\n- A. 99 and 100\n- B. 95 and 104\n- C. 100 alone\n- D. 69 and 121","notes":"Answer: 99 and 100. If the room chose 100 alone, ask what a defect that makes 99 an L would look like.","minutes":3,"lo":["LO2"]},{"id":"lab-2-1","n":12,"title":"Hunt seeded defects with partition and boundary cases (part 1 of 2)","kind":"lab","session":1,"hash":"02740fdb","md":"#### [day2#lab-2-1] Hunt seeded defects with partition and boundary cases (part 1 of 2)\n\nLab 2.1 · 35 min\n\nFrom rules A1 to A4, draw the partitions and boundaries of the age categories on race day, write a case for each, and find the seeded defect they expose\n\n[D2_1_partitions.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D2_1_partitions.html)\n\n- [ ] Start the lab and read section A of the specification (4 min)\n- [ ] Draw the partition table with its boundaries (8 min)\n- [ ] Write one test per partition and per boundary (12 min)\n- [ ] Run them and trace each failure to its rule in defects.md (6 min)\n- [ ] Run the check (5 min)\n- [ ] ✱ Stretch: Add the cases of rule A2, a runner born on 29 February, on both sides of the birthday","notes":"AI-off for the partition table and the first cases; AI-tutor afterwards for more case ideas. Participants draw the line for rules A3 and A4 first, on paper.\n\nA seeded defect sits at one of the boundaries; do not say which. The check also tries three other broken boundaries. Debrief after the lab: which partition, which side, which rule.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Empty, missing and mixed-script text","kind":"section","session":2,"hash":"0db9857f","md":"#### [day2#s2] Empty, missing and mixed-script text\n\n*Session 2*\n\n- Design cases for empty and missing values\n- Design cases for Arabic and English text: digits, diacritics, alef forms, mixed script\n- Record a defect against the rule it breaks","notes":"","minutes":1,"lo":["LO2"]},{"id":"silent-failures","n":14,"title":"Text that is empty, missing or in another script fails some users silently","kind":"content","session":2,"hash":"af7fbb78","md":"#### [day2#silent-failures] Text that is empty, missing or in another script fails some users silently\n\n*Responsible testing*\n\n- A name in Arabic that the matcher cannot match registers the same runner twice\n- A missing birth date read as an empty string lands in no category\n- Nothing crashes, so nobody notices: the affected runners do\n\n- **Who is affected.** The failures cluster on people whose names or dates are written differently from the developer's own. Testing them is part of treating users fairly.","notes":"This is the course's responsible-use thread: tests for Arabic text and missing values that would otherwise fail some users silently. Ask the room for a form that has failed them on a name or a date.","minutes":3,"lo":["LO2"]},{"id":"empty-vs-missing","n":15,"title":"None, an empty string and a string of spaces are three different inputs","kind":"content","session":2,"hash":"e1016cf4","md":"#### [day2#empty-vs-missing] None, an empty string and a string of spaces are three different inputs\n\n*Three kinds of nothing*\n\n- **`None`.** The cell was absent: a short row, a missing key.\n- **`\"\"`.** The cell was there and empty.\n- **`\" \"`.** The cell looks empty and is not.\n\nThe specification says what each becomes. A case for each shows whether the code agrees.","notes":"In the kit store's label matcher all three mean \"no label\". In the lab's rules, look for which rule names them (D5 and N1), and what each function returns or raises.","minutes":3,"lo":["LO2"]},{"id":"arabic-variants","n":16,"title":"One word can be written several ways that a reader sees as the same","kind":"content","session":2,"hash":"8b3b4dc1","md":"#### [day2#arabic-variants] One word can be written several ways that a reader sees as the same\n\n*Arabic text*\n\n- **Diacritics**: short vowels and the shadda, often left out\n- **Tatweel** (`ـ`): a stretching stroke with no meaning\n- **Alef forms**: `أ إ آ ا` often typed as the bare alef\n- **Final letters**: `ة` and `ه`, `ى` and `ي`\n- **Digits**: `٠١٢٣` and `0123`\n\n- **The kit store's labels.** `قارورة` and `قاروره` must find the same stock item; so must `Water Bottle` and `water bottle`.","notes":"Each variant is a partition of the input text. The lab's rule N6 names which variants the matching key unifies; a case per variant shows any the code forgot.\n\nCopy test strings from the specification if your keyboard cannot type them, or write them with escapes such as `\"ـ\"` for the tatweel.","minutes":4,"lo":["LO2"]},{"id":"mixed-script","n":17,"title":"A name can hold Arabic and Latin words at once","kind":"content","session":2,"hash":"781632b7","md":"#### [day2#mixed-script] A name can hold Arabic and Latin words at once\n\n*Mixed script*\n\n- Rules written for one script must say what happens to the other: capitals apply to Latin words only\n- Editors draw right-to-left text in the right order, so a string can look different from its bytes\n- When in doubt, print `[hex(ord(c)) for c in text]` and read the code points","notes":"Demonstrate in a Python prompt with a two-word kit label, one Arabic and one Latin word, and show the code points. The lab has a mixed-script case on purpose.","minutes":3,"lo":["LO2"]},{"id":"dates-have-edges","n":18,"title":"Dates have edges of their own","kind":"content","session":2,"hash":"667b5749","md":"#### [day2#dates-have-edges] Dates have edges of their own\n\n*Dates*\n\n- **Month ends.** The last day of each month length: 28, 29, 30 and 31, and the day after.\n- **Leap days.** 29 February in a leap year and in a year that is not.\n- **Formats.** Which comes first, day or month, and what a one-digit day looks like.","notes":"Python's `date` refuses impossible dates by itself, so a defect in a date parser often shows as a real date refused rather than a false one accepted. Test both directions.","minutes":3,"lo":["LO2"]},{"id":"pseudo-names","n":19,"title":"Test data uses invented names, never real people","kind":"content","session":2,"hash":"faba557e","md":"#### [day2#pseudo-names] Test data uses invented names, never real people\n\n*Fixtures*\n\n- This course's names are made of eleven invented words that are not names, such as `Vorquel` and `دوزناق`\n- They keep every property a test needs: script, alef forms, diacritics, spaces\n- Real people's data is personal data, even inside a test folder","notes":"The organiser's own rule: fixtures are synthetic, always. The capstone rubric's last criterion scores it.","minutes":2,"lo":["LO2"]},{"id":"undecided-cases","n":20,"title":"When the rules do not decide a case, ask, and write the answer down","kind":"content","session":2,"hash":"1e6b15dc","md":"#### [day2#undecided-cases] When the rules do not decide a case, ask, and write the answer down\n\n*Limits*\n\n- **Undecided.** Is a kit label of one Latin letter a label? K-rules say nothing: a question for the store lead, not a guess in a test.\n- **Known limit.** A limit the specification states is tested too: the case shows the message the user gets.","notes":"The lab's specification states one known limit: Hijri dates are not read (rule D4). A test of its message keeps the limit honest and documented.","minutes":3,"lo":["LO2"]},{"id":"check-text","n":21,"title":"Which case belongs to a partition the others miss?","kind":"quiz","session":2,"hash":"2d9253b2","md":"#### [day2#check-text] Which case belongs to a partition the others miss?\n\n*Checkpoint*\n\n**Question:** The kit store's `label_key` must give one key for every way of writing a stock label. Tests already cover `قارورة` against `قاروره`, and `Water Bottle` against `water bottle`.\n\n- A. WATER BOTTLE against water bottle, which differ only in letter case\n- B. مظلة against مظله\n- C. قبعة against قبعه\n- D. A label with a tatweel against the same label without it","notes":"Answer: the tatweel. Ask what other partitions are still missing: diacritics, alef forms, Arabic-Indic digits, empty and missing.","minutes":3,"lo":["LO2"]},{"id":"lab-2-2","n":22,"title":"Hunt seeded defects with partition and boundary cases (part 2 of 2)","kind":"lab","session":2,"hash":"275292f7","md":"#### [day2#lab-2-2] Hunt seeded defects with partition and boundary cases (part 2 of 2)\n\nLab 2.2 · 35 min\n\nDesign cases for date rules D1 to D5 and name rules N1 to N7, from empty values to Arabic variants and mixed script, and expose the seeded defects\n\n[D2_2_text_cases.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D2_2_text_cases.html)\n\n- [ ] Start the lab and read sections D and N (4 min)\n- [ ] Draw the partition table for dates (6 min)\n- [ ] Write the date cases, each traced to its rule (8 min)\n- [ ] Write the name cases in Arabic, English and both (10 min)\n- [ ] Record the defects in defects.md and run the check (7 min)\n- [ ] ✱ Stretch: Find a name the rules do not decide, and write the question you would send to the operations lead","notes":"AI-off for the partition table and the first cases. The lab starts from the reference work of Lab 2.1, with its defect fixed.\n\nTwo seeded defects sit in the date and name rules; participants find them by their cases. Watch for cases with no rule label, and for strings typed with the wrong alef. Debrief after the lab with the cases that exposed each defect.","minutes":null,"lo":[]},{"id":"s3","n":23,"title":"Fixtures and parametrised tests","kind":"section","session":3,"hash":"0302515c","md":"#### [day2#s3] Fixtures and parametrised tests\n\n*Session 3*\n\n- Write a parametrised test with readable case ids\n- Write a fixture and use it from several tests\n- Use a temporary folder for files a test writes","notes":"","minutes":1,"lo":["LO3"]},{"id":"table-of-cases","n":24,"title":"A table of cases becomes one test with one row per case","kind":"content","session":3,"hash":"ba4f5d65","md":"#### [day2#table-of-cases] A table of cases becomes one test with one row per case\n\n*Parametrised tests*\n\n```python\n# file: test_shirts.py\n@pytest.mark.parametrize(\"chest, size\", [\n    pytest.param(91, \"S\", id=\"K1-top-of-S\"),\n    pytest.param(92, \"M\", id=\"K1-bottom-of-M\"),\n    pytest.param(100, \"L\", id=\"K1-bottom-of-L\"),\n])\ndef test_size(chest, size):\n    assert shirt_size(chest) == size\n```","notes":"The partition table drawn in Session 1 maps row for row onto the parameter list. Adding a case is adding a line.","minutes":3,"lo":["LO3"]},{"id":"readable-ids","n":25,"title":"An id turns a failing row into a sentence","kind":"content","session":3,"hash":"d9b69b47","md":"#### [day2#readable-ids] An id turns a failing row into a sentence\n\n*Case ids*\n\n```text\n# file: terminal\ntest_shirts.py::test_size[K1-top-of-M] PASSED\ntest_shirts.py::test_size[K1-bottom-of-L] FAILED\ntest_shirts.py::test_no_shirt[K2-below] PASSED\n```\n\nWithout ids pytest builds them from the values (`test_size[100-L]`), which says what, not why.","notes":"Real output of `pytest -v` on the shirt example. Ids can come from `pytest.param(..., id=...)` or from the `ids=` list of `parametrize`.","minutes":3,"lo":["LO3"]},{"id":"loop-hides-failures","n":26,"title":"A loop inside one test stops at the first bad case; parametrize runs them all","kind":"content","session":3,"hash":"8a9f03a3","md":"#### [day2#loop-hides-failures] A loop inside one test stops at the first bad case; parametrize runs them all\n\n*Why not a loop*\n\n- **for case in cases: assert ...** One test, one result. The first failure hides every case after it.\n- **@pytest.mark.parametrize.** One result per case, each with its id, all reported in the same run.","notes":"The Day 1 rule again: one reason to fail per test. Parametrize keeps the table compact without merging the reasons.","minutes":3,"lo":["LO3"]},{"id":"fixtures","n":27,"title":"A fixture prepares what several tests need, and a test asks for it by name","kind":"content","session":3,"hash":"831b3f9b","md":"#### [day2#fixtures] A fixture prepares what several tests need, and a test asks for it by name\n\n*Fixtures*\n\n```python\n# file: tests/conftest.py\n@pytest.fixture\ndef stock_file(tmp_path):\n    path = tmp_path / \"stock.csv\"\n    path.write_text(\"code,label\\nST-01,Water Bottle\\n\", encoding=\"utf-8\")\n    return path\n\ndef test_reads_one_item(stock_file):\n    assert len(read_stock(stock_file)) == 1\n```","notes":"The kit store's stock file, not the lab's registration file. A fixture can also `yield` and clean up after the test; with `tmp_path` there is nothing to clean.","minutes":4,"lo":["LO3"]},{"id":"tmp-path","n":28,"title":"Every test that writes a file writes it in its own temporary folder","kind":"content","session":3,"hash":"57abd4a8","md":"#### [day2#tmp-path] Every test that writes a file writes it in its own temporary folder\n\n*Files in tests*\n\n- `tmp_path` is a new folder for each test, given as a `pathlib.Path`\n- Tests never write into the repository or its `data/` folder\n- No test depends on a file another test left behind","notes":"A test that writes to `data/clean.csv` passes alone and fails when two runs overlap, or leaves a file that makes the next run pass for the wrong reason. Day 3 builds on this.","minutes":3,"lo":["LO3"]},{"id":"conftest","n":29,"title":"Fixtures in conftest.py are shared by every test file beside it","kind":"content","session":3,"hash":"b56cc529","md":"#### [day2#conftest] Fixtures in conftest.py are shared by every test file beside it\n\n*Sharing*\n\n- No import is needed: pytest finds `conftest.py` by itself\n- Keep there what two or more files use; keep the rest beside its tests","notes":"The stretch of the lab moves the fixture into `conftest.py`. Show where pytest looks: the test's folder and every folder above it up to the root.","minutes":2,"lo":["LO3"]},{"id":"fixture-hygiene","n":30,"title":"A fixture is published with the code: keep it synthetic, small and secret-free","kind":"content","session":3,"hash":"c4b62578","md":"#### [day2#fixture-hygiene] A fixture is published with the code: keep it synthetic, small and secret-free\n\n*Responsible fixtures*\n\n- **Synthetic.** Invented codes and pseudo-names; never rows copied from a real export.\n- **Small.** A few rows you can check by eye, each there for a reason.\n- **Secret-free.** No key, token or password, not even an expired one.","notes":"The capstone rubric's last criterion scores exactly these three. FND-PRG-102 covers what to do when a secret has leaked; here the point is never to put one in.","minutes":3,"lo":["LO3"]},{"id":"check-fixtures","n":31,"title":"Where should this test write its output file?","kind":"quiz","session":3,"hash":"b3cdc070","md":"#### [day2#check-fixtures] Where should this test write its output file?\n\n*Checkpoint*\n\n**Question:** A test of the kit store's `write_packing_list(rows, path)` must write a file and read it back.\n\n- A. data/packing_list.csv in the repository\n- B. tmp_path / \"packing_list.csv\"\n- C. A fixed path in the system's temporary folder\n- D. The tester's own Documents folder","notes":"Answer: `tmp_path`. The system temporary folder is tempting because it is temporary; the trouble is that it is shared.","minutes":3,"lo":["LO3"]},{"id":"lab-2-3","n":32,"title":"Addition: one table of cases, one parametrised test","kind":"lab","session":3,"hash":"692fadba","md":"#### [day2#lab-2-3] Addition: one table of cases, one parametrised test\n\nLab 2.3 · 35 min\n\nAddition to the entry's labs: turn the case tables of labs 2.1 and 2.2 into parametrised tests with readable ids, and share a small registration file through a fixture\n\n[D2_3_parametrised.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D2_3_parametrised.html)\n\n- [ ] Start the lab and run the suite (3 min)\n- [ ] Rewrite the age cases as one parametrised test with ids (9 min)\n- [ ] Rewrite the date and name cases the same way (9 min)\n- [ ] Write a fixture that writes a small registration file in a temporary folder (9 min)\n- [ ] Use it in two tests of clean_file and run the check (5 min)\n- [ ] ✱ Stretch: Move the fixture into conftest.py and use it from a second test file","notes":"This lab is an addition to the entry's lab lines: it turns the case tables of Labs 2.1 and 2.2 into parametrised tests. It starts from their reference tests, with the seeded defects fixed. AI-tutor.\n\nThe check counts parametrised cases with readable ids and two tests that use a fixture from `conftest.py`.","minutes":null,"lo":[]},{"id":"s4","n":33,"title":"Regression tests from bug reports","kind":"section","session":4,"hash":"2430166a","md":"#### [day2#s4] Regression tests from bug reports\n\n*Session 4*\n\n- Reduce a bug report to the smallest failing test\n- Fix the code until that test passes, without breaking others\n- Keep the regression test, named for the behaviour","notes":"","minutes":1,"lo":["LO2","LO3"]},{"id":"report-to-test","n":34,"title":"Turn a bug report into the smallest test that fails for its reason","kind":"content","session":4,"hash":"767c2976","md":"#### [day2#report-to-test] Turn a bug report into the smallest test that fails for its reason\n\n*Bug reports*\n\n1. **1 · Reproduce** with the reporter's input\n2. **2 · Shrink** to the fewest rows and characters\n3. **3 · Fail** a test, red, for that reason\n4. **4 · Fix** then the whole suite, green","notes":"Shrinking matters: a test built on the reporter's 500-row file fails for many reasons and runs slowly. One row is usually enough.","minutes":3,"lo":["LO2","LO3"]},{"id":"red-for-the-right-reason","n":35,"title":"See the test fail, and read why, before you fix anything","kind":"content","session":4,"hash":"c54fac26","md":"#### [day2#red-for-the-right-reason] See the test fail, and read why, before you fix anything\n\n*Red first*\n\n- A test that passes before the fix did not reproduce the report\n- A test that fails with a different error tests something else: an import, a typo, a fixture\n- Only a failure for the reported reason proves the fix fixed it","notes":"Common in the lab: a test that fails with a KeyError from the test's own data, not from the code. Read the line marked `E` every time.","minutes":3,"lo":["LO3"]},{"id":"regression-example","n":36,"title":"The kit store's report: \"100 bags got 5 boxes\"","kind":"content","session":4,"hash":"b4cfba13","md":"#### [day2#regression-example] The kit store's report: \"100 bags got 5 boxes\"\n\n*Worked example*\n\n```python\n# file: tests/test_regressions.py\ndef test_an_exact_multiple_fills_whole_boxes():\n    assert boxes_needed(100, 25) == 4      # failed: assert 5 == 4\n\n# the fix in kit.py: round up, do not add one\ndef boxes_needed(bags, per_box):\n    return -(-bags // per_box)\n```\n\nRed with `assert 5 == 4`, the reported reason; green after the fix; and the 90-bag test still passes.","notes":"The failure text is the real run from Day 1's example. Run the whole suite after the fix: a ceiling division also changes nothing for 90 bags (4 boxes), which the old test confirms.","minutes":4,"lo":["LO3"]},{"id":"name-for-behaviour","n":37,"title":"Name a regression test after the behaviour, not the ticket","kind":"content","session":4,"hash":"1cfb9927","md":"#### [day2#name-for-behaviour] Name a regression test after the behaviour, not the ticket\n\n*Naming*\n\n- **`test_bug_42`.** Means nothing once the tracker moves or the number is forgotten.\n- **`test_an_exact_multiple_fills_whole_boxes`.** Says what must stay true; the report can be linked in a comment.","notes":"The lab's stretch asks for this renaming. A comment such as `# BR-1` keeps the trace to the report.","minutes":2,"lo":["LO3"]},{"id":"not-every-report","n":38,"title":"Some reports describe the specification, not a defect","kind":"content","session":4,"hash":"b5266cf2","md":"#### [day2#not-every-report] Some reports describe the specification, not a defect\n\n*Triage*\n\n- If the code does what the rule says, the test passes and the answer goes to the reporter\n- If the rule itself is wrong, the owner changes it first; then test and code follow\n- Either way the case becomes a test, so the question is never asked twice","notes":"Example: someone reports that `2001-3-14` is refused. Rule D1 asks for two-digit months in the ISO form, so the refusal is right; the test documents that.","minutes":3,"lo":["LO2"]},{"id":"suite-grows","n":39,"title":"The regression tests are the memory of every defect the team has met","kind":"content","session":4,"hash":"aaf7e9c3","md":"#### [day2#suite-grows] The regression tests are the memory of every defect the team has met\n\n*Over time*\n\n- They run on every change, so a defect cannot come back unnoticed\n- On Day 4 they run in CI on every pull request","notes":"Ask: what would have happened to the shirt-size defect in a year, without its test? Someone \"simplifies\" the comparison and it returns.","minutes":2,"lo":["LO3"]},{"id":"fix-in-small-steps","n":40,"title":"Fix one report at a time, with its own test and its own commit","kind":"content","session":4,"hash":"e0955ddc","md":"#### [day2#fix-in-small-steps] Fix one report at a time, with its own test and its own commit\n\n*One at a time*\n\n- Three reports, three red tests, three fixes, three green runs\n- A commit per fix lets a reviewer read each one alone, and undo one without the others","notes":"Small changes are the theme of Day 3's review sessions. In the lab, commit after each report.","minutes":3,"lo":["LO3"]},{"id":"wrong-reason","n":41,"title":"A regression test written after the fix proves nothing about the fix","kind":"content","session":4,"hash":"a138b2bc","md":"#### [day2#wrong-reason] A regression test written after the fix proves nothing about the fix\n\n*What goes wrong*\n\n> **The trap.** Fix first, then write a test that passes. You never saw it fail, so you do not know it can.\n\n> **The remedy.** If it happened, undo the fix for a minute and watch the test go red.","notes":"This is Day 1's \"break the code on purpose\" applied to bug reports. The lab's check does it for you: it runs your regression tests on the code as it was.","minutes":3,"lo":["LO3"]},{"id":"check-regression","n":42,"title":"The new regression test passes before any fix. What does that tell you?","kind":"quiz","session":4,"hash":"c0139a12","md":"#### [day2#check-regression] The new regression test passes before any fix. What does that tell you?\n\n*Checkpoint*\n\n**Question:** The store reports that labels with a tatweel are not found. You write a test with a tatweel label, run it before changing code, and it passes.\n\n- A. The fix can be skipped, since the test shows that the defect is already gone\n- B. Delete the test, since it cannot fail\n- C. The test does not reproduce the report yet: compare inputs\n- D. Add a second assert to the same test","notes":"Answer: compare inputs. The usual cause: the tatweel was typed in a place the code already handles, or the reporter's label also had a diacritic.","minutes":3,"lo":["LO3"]},{"id":"lab-2-4","n":43,"title":"Addition: three bug reports, three regression tests","kind":"lab","session":4,"hash":"960384a8","md":"#### [day2#lab-2-4] Addition: three bug reports, three regression tests\n\nLab 2.4 · 30 min\n\nAddition to the entry's labs: for each of three bug reports, write the smallest test that fails, fix the code, and keep the test\n\n[D2_4_regressions.html](https://sdaiaacademy.github.io/fnd-prg-104/labs/D2_4_regressions.html)\n\n- [ ] Start the lab and read the three bug reports (3 min)\n- [ ] Bug 1: the failing test, then the fix (8 min)\n- [ ] Bug 2: the failing test, then the fix (8 min)\n- [ ] Bug 3: the failing test, then the fix (7 min)\n- [ ] Run the check and commit (4 min)\n- [ ] ✱ Stretch: Rename each test after the behaviour it protects, not the bug number, and say why that ages better","notes":"This lab is an addition to the entry's lab lines. AI-tutor: an assistant may explain a traceback, not write the test.\n\nThree bug reports from the registration desks, each with one cause. Watch for tests that fail for the wrong reason (an error in the test's own file). Debrief after the lab: the three causes and fixes.","minutes":null,"lo":[]},{"id":"wrap-up","n":44,"title":"Three things to keep","kind":"content","session":4,"hash":"e6de9991","md":"#### [day2#wrap-up] Three things to keep\n\n*Day 2 · wrap-up*\n\n- **Partitions and edges.** One case per partition and one each side of every boundary.\n- **Text fails quietly.** Empty, missing and Arabic variants get cases of their own.\n- **Red before green.** A regression test must fail for the reported reason first.","notes":"Ask which partition of today's labs surprised them. Unfinished labs can be finished at home.","minutes":1,"lo":[]},{"id":"next","n":45,"title":"Day 3: isolating and reviewing","kind":"content","session":4,"hash":"58f44938","md":"#### [day2#next] Day 3: isolating and reviewing\n\n*Next*\n\nBefore then (about 30 minutes): list every place in `regtidy` that touches a file, the clock or the network, and read the review checklist in `labs/kit/review_checklist.md`.","notes":"The list is the warm-up for Lab 3.1. The checklist is used on Day 3 afternoon.","minutes":2,"lo":[]}],"activities":[{"id":"review-day1-q1","slide":"review-day1","type":"single","prompt":"boxes_needed has 100% line and branch coverage from one test with 90 bags. A colleague says the function is now safe to change.","options":[{"key":"A","text":"The colleague is right: every line is tested"},{"key":"B","text":"Only an end-to-end test can show the defect"},{"key":"C","text":"A test with an exact multiple, such as 100 bags, is still missing"},{"key":"D","text":"100% coverage proves the rounding rule holds for every number of bags"}],"correct":[2],"explanation":"The defect sits at a boundary: 100 bags gives 5 boxes. Coverage was full before that case existed.","misconceptions":["Coverage counts lines that ran, not results that were checked at the right values","An end-to-end test would be slower and still need the right input to see the defect","","The number does not say which inputs were tried; it is not a proof"],"lo":["LO1"]},{"id":"check-partitions-q1","slide":"check-partitions","type":"single","prompt":"Rule K1: 92 to 99 cm is M, 100 to 107 cm is L.","options":[{"key":"A","text":"99 and 100"},{"key":"B","text":"95 and 104"},{"key":"C","text":"100 alone"},{"key":"D","text":"69 and 121"}],"correct":[0],"explanation":"The boundary lies between 99 and 100; a pair on both sides catches the edge moving either way.","misconceptions":["","Both values sit inside partitions; an off-by-one at 100 passes both","Tests only one side, so it cannot tell which side a moved edge went","Tests the edges of the whole rule, not the edge between M and L"],"lo":["LO2"]},{"id":"check-text-q1","slide":"check-text","type":"single","prompt":"The kit store's label_key must give one key for every way of writing a stock label. Tests already cover قارورة against قاروره, and Water Bottle against water bottle.","options":[{"key":"A","text":"WATER BOTTLE against water bottle, which differ only in letter case"},{"key":"B","text":"مظلة against مظله"},{"key":"C","text":"قبعة against قبعه"},{"key":"D","text":"A label with a tatweel against the same label without it"}],"correct":[3],"explanation":"The tatweel is a different kind of variant from letter case and final letters, so it is the one partition with no case yet.","misconceptions":["Repeats the partition of Latin letter case, already covered","Repeats the partition of the final letter, already covered","Another final-letter case: the same partition again",""],"lo":["LO2"]},{"id":"check-fixtures-q1","slide":"check-fixtures","type":"single","prompt":"A test of the kit store's write_packing_list(rows, path) must write a file and read it back.","options":[{"key":"A","text":"data/packing_list.csv in the repository"},{"key":"B","text":"tmp_path / \"packing_list.csv\""},{"key":"C","text":"A fixed path in the system's temporary folder"},{"key":"D","text":"The tester's own Documents folder"}],"correct":[1],"explanation":"tmp_path is a new folder for this test alone, so nothing leaks in from or out to another run.","misconceptions":["Writes into the repository, so runs can collide and leave files that later runs trust","","Shared by every run on the machine, so two runs can see each other's file","Ties the test to one person's machine, and fails everywhere else"],"lo":["LO3"]},{"id":"check-regression-q1","slide":"check-regression","type":"single","prompt":"The store reports that labels with a tatweel are not found. You write a test with a tatweel label, run it before changing code, and it passes.","options":[{"key":"A","text":"The fix can be skipped, since the test shows that the defect is already gone"},{"key":"B","text":"Delete the test, since it cannot fail"},{"key":"C","text":"The test does not reproduce the report yet: compare inputs"},{"key":"D","text":"Add a second assert to the same test"}],"correct":[2],"explanation":"A regression test must fail for the reported reason first; a pass means the input or the path differs from the report.","misconceptions":["A pass before the fix means the report was not reproduced, so there is nothing yet to fix","Deleting it throws away the case and the question it raises","","A second assert does not change the input that failed to reproduce the report"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day2.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

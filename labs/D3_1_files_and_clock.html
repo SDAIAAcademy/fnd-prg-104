@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.1 · Isolate file, clock and network dependencies (part 1 of 2) · Software Testing, Code Review and Documentation</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_1_files_and_clock.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.1</span>
+<h1>Isolate file, clock and network dependencies (part 1 of 2)</h1>
+<p>Test the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock</p>
+<div class="meta"><span>35 minutes</span><span>Day 3</span><span>Session 1: Test doubles for files and the clock</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Tests of the registration file code that write their own small files in a temporary folder, and an <code>age_category</code> that takes the race day as an argument, so its tests give the same answer on any day they run.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The lab's folder: the library with the reference work of Days 1 and 2, and <code>dependencies.md</code></li>
+    <li>AI policy: <b>off</b> for your first test of each kind (file and clock); <b>tutor</b> afterwards, for ideas of more cases</li>
+  </ul>
+
+  <div class="step">
+    <h3>Find every place the code touches a file or the clock <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/lab.py start 3.1       # in the course folder
+cd ../regtidy-labs/3.1/regtidy
+git grep -n -e "open(" -e "today" -e "environ" -e "urlopen" -- src</code></pre>
+    <p>Fill one row of <code>dependencies.md</code> per place: where, what it depends on, and how a test can control it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Test read_registrations with and without a byte-order mark <span class="min">7 min</span></h3>
+    <p>In a new <code>tests/test_files.py</code>, write a two-line file into <code>tmp_path</code> once with <code>encoding="utf-8-sig"</code> and once with <code>"utf-8"</code>. Rule F1 says both read the same; which column would the mark stick to if it were not removed?</p>
+  </div>
+
+  <div class="step">
+    <h3>Test clean_file in a temporary folder, rejected rows included <span class="min">8 min</span></h3>
+    <p>Rule F2 asks for no byte-order mark in the clean file and the rows in the order they were read; F3 says what happens to a row that cannot be cleaned. Read the clean file back as bytes or text and assert each rule. Codes and pseudo-names only.</p>
+  </div>
+
+  <div class="step">
+    <h3>Make the race day a required argument and update the callers <span class="min">8 min</span></h3>
+    <p><code>age_category</code> reads today's date when no race day is given. Remove the default (and the call to the clock) from <code>age_category</code>, <code>clean_registration</code> and <code>clean_file</code>, then run the suite: every call that relied on the default now fails, and tells you where to pass the day. Add a test with a race day far in the past or the future, so a version that reads the clock gives another category.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the suite and the check <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -q
+uv run labs/kit/lab.py check 3.1       # in the course folder</code></pre>
+    <p>The check runs your suite on broken copies: one that takes the category on today's date, one that writes the clean file with a mark, and two more of the file rules. Commit when it passes.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the clock test with <code>monkeypatch</code> instead of an argument (replace the module's <code>date</code> with a class whose <code>today()</code> returns a fixed day), and say which design you would keep.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>On which days of the year would the old tests of Day 2 have caught a version that reads the clock, and on which would they not?</li>
+    <li>Where did your test files live while the tests ran, and who removed them?</li>
+    <li>Which of the places in <code>dependencies.md</code> are left for Lab 3.2?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3_1/</code>: <code>dependencies.md</code> with seven places; <code>tests/test_files.py</code> (F1 with and without the mark, F2 no mark and row order, F3 a rejected row); <code>tests/test_clock.py</code> (race days in 2001 and 2061, and a signature test); <code>dates.py</code> and <code>records.py</code> without the default. <code>pipeline.run</code> already passed the day, so only the tests needed it.</p>
+    <p>Why far days: the Day 2 tests use the race day of 20 November 2026 with birthdays on that date, so a version that reads the clock gives the same ages for most of the following year. The check's broken copy is caught only by a test whose race day is years away.</p>
+    <p>Traps: writing test files into <code>data/</code> or the working folder; a test that compares the category with one computed by <code>age_category</code> itself; leaving <code>event_day=None</code> as a default "for convenience".</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_4_regressions.html" rel="prev">← Previous lab</a><a href="D3_2_network.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · Software Testing, Code Review and Documentation<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit bec9e19</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T13:09:06Z","version":"2027.1.0","commit":"bec9e19"},"course":{"id":"fnd-prg-104","code":"FND-PRG-104","title":"Software Testing, Code Review and Documentation","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-prg-104/","repo":"SDAIAAcademy/fnd-prg-104","home":"../index.html"},"lab":{"id":"3.1","title":"Isolate file, clock and network dependencies (part 1 of 2)","summary":"Test the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock","minutes":35,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_regressions.html","next":"D3_2_network.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,1071 @@
+{
+  "v": 1,
+  "engine": "1.0.0",
+  "build": {
+    "at": "2026-12-08T13:09:06Z",
+    "version": "2027.1.0",
+    "commit": "bec9e19"
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "langs": [
+    "en"
+  ],
+  "alt": {},
+  "course": {
+    "id": "fnd-prg-104",
+    "code": "FND-PRG-104",
+    "version": "2027.1.0",
+    "title": "Software Testing, Code Review and Documentation",
+    "tagline": "Make a small Python library trustworthy: tests designed from its specification, reviews that find real issues, documentation a stranger can follow and a release checked on every change",
+    "description": "Participants take a small, untested data-cleaning library and make it trustworthy. They write unit and integration tests, design cases from a specification, isolate files, time and network calls with fixtures and test doubles, review each other's pull requests against a checklist, write a README and reference documentation, and package the library so it installs and passes its tests in a clean environment. Property and mutation testing and the verification of agent-written code follow in DEV-SWE-204.",
+    "track": "foundations",
+    "track_name": "Data & AI Foundations Track",
+    "level": 100,
+    "badge": null,
+    "audience": "Beginners. Graduates and career changers heading for analysis, data science, data engineering or AI engineering courses, and computing graduates whose degree did not require testing, version control or reproducible environments.",
+    "prerequisites": [
+      "FND-PRG-101 Python Programming for Data and AI",
+      "FND-PRG-102 Command Line, Git and Reproducible Environments"
+    ],
+    "url": "https://sdaiaacademy.github.io/fnd-prg-104/",
+    "repo": "SDAIAAcademy/fnd-prg-104",
+    "home": "../index.html",
+    "format": "intensive",
+    "format_note": "Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
+    "shape": "4 teaching days + capstone day",
+    "hours": {
+      "instruction": 7,
+      "lab": 9,
+      "guided_self_study": 6,
+      "assessment": 2,
+      "capstone": 6,
+      "total": 30
+    },
+    "unit": "day",
+    "outcomes": [
+      {
+        "id": "LO1",
+        "text": "Distinguish unit, integration and end-to-end tests, and explain what each can and cannot show, given a data pipeline with five reported defects",
+        "level": "Awareness",
+        "evidence": "each defect assigned to the cheapest test level that catches it, correct for four of five"
+      },
+      {
+        "id": "LO2",
+        "text": "Design test cases from a specification using equivalence partitions, boundary values and error cases, given a specification for normalising dates and Arabic and English names",
+        "level": "Applied",
+        "evidence": "cases traced to the specification's rules that expose two of three seeded defects"
+      },
+      {
+        "id": "LO3",
+        "text": "Implement unit and integration tests with fixtures and test doubles for files, time and network calls, given the untested library and a fake web service",
+        "level": "Applied",
+        "evidence": "a suite that passes on a clean checkout in under a minute and reports coverage"
+      },
+      {
+        "id": "LO4",
+        "text": "Review a pull request for correctness, tests, readability and security, and write actionable comments, given two pull requests with seeded issues, one written by a colleague and one by an assistant",
+        "level": "Applied",
+        "evidence": "comments that find at least four of six seeded issues, each with a suggested fix"
+      },
+      {
+        "id": "LO5",
+        "text": "Prepare a README and reference documentation, and package the library for installation, given the tested library and a standard project metadata file",
+        "level": "Applied",
+        "evidence": "a package that installs and passes its tests in a fresh environment, with a README a peer follows unaided"
+      },
+      {
+        "id": "LO6",
+        "text": "Deliver a tested, reviewed and documented release with automated checks on every change, given a repository with continuous integration (CI)",
+        "level": "Performance",
+        "evidence": "a tagged release, a CI run that fails on a seeded regression, and a short defence"
+      }
+    ],
+    "case_study": {
+      "name": "The running events organiser",
+      "summary": "A private company that organises public running races in one unnamed city, whose volunteers wrote regtidy, a small untested Python library that cleans race registrations and results: finish times, birth dates and age categories on race day, Arabic and English names, the registration file and paginated results from the timing contractor's web service. Every lab works on that library and on synthetic registrations of two races, with planted defects, a fake results service and two pull requests with seeded issues; runners appear only as codes and pseudo-names made of invented words, and people only as roles."
+    },
+    "days": [
+      {
+        "id": "day1",
+        "kind": "day",
+        "n": 1,
+        "number": 1,
+        "label": "Day 1",
+        "title": "What to test",
+        "subtitle": "Tests as a specification you can run, the cost of each test level, and what coverage hides",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day1.html",
+        "md": "../slides/day1.md",
+        "url": "https://sdaiaacademy.github.io/fnd-prg-104/slides/day1.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Tests as executable specification",
+            "summary": "A rule of the specification becomes a test that passes, and fails when the rule is broken",
+            "outcomes": [
+              "Turn a written rule into a test with one assert",
+              "Run a test suite with pytest and read its summary",
+              "Show that a test can fail by breaking the code on purpose"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.1",
+              "title": "First tests for an untested cleaning function (part 1 of 3)",
+              "summary": "With the assistant off, turn rules T1, T3 and T4 of the finish-time specification into first tests that can fail",
+              "minutes": 35,
+              "href": "../labs/D1_1_first_tests.html",
+              "steps": [
+                {
+                  "text": "Start the lab; run pytest on the empty suite",
+                  "minutes": 3
+                },
+                {
+                  "text": "Read rules T1 to T6; list the cases that should work",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write tests for T1: hours, minutes and spaces",
+                  "minutes": 10
+                },
+                {
+                  "text": "Write tests for T3 and T4: Arabic-Indic digits, DNF and DNS",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the check: your tests against three broken copies",
+                  "minutes": 6
+                },
+                {
+                  "text": "Commit the tests",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Name one test as a sentence of the specification and ask a neighbour which rule it checks"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Reading failures and testing errors",
+            "summary": "Error rules are tested too, one reason per test, and a failure message tells you where to look",
+            "outcomes": [
+              "Test that bad input raises the right error with pytest.raises",
+              "Keep one reason to fail per test",
+              "Read a failure report and go from it to the defect"
+            ],
+            "lo": [
+              "LO3",
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.2",
+              "title": "First tests for an untested cleaning function (part 2 of 3)",
+              "summary": "Test the error rules T2, T5 and T6 with pytest.raises, one reason per test, find the defect the library hides, fix it and keep the test",
+              "minutes": 30,
+              "href": "../labs/D1_2_error_tests.html",
+              "steps": [
+                {
+                  "text": "Start the lab and run the suite",
+                  "minutes": 2
+                },
+                {
+                  "text": "Write tests for T5 and T6: text that is not a time, and zero",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write tests for T2: minutes and seconds out of range",
+                  "minutes": 7
+                },
+                {
+                  "text": "Read the failure and fix parse_finish_time",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the check and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Make the error message name the rule that was broken, and test the message with match="
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Test levels and their costs",
+            "summary": "Unit, integration and end-to-end tests catch different defects at different costs",
+            "outcomes": [
+              "Distinguish unit, integration and end-to-end tests by what they exercise",
+              "Find where a reported defect lives in the code",
+              "Choose the cheapest test level that catches a defect"
+            ],
+            "lo": [
+              "LO1"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.3",
+              "title": "Addition: five reported defects, sorted by test level",
+              "summary": "Addition to the entry's labs: sort five reported pipeline defects by the cheapest test level that catches each, then test two of them",
+              "minutes": 30,
+              "href": "../labs/D1_3_test_levels.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the five issues",
+                  "minutes": 4
+                },
+                {
+                  "text": "Find the cause of each issue in the code",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write the level and the reason for each in levels.md",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write a unit test for R1 or R2",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write an integration test for R4 with a temporary file",
+                  "minutes": 5
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 2
+                }
+              ],
+              "stretch": "Write the end-to-end test for R5: run the pipeline's command against the fake results service and read the pace column"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "What coverage hides",
+            "summary": "Coverage shows which lines ran, not whether their results were checked",
+            "outcomes": [
+              "Measure line and branch coverage with coverage.py",
+              "Read a coverage report for the lines and branches no test ran",
+              "Explain why full coverage can still hide a defect"
+            ],
+            "lo": [
+              "LO1",
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.4",
+              "title": "First tests for an untested cleaning function (part 3 of 3)",
+              "summary": "Measure the line and branch coverage of the first tests, raise it to 100%, then find the defect that 100% still hides",
+              "minutes": 35,
+              "href": "../labs/D1_4_coverage.html",
+              "steps": [
+                {
+                  "text": "Start the lab and run the tests under coverage",
+                  "minutes": 5
+                },
+                {
+                  "text": "Read the missing lines and branches",
+                  "minutes": 5
+                },
+                {
+                  "text": "Add tests until times.py reaches 100%",
+                  "minutes": 8
+                },
+                {
+                  "text": "Turn on branch coverage and read the report again",
+                  "minutes": 4
+                },
+                {
+                  "text": "Test the pace at its rounding boundary and fix it",
+                  "minutes": 9
+                },
+                {
+                  "text": "Write coverage.md and run the check",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Run coverage on the whole library and name the module whose untested lines worry you most, and why"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day2",
+        "kind": "day",
+        "n": 2,
+        "number": 2,
+        "label": "Day 2",
+        "title": "Designing tests",
+        "subtitle": "Partitions, boundaries, awkward text, tables of cases and bug reports turned into tests",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day2.html",
+        "md": "../slides/day2.md",
+        "url": "https://sdaiaacademy.github.io/fnd-prg-104/slides/day2.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Partitions and boundary values",
+            "summary": "One case per partition and one at each side of every boundary find most defects with few tests",
+            "outcomes": [
+              "Split the inputs of a rule into equivalence partitions",
+              "Pick boundary values on both sides of each edge",
+              "Trace every case to the rule it tests"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.1",
+              "title": "Hunt seeded defects with partition and boundary cases (part 1 of 2)",
+              "summary": "From rules A1 to A4, draw the partitions and boundaries of the age categories on race day, write a case for each, and find the seeded defect they expose",
+              "minutes": 35,
+              "href": "../labs/D2_1_partitions.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read section A of the specification",
+                  "minutes": 4
+                },
+                {
+                  "text": "Draw the partition table with its boundaries",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write one test per partition and per boundary",
+                  "minutes": 12
+                },
+                {
+                  "text": "Run them and trace each failure to its rule in defects.md",
+                  "minutes": 6
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Add the cases of rule A2, a runner born on 29 February, on both sides of the birthday"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Empty, missing and mixed-script text",
+            "summary": "Text that is empty, missing, in two scripts or full of marks is where cleaning code fails some users silently",
+            "outcomes": [
+              "Design cases for empty and missing values",
+              "Design cases for Arabic and English text: digits, diacritics, alef forms, mixed script",
+              "Record a defect against the rule it breaks"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.2",
+              "title": "Hunt seeded defects with partition and boundary cases (part 2 of 2)",
+              "summary": "Design cases for date rules D1 to D5 and name rules N1 to N7, from empty values to Arabic variants and mixed script, and expose the seeded defects",
+              "minutes": 35,
+              "href": "../labs/D2_2_text_cases.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read sections D and N",
+                  "minutes": 4
+                },
+                {
+                  "text": "Draw the partition table for dates",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write the date cases, each traced to its rule",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write the name cases in Arabic, English and both",
+                  "minutes": 10
+                },
+                {
+                  "text": "Record the defects in defects.md and run the check",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Find a name the rules do not decide, and write the question you would send to the operations lead"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Fixtures and parametrised tests",
+            "summary": "A table of cases becomes one parametrised test; shared set-up becomes a fixture",
+            "outcomes": [
+              "Write a parametrised test with readable case ids",
+              "Write a fixture and use it from several tests",
+              "Use a temporary folder for files a test writes"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.3",
+              "title": "Addition: one table of cases, one parametrised test",
+              "summary": "Addition to the entry's labs: turn the case tables of labs 2.1 and 2.2 into parametrised tests with readable ids, and share a small registration file through a fixture",
+              "minutes": 35,
+              "href": "../labs/D2_3_parametrised.html",
+              "steps": [
+                {
+                  "text": "Start the lab and run the suite",
+                  "minutes": 3
+                },
+                {
+                  "text": "Rewrite the age cases as one parametrised test with ids",
+                  "minutes": 9
+                },
+                {
+                  "text": "Rewrite the date and name cases the same way",
+                  "minutes": 9
+                },
+                {
+                  "text": "Write a fixture that writes a small registration file in a temporary folder",
+                  "minutes": 9
+                },
+                {
+                  "text": "Use it in two tests of clean_file and run the check",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Move the fixture into conftest.py and use it from a second test file"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Regression tests from bug reports",
+            "summary": "Every bug report becomes a test that fails first, and the test stays after the fix",
+            "outcomes": [
+              "Reduce a bug report to the smallest failing test",
+              "Fix the code until that test passes, without breaking others",
+              "Keep the regression test, named for the behaviour"
+            ],
+            "lo": [
+              "LO2",
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.4",
+              "title": "Addition: three bug reports, three regression tests",
+              "summary": "Addition to the entry's labs: for each of three bug reports, write the smallest test that fails, fix the code, and keep the test",
+              "minutes": 30,
+              "href": "../labs/D2_4_regressions.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the three bug reports",
+                  "minutes": 3
+                },
+                {
+                  "text": "Bug 1: the failing test, then the fix",
+                  "minutes": 8
+                },
+                {
+                  "text": "Bug 2: the failing test, then the fix",
+                  "minutes": 8
+                },
+                {
+                  "text": "Bug 3: the failing test, then the fix",
+                  "minutes": 7
+                },
+                {
+                  "text": "Run the check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Rename each test after the behaviour it protects, not the bug number, and say why that ages better"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "kind": "day",
+        "n": 3,
+        "number": 3,
+        "label": "Day 3",
+        "title": "Isolating and reviewing",
+        "subtitle": "Test doubles for files, the clock and the network, then reviews that find real issues",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day3.html",
+        "md": "../slides/day3.md",
+        "url": "https://sdaiaacademy.github.io/fnd-prg-104/slides/day3.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Test doubles for files and the clock",
+            "summary": "A test that touches a real file or reads today's date can fail for reasons that are not defects",
+            "outcomes": [
+              "Write file tests in a temporary folder",
+              "Take the clock out of a function by passing the day in",
+              "Name the kinds of test double: stub, fake, mock"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.1",
+              "title": "Isolate file, clock and network dependencies (part 1 of 2)",
+              "summary": "Test the file code on files in a temporary folder, and pass the race day to age_category instead of reading the clock",
+              "minutes": 35,
+              "href": "../labs/D3_1_files_and_clock.html",
+              "steps": [
+                {
+                  "text": "Find every place the code touches a file or the clock",
+                  "minutes": 5
+                },
+                {
+                  "text": "Test read_registrations with and without a byte-order mark",
+                  "minutes": 7
+                },
+                {
+                  "text": "Test clean_file in a temporary folder, rejected rows included",
+                  "minutes": 8
+                },
+                {
+                  "text": "Make the race day a required argument and update the callers",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the suite and the check",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Write the clock test with monkeypatch instead of an argument, and say which design you would keep"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Test doubles for the network",
+            "summary": "Unit tests replace the network with a stub; integration tests talk to a fake of the real service",
+            "outcomes": [
+              "Unit-test code that calls a web service with a stub",
+              "Integration-test it against a fake service that keeps the real contract",
+              "Test retries and errors without waiting"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.2",
+              "title": "Isolate file, clock and network dependencies (part 2 of 2)",
+              "summary": "Unit-test fetch_results with a stub, integration-test it against the fake service, and add the R4 retry",
+              "minutes": 35,
+              "href": "../labs/D3_2_network.html",
+              "steps": [
+                {
+                  "text": "Read section R of the specification",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write a stub that serves two pages and test R1 and R2",
+                  "minutes": 8
+                },
+                {
+                  "text": "Test R3 with the token set by monkeypatch",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write an integration test against the fake results service",
+                  "minutes": 8
+                },
+                {
+                  "text": "Test R4, then add the retry with an injected pause",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Test that a second 503 raises ResultsUnavailable after exactly two requests"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Checklists and small pull requests",
+            "summary": "A review checks correctness, tests, readability and security, one small change at a time, and every comment carries a fix",
+            "outcomes": [
+              "Review a diff against a checklist",
+              "Write a comment that names the problem, the evidence and a suggested fix",
+              "Spot personal data and secrets in code and fixtures"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.3",
+              "title": "Review a peer's and an assistant's pull requests (part 1 of 2)",
+              "summary": "Review the colleague's pull request A against the course checklist for correctness, tests, readability and security, and write comments that each carry a suggested fix",
+              "minutes": 35,
+              "href": "../labs/D3_3_review_colleague.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the pull request description",
+                  "minutes": 3
+                },
+                {
+                  "text": "Read the diff, file by file",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run its tests and try one case the author did not",
+                  "minutes": 7
+                },
+                {
+                  "text": "Write the comments in review/pr-a.md, each with a suggested fix",
+                  "minutes": 12
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Rewrite your sharpest comment so that the author would want to act on it"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Code drafted with an assistant",
+            "summary": "Code drafted with an assistant meets the same checklist and needs a reader who can explain every line",
+            "outcomes": [
+              "Review a diff drafted with an assistant against the same checklist",
+              "Check each claim of a generated change against the code and the rules",
+              "Decide to approve, comment or request changes, and say why"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.4",
+              "title": "Review a peer's and an assistant's pull requests (part 2 of 2)",
+              "summary": "Review pull request B, drafted with an assistant, against the same checklist: correctness, tests, readability and security",
+              "minutes": 35,
+              "href": "../labs/D3_4_review_assistant.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the pull request description",
+                  "minutes": 3
+                },
+                {
+                  "text": "Read the diff and ask what each line is for",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run its tests and read them as a reviewer",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write the comments in review/pr-b.md, each with a suggested fix",
+                  "minutes": 12
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 6
+                }
+              ],
+              "stretch": "Decide to approve, comment or request changes, and write the paragraph a merger reads first"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day4",
+        "kind": "day",
+        "n": 4,
+        "number": 4,
+        "label": "Day 4",
+        "title": "Documenting and releasing",
+        "subtitle": "A README a stranger can follow, a package that installs, checks on every change and a release",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day4.html",
+        "md": "../slides/day4.md",
+        "url": "https://sdaiaacademy.github.io/fnd-prg-104/slides/day4.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Building and installing a package",
+            "summary": "A package is proven by installing it in a fresh environment and testing what was installed",
+            "outcomes": [
+              "Declare a build backend in pyproject.toml",
+              "Build a wheel and read what is inside",
+              "Test the installed package, not the source folder"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.1",
+              "title": "Package, document and install the library, with tests in CI (part 1 of 3)",
+              "summary": "Declare a build backend, build a wheel, install it in a fresh environment and run the tests against the installed package rather than the source folder",
+              "minutes": 35,
+              "href": "../labs/D4_1_build_and_install.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read pyproject.toml",
+                  "minutes": 3
+                },
+                {
+                  "text": "Add the build system and build with uv build",
+                  "minutes": 7
+                },
+                {
+                  "text": "Look inside the wheel",
+                  "minutes": 5
+                },
+                {
+                  "text": "Install it in a fresh environment",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the tests against the installed package, then the check",
+                  "minutes": 12
+                }
+              ],
+              "stretch": "Build with python -m build as well and compare the two wheels"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "README, docstrings and reference pages",
+            "summary": "A README answers a stranger's first five questions; reference pages come from the docstrings",
+            "outcomes": [
+              "Write a README with a quick start a stranger can follow",
+              "Write docstrings that state what a function promises",
+              "Generate reference pages from docstrings with pdoc"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.2",
+              "title": "Package, document and install the library, with tests in CI (part 2 of 3)",
+              "summary": "Write a README a stranger can follow and reference pages generated from the docstrings with pdoc",
+              "minutes": 35,
+              "href": "../labs/D4_2_readme_and_reference.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the current README",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write the README: what, install, quick start, tests, known limits",
+                  "minutes": 12
+                },
+                {
+                  "text": "Check that every public function has a docstring",
+                  "minutes": 6
+                },
+                {
+                  "text": "Generate the reference pages with pdoc and open them",
+                  "minutes": 6
+                },
+                {
+                  "text": "A peer follows your quick start unaided; run the check",
+                  "minutes": 8
+                }
+              ],
+              "stretch": "Add an example to one docstring and run it as a test with doctest"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Tests in CI on each pull request",
+            "summary": "A workflow runs the same checks on every change, on a clean machine, and blocks the change that breaks them",
+            "outcomes": [
+              "Write a CI workflow that installs the locked environment and runs the tests",
+              "Read a failing run and find the change that broke it",
+              "Explain why CI starts from a clean checkout"
+            ],
+            "lo": [
+              "LO6",
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.3",
+              "title": "Package, document and install the library, with tests in CI (part 3 of 3)",
+              "summary": "Write a CI workflow with the locked environment and coverage, and run it locally: red on a seeded regression, green after the fix",
+              "minutes": 35,
+              "href": "../labs/D4_3_ci.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the workflow skeleton",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write .github/workflows/tests.yml",
+                  "minutes": 9
+                },
+                {
+                  "text": "Run it with the local runner on main",
+                  "minutes": 5
+                },
+                {
+                  "text": "Run it on the seeded-regression branch and read the red log",
+                  "minutes": 6
+                },
+                {
+                  "text": "Fix the regression on that branch and run it again",
+                  "minutes": 7
+                },
+                {
+                  "text": "Run the check",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Add a step that fails when coverage falls below the level you have now"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Semantic versioning, change log and release",
+            "summary": "A version number is a promise about compatibility; the change log says what changed for whom",
+            "outcomes": [
+              "Choose the next version with semantic versioning",
+              "Write a change log entry for users",
+              "Tag a release that CI has checked"
+            ],
+            "lo": [
+              "LO6",
+              "LO5"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.4",
+              "title": "Addition: a tagged release",
+              "summary": "Addition to the entry's labs: choose the next version by semantic versioning, write the change log, tag the release once the local CI passes, and plan the capstone",
+              "minutes": 30,
+              "href": "../labs/D4_4_release.html",
+              "steps": [
+                {
+                  "text": "Start the lab and list the changes since 0.3.0",
+                  "minutes": 5
+                },
+                {
+                  "text": "Choose the version number and say why",
+                  "minutes": 4
+                },
+                {
+                  "text": "Write CHANGELOG.md",
+                  "minutes": 7
+                },
+                {
+                  "text": "Set the version, run the local CI and tag the release",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write your capstone plan",
+                  "minutes": 6
+                }
+              ],
+              "stretch": "Write the release note that a colleague at the registration desk would read"
+            }
+          }
+        ]
+      },
+      {
+        "id": "capstone",
+        "kind": "capstone",
+        "n": 5,
+        "number": null,
+        "label": "Capstone",
+        "title": "Capstone: a tagged release and its defence",
+        "subtitle": "For each participant: five minutes to write a failing test for a reported defect and fix it, then three minutes of questions",
+        "shape": "",
+        "deck": "../slides/capstone.html",
+        "md": "../slides/capstone.md",
+        "url": "https://sdaiaacademy.github.io/fnd-prg-104/slides/capstone.html",
+        "sessions": []
+      }
+    ],
+    "capstone": {
+      "summary": "A tagged release of the course library or a chosen utility; in the defence the participant writes a failing test for a defect the assessor reports, then fixes it",
+      "submission": "Individual. A public GitHub repository link holding a tagged release (v1.0.0 or later) of the course library or a chosen utility: the tests with coverage, the CI workflow with one run that failed on a seeded regression and the run that passed after the fix, the reviewed pull requests, the README, the reference pages, the change log and the built package, with the history kept. On the capstone day: five minutes in which the participant writes a failing test for a defect the assessor reports, then fixes it, and three minutes of questions on the code, including any code an assistant generated.",
+      "talk_minutes": 5,
+      "qa_minutes": 3,
+      "rubric": [
+        {
+          "criterion": "Tests: the suite passes on a clean checkout in under a minute, reports coverage, and its cases are traced to the rules they test, including empty, missing and Arabic text",
+          "weight": 25
+        },
+        {
+          "criterion": "Continuous integration: a workflow runs the tests on every push and pull request; one run failed on a seeded regression and a later run passed after the fix",
+          "weight": 20
+        },
+        {
+          "criterion": "Review: every change reached main through a pull request with a review, comments were answered, and code an assistant generated was reviewed like any other",
+          "weight": 15
+        },
+        {
+          "criterion": "Documentation: a README a peer followed unaided, reference pages generated from docstrings, and the known limits stated",
+          "weight": 20
+        },
+        {
+          "criterion": "Package and release: the package builds, installs and passes its tests in a fresh environment; the tag, the version and the change log agree",
+          "weight": 15
+        },
+        {
+          "criterion": "Responsible fixtures: every fixture is synthetic, with no secret and no personal data",
+          "weight": 5
+        }
+      ]
+    },
+    "labs": {
+      "kind": "pages",
+      "base": "labs/"
+    },
+    "tools": [
+      {
+        "slot": "Test runner and coverage",
+        "examples": [
+          "pytest with coverage.py",
+          "unittest"
+        ]
+      },
+      {
+        "slot": "Documentation generator",
+        "examples": [
+          "Sphinx",
+          "pdoc"
+        ]
+      },
+      {
+        "slot": "Package build to the standard metadata format",
+        "examples": [
+          "uv build",
+          "python -m build"
+        ]
+      },
+      {
+        "slot": "Continuous integration",
+        "examples": [
+          "Forgejo Actions",
+          "GitLab CI",
+          "GitHub Actions"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "group": "Testing",
+        "items": [
+          {
+            "title": "pytest documentation: how to write and report assertions in tests",
+            "url": "https://docs.pytest.org/en/stable/how-to/assert.html"
+          },
+          {
+            "title": "pytest documentation: how to use fixtures",
+            "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+          },
+          {
+            "title": "pytest documentation: how to parametrize fixtures and test functions",
+            "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+          },
+          {
+            "title": "pytest documentation: how to use temporary directories and files in tests",
+            "url": "https://docs.pytest.org/en/stable/how-to/tmp_path.html"
+          },
+          {
+            "title": "pytest documentation: how to monkeypatch and mock modules and environments",
+            "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+          },
+          {
+            "title": "pytest documentation: exit codes",
+            "url": "https://docs.pytest.org/en/stable/reference/exit-codes.html"
+          },
+          {
+            "title": "pytest documentation: API reference (pytest.param)",
+            "url": "https://docs.pytest.org/en/stable/reference/reference.html"
+          },
+          {
+            "title": "coverage.py documentation: branch coverage measurement",
+            "url": "https://coverage.readthedocs.io/en/latest/branch.html"
+          }
+        ]
+      },
+      {
+        "group": "Documentation, packaging and release",
+        "items": [
+          {
+            "title": "pdoc documentation",
+            "url": "https://pdoc.dev/docs/pdoc.html"
+          },
+          {
+            "title": "Python Packaging User Guide: writing your pyproject.toml",
+            "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+          },
+          {
+            "title": "uv documentation: the uv build backend",
+            "url": "https://docs.astral.sh/uv/concepts/build-backend/"
+          },
+          {
+            "title": "uv documentation: building and publishing a package",
+            "url": "https://docs.astral.sh/uv/guides/package/"
+          },
+          {
+            "title": "Semantic Versioning 2.0.0",
+            "url": "https://semver.org/"
+          },
+          {
+            "title": "Keep a Changelog 1.1.0",
+            "url": "https://keepachangelog.com/en/1.1.0/"
+          }
+        ]
+      },
+      {
+        "group": "Continuous integration",
+        "items": [
+          {
+            "title": "GitHub Actions documentation: workflow syntax",
+            "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+          },
+          {
+            "title": "Forgejo documentation: Forgejo Actions overview",
+            "url": "https://forgejo.org/docs/latest/user/actions/overview/"
+          },
+          {
+            "title": "astral-sh/setup-uv: set up uv in GitHub Actions",
+            "url": "https://github.com/astral-sh/setup-uv"
+          }
+        ]
+      },
+      {
+        "group": "National references",
+        "items": [
+          {
+            "title": "SDAIA: Generative Artificial Intelligence Guidelines for Government (2025), section 3.5 Privacy and Security",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+          }
+        ]
+      }
+    ]
+  }
+}
